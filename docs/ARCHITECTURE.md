@@ -23,7 +23,8 @@ Dev: backend `uvicorn app.main:app --reload --port 8000` (from `backend/`), fron
 `GOOGLE_CLIENT_ID` (optional; Google button hidden if empty), `VAPID_PRIVATE_KEY`/`VAPID_PUBLIC_KEY`
 (auto-generated into `data/vapid.json` if absent), `VAPID_SUBJECT` (default `mailto:admin@localhost`),
 `COOKIE_SECURE` (false in dev), `FRONTEND_DIST` (default `../frontend/dist`), `DEFAULT_AI_MODEL`
-(default `claude-opus-5-5`).
+(default `claude-opus-5-5`). Also: `DATA_DIR` (default `data`; vapid.json + chat images), `CORS_ORIGINS`
+(default `http://localhost:5173,http://127.0.0.1:5173`), `DISABLE_SCHEDULER` (tests).
 
 ## User flow
 
@@ -49,7 +50,7 @@ Dev: backend `uvicorn app.main:app --reload --port 8000` (from `backend/`), fron
 - **Macros** (unless `custom_*_g` set): protein 2.0 g/kg (1.6 for maintain), fat 0.75 g/kg (rounded),
   carbs = (kcal − 4P − 9F)/4, min 0.
 - **kg/month** for a pace = adjustment × 30 / 7700, 1 decimal. **weeks_to_goal** = ceil(|current − target| × 7700 / (adjustment × 7)); goal date = today + weeks.
-- **BMI** = kg / m², 1 decimal. Categories: <18.5 under, <25 normal, <30 over ("трохи вище норми"), ≥30 obese.
+- **BMI** = kg / m², 1 decimal. `bmi_category` values are the keys `under|normal|over|obese` (UI localizes). Categories: <18.5 under, <25 normal, <30 over ("трохи вище норми"), ≥30 obese.
 - **Body fat %** (US Navy) needs waist (`waist_navel`) + neck (+ hips for female) from the latest body measurement; otherwise `null` + list of missing fields.
 - **Workout kcal** = MET × kg × 3.5 / 200 × minutes (rounded). MET table: walking 3.5, running 9.8, gym 5.0,
   hiit 8.0, basketball 6.5, cycling 7.5, stationary_bike 6.8, yoga 2.5, skiing 7.0, swimming 7.0,
@@ -102,7 +103,11 @@ proteins, fats, carbohydrates, fiber, sugar, added_sugar, sodium, saturated_fat}
 `activity_logs` [{logged_at, activity_type, duration_minutes, kcal_burned, source, notes}], `health_daily_metrics` [],
 `peptide_logs` [], `memory_facts` [{fact, created_at}], `products_created` [{title, calories, proteins, fats,
 carbohydrates, created_at}], `reviews` []. Datetimes ISO 8601 (`…T…+00:00` / `.000000Z` style as in the reference).
-`POST /api/import` accepts the same file and merges it (idempotent-ish: skips exact duplicates).
+`POST /api/import` accepts the same file (multipart field `file`, or a raw JSON body) and merges it (idempotent-ish:
+skips exact duplicates; profile fields are only filled when empty) → `{imported: {section: n}, skipped: n}`.
+The export `profile` additionally carries `goal`, `pace`, `theme` (after `updated_at`) so a restore keeps the plan.
+`products.search_text` (normalized lowercase title/title_en/brand) is an internal column for case-insensitive
+Cyrillic search (SQLite `LIKE` only folds ASCII).
 
 ## REST API (all JSON under `/api`, cookie auth; errors `{"detail": "..."}`; dates `YYYY-MM-DD` in the user's local day)
 
@@ -156,7 +161,7 @@ carbohydrates, created_at}], `reviews` []. Datetimes ISO 8601 (`…T…+00:00` /
 - `GET /api/notifications/vapid-public-key` → `{key}`
 - `POST /api/notifications/subscribe` `{endpoint, keys: {p256dh, auth}}` → 204; `POST /api/notifications/unsubscribe` `{endpoint}` → 204
 - `GET/PUT /api/notifications/preferences` `{water_enabled, interval_minutes, start_hour, end_hour}`
-- `POST /api/notifications/test` → sends a test push
+- `POST /api/notifications/test` → sends a test push → `{sent: n}` (400 `no_subscription` if the user has none)
 - Scheduler (every 5 min): for users with water reminders on, within [start_hour, end_hour) local time, if `interval_minutes` passed since last reminder and today's water < goal → push `{title: "Calorize", body: "Час випити води 💧 …", url: "/"}` (localized). Dead subscriptions (404/410) are deleted.
 
 ### Mira AI chat

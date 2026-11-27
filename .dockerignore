@@ -1,0 +1,13 @@
+.git
+.gitignore
+design
+docs
+**/.venv
+**/node_modules
+**/__pycache__
+**/.pytest_cache
+**/.env
+backend/data
+backend/tests
+frontend/dist
+frontend/dev-dist
