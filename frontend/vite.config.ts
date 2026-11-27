@@ -21,8 +21,12 @@ export default defineConfig({
         theme_color: '#0a0a0a',
         background_color: '#0a0a0a',
         display: 'standalone',
+        orientation: 'portrait',
+        id: '/',
         start_url: '/',
         scope: '/',
+        lang: 'uk',
+        categories: ['health', 'fitness', 'food'],
         icons: [
           { src: 'icon-192.png', sizes: '192x192', type: 'image/png' },
           { src: 'icon-512.png', sizes: '512x512', type: 'image/png' },
