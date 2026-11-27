@@ -84,7 +84,7 @@ export function Composer({ date }: { date?: string }) {
         <button type="button" aria-label={t('composer.camera')} onClick={openScanner} className="flex h-[52px] w-[52px] shrink-0 items-center justify-center rounded-full border border-line bg-card active:scale-95">
           <Camera size={22} />
         </button>
-        <div className="flex h-[52px] min-w-0 flex-1 items-center gap-3 rounded-full border border-accent-d/70 bg-card px-4 shadow-[0_0_22px_rgba(245,158,11,0.12)]">
+        <div className="flex h-[52px] min-w-0 flex-1 items-center gap-3 rounded-full border border-accent-d/70 bg-card px-4 shadow-[0_0_22px_rgba(245,158,11,0.12)] transition-[border-color,box-shadow] focus-within:border-accent focus-within:shadow-[0_0_26px_rgba(245,158,11,0.22)]">
           <Utensils size={20} className="shrink-0 text-accent" aria-hidden />
           <input
             value={listening && !text ? t('composer.listening') : text}

@@ -53,7 +53,7 @@ function EntryRow({ e }: { e: Entry }) {
         </p>
       </div>
       {edit ? (
-        <input autoFocus inputMode="decimal" aria-label={t('diary.entryEdit')} value={val} onChange={(x) => setVal(x.target.value)} onBlur={commit} onKeyDown={(x) => x.key === 'Enter' && commit()} className="w-[58px] rounded-xl bg-field px-2 py-1.5 text-right text-[16px] outline-none" />
+        <input autoFocus inputMode="decimal" aria-label={t('diary.entryEdit')} value={val} onChange={(x) => setVal(x.target.value)} onBlur={commit} onKeyDown={(x) => x.key === 'Enter' && commit()} className="field-focus-self w-[58px] rounded-xl bg-field px-2 py-1.5 text-right text-[16px] outline-none" />
       ) : (
         <button className="w-[64px] shrink-0 text-right text-[16.5px] tabular-nums" aria-label={`${t('diary.entryEdit')}: ${e.grams}`} onClick={() => { setVal(String(e.grams)); setEdit(true) }}>
           {fmtNum(e.grams, 0)} <span className="text-[12px] text-muted">{e.is_drink ? t('common.ml') : t('common.g')}</span>
@@ -81,7 +81,7 @@ function InlineSearch({ date, meal }: { date: string; meal: number }) {
   return (
     <div className="px-[18px] pb-5 pt-4">
       <div className="flex gap-3">
-        <label className="flex h-[51.5px] min-w-0 flex-1 items-center gap-3 rounded-[22px] bg-field px-5">
+        <label className="field-focus flex h-[51.5px] min-w-0 flex-1 items-center gap-3 rounded-[22px] bg-field px-5">
           <Search size={21} className="shrink-0 text-muted" />
           <input value={q} onChange={(e) => setQ(e.target.value)} placeholder={t('diary.findProduct')} aria-label={t('diary.findProduct')} className="min-w-0 flex-1 bg-transparent text-[16px] outline-none" />
           {res.isFetching && <Spinner size={13} />}

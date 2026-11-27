@@ -48,7 +48,7 @@ export function Field({ label, children, className = '' }: { label?: string; chi
 
 export function TextInput({ className = '', suffix, ...p }: InputHTMLAttributes<HTMLInputElement> & { suffix?: string }) {
   return (
-    <div className={`flex h-[42.5px] items-center rounded-input bg-field px-4 ${className}`}>
+    <div className={`field-focus flex h-[42.5px] items-center rounded-input bg-field px-4 ${className}`}>
       <input className="min-w-0 flex-1 bg-transparent text-[13.5px] outline-none" {...p} />
       {suffix && <span className="ml-2 text-[11.5px] font-semibold text-muted">{suffix}</span>}
     </div>
@@ -57,7 +57,7 @@ export function TextInput({ className = '', suffix, ...p }: InputHTMLAttributes<
 
 export function Select({ className = '', children, ...p }: SelectHTMLAttributes<HTMLSelectElement>) {
   return (
-    <div className={`relative h-[42.5px] rounded-input bg-field ${className}`}>
+    <div className={`field-focus relative h-[42.5px] rounded-input bg-field ${className}`}>
       <select className="h-full w-full bg-transparent pl-4 pr-10 text-[13.5px] outline-none" {...p}>
         {children}
       </select>
@@ -81,7 +81,7 @@ export function Stepper({ value, onChange, step = 0.1, min = 0, max = 999, unit,
       <button type="button" aria-label={label ? `${label} ${t('common.minus')}` : t('common.minus')} className="flex h-[51.5px] w-[53px] shrink-0 items-center justify-center rounded-[22px] bg-field text-muted active:scale-95" onClick={() => bump(-step)}>
         <Minus size={16} />
       </button>
-      <div className="flex h-[51.5px] min-w-0 flex-1 items-center justify-center rounded-[22px] bg-field px-3">
+      <div className="field-focus flex h-[51.5px] min-w-0 flex-1 items-center justify-center rounded-[22px] bg-field px-3">
         <input
           inputMode="decimal"
           aria-label={label}

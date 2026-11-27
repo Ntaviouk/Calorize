@@ -59,7 +59,7 @@ export default function ProductsPage() {
           <Plus size={19} />
         </button>
       </div>
-      <label className="mb-5 flex h-[45.5px] items-center gap-3 rounded-[22px] bg-card px-5">
+      <label className="field-focus mb-5 flex h-[45.5px] items-center gap-3 rounded-[22px] bg-card px-5">
         <Search size={18} className="text-muted" />
         <input value={q} onChange={(e) => setQ(e.target.value)} placeholder={t('products.search')} aria-label={t('products.search')} className="min-w-0 flex-1 bg-transparent text-[13.5px] outline-none" />
         {search.isFetching && <Spinner size={13} />}
