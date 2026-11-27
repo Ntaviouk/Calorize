@@ -49,9 +49,8 @@ Dev: backend `uvicorn app.main:app --reload --port 8000` (from `backend/`), fron
 - **kcal_per_day** = TDEE − adjustment (lose), TDEE (maintain), TDEE + adjustment (gain), TDEE + 250 (muscle / recomposition).
   Pace → `kcal_adjustment`: calm 300, confident 400, fast 550. Stored as a positive number (as in the export).
   Recomputed on every profile/weight change, using the latest weight log.
-  If custom_kcal_per_day is set (user override, 800-10000; 
-ull resets to automatic), it is used as the effective
-  kcal_per_day (stored and returned) instead; bmr/tdee/bmi are still computed and macros derive from the effective kcal.
+  If `custom_kcal_per_day` is set (user override, 800–10000; `null` resets to automatic), it is used as the effective
+  `kcal_per_day` (stored and returned) instead; bmr/tdee/bmi are still computed and macros derive from the effective kcal.
 - **Macros** (unless `custom_*_g` set): protein 2.0 g/kg (1.6 for maintain), fat 0.75 g/kg (rounded),
   carbs = (kcal − 4P − 9F)/4, min 0.
 - **kg/month** for a pace = adjustment × 30 / 7700, 1 decimal. **weeks_to_goal** = ceil(|current − target| × 7700 / (adjustment × 7)); goal date = today + weeks.
