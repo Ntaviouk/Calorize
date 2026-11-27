@@ -11,12 +11,20 @@ Architecture and API: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)
 
 ## Running locally
 
+Prerequisite: PostgreSQL 14+ (the only supported database). Create a role and databases once:
+
+```sql
+CREATE ROLE calorize LOGIN PASSWORD 'choose-a-password';
+CREATE DATABASE calorize OWNER calorize;
+CREATE DATABASE calorize_test OWNER calorize;  -- used by the test suite, wiped on every run
+```
+
 ```bash
 # backend
 cd backend
 python -m venv .venv && .venv/Scripts/activate   # Windows; on Linux: source .venv/bin/activate
 pip install -r requirements.txt
-cp .env.example .env
+cp .env.example .env     # set DATABASE_URL (and TEST_DATABASE_URL for tests)
 alembic upgrade head
 uvicorn app.main:app --reload --port 8000
 
@@ -25,3 +33,7 @@ cd frontend
 npm install
 npm run dev        # http://localhost:5173
 ```
+
+Tests: `cd backend && python -m pytest -q` (needs `TEST_DATABASE_URL` pointing at a separate database).
+
+Production deployment with Docker Compose and HTTPS: [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md).

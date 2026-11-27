@@ -7,19 +7,19 @@ assistant **"Mira"** powered by the user's own API key for **Anthropic Claude or
 
 | Layer | Choice |
 |---|---|
-| Backend | Python 3.15, FastAPI, SQLAlchemy 2.x (sync, `Mapped[]` style), Alembic, SQLite (`backend/data/calorize.db`) |
-| Auth | Email+password (argon2 via `pwdlib`) and Google Sign-In (Google Identity Services ID token verified with `google-auth`). Session = JWT (HS256) in an httpOnly cookie `calorize_session`, SameSite=Lax, 30 days |
+| Backend | Python 3.15, FastAPI, SQLAlchemy 2.x (sync, `Mapped[]` style), Alembic, **PostgreSQL** (only supported database; psycopg 3 driver, `DATABASE_URL=postgresql+psycopg://...`; timestamps are `timestamptz` in UTC, JSON columns are `JSONB`) |
+| Auth | Email+password (argon2 via `pwdlib`) and Google Sign-In (Google Identity Services ID token verified with `google-auth`). Session = JWT (HS256) in an httpOnly cookie `calorize_session`, SameSite=Lax, 30 days; the `Secure` flag follows `COOKIE_SECURE` (set it to `true` in production behind HTTPS) |
 | AI | Two providers, chosen per user: `anthropic` SDK (Messages API, manual tool-use loop) and `google-genai` SDK (Gemini `generate_content`, manual function-calling loop). Per-user keys, one per provider (stored Fernet-encrypted). Tools are defined once and converted per provider |
 | Barcodes / catalog | Local `products` table (seeded with common Ukrainian foods) + Open Food Facts (Ukraine) as a remote fallback, results cached locally |
 | Push | Web Push (VAPID, `pywebpush`) + APScheduler job for water reminders |
 | Frontend | React 19 + Vite + TypeScript + Tailwind CSS v4, react-router, TanStack Query, i18next (uk/en), lucide-react icons, recharts, `@zxing/browser` for barcode scanning, `vite-plugin-pwa` (service worker for push + installable PWA) |
-| Deploy | One service: FastAPI serves the built frontend (`frontend/dist`) with SPA fallback; `Dockerfile` at repo root (multi-stage: node build → python runtime). SQLite file on a volume |
+| Deploy | One service: FastAPI serves the built frontend (`frontend/dist`) with SPA fallback; `Dockerfile` at repo root (multi-stage: node build → python runtime). PostgreSQL runs as a separate service; `docker-compose.yml` at the root wires `db` + `app` (see [DEPLOYMENT.md](DEPLOYMENT.md)). `/api/health` checks the DB (503 when down) |
 
 Dev: backend `uvicorn app.main:app --reload --port 8000` (from `backend/`), frontend `npm run dev`
 (port 5173) with Vite proxy `/api` → `http://localhost:8000`.
 
 ### Config (env, `backend/.env`, see `backend/.env.example`)
-`SECRET_KEY` (JWT + Fernet key derivation), `DATABASE_URL` (default `sqlite:///./data/calorize.db`),
+`SECRET_KEY` (JWT + Fernet key derivation), `DATABASE_URL` (**required**, PostgreSQL only; the app refuses to start otherwise), `LIBPQ_DIR` (Windows dev only: folder with `libpq.dll`, put on PATH before psycopg loads),
 `GOOGLE_CLIENT_ID` (optional; Google button hidden if empty), `VAPID_PRIVATE_KEY`/`VAPID_PUBLIC_KEY`
 (auto-generated into `data/vapid.json` if absent), `VAPID_SUBJECT` (default `mailto:admin@localhost`),
 `COOKIE_SECURE` (false in dev), `FRONTEND_DIST` (default `../frontend/dist`). There is no default AI model: the user chooses one. Also: `DATA_DIR` (default `data`; vapid.json + chat images), `CORS_ORIGINS`
@@ -64,7 +64,7 @@ Dev: backend `uvicorn app.main:app --reload --port 8000` (from `backend/`), fron
 - Diary "remaining" = kcal_per_day − eaten (workouts are shown separately, not added).
 - `profile_completeness_pct`: share of {sex, growth_cm, birthday, weight, target, activity, any measurement, water goal} filled.
 
-## Data model (SQLite) — mirrors `calorize-data.json`
+## Data model (PostgreSQL) — mirrors `calorize-data.json`
 
 `users`(id, name, email unique, password_hash null, google_sub unique null, locale 'uk'|'en', timezone default 'Europe/Kyiv',
 anthropic_key_enc null, anthropic_key_hint null, gemini_key_enc null, gemini_key_hint null,
@@ -113,7 +113,7 @@ carbohydrates, created_at}], `reviews` []. Datetimes ISO 8601 (`…T…+00:00` /
 skips exact duplicates; profile fields are only filled when empty) → `{imported: {section: n}, skipped: n}`.
 The export `profile` additionally carries `goal`, `pace`, `theme` (after `updated_at`) so a restore keeps the plan.
 `products.search_text` (normalized lowercase title/title_en/brand) is an internal column for case-insensitive
-Cyrillic search (SQLite `LIKE` only folds ASCII).
+Cyrillic search (matched with `LIKE`, backed by a `pg_trgm` GIN index created by the initial migration).
 
 ## REST API (all JSON under `/api`, cookie auth; errors `{"detail": "..."}`; dates `YYYY-MM-DD` in the user's local day)
 
