@@ -1,7 +1,7 @@
 # Calorize — architecture & API contract
 
 Calorize is a calorie/nutrition tracker for Ukraine (UI in Ukrainian and English) with an AI
-assistant **"Mira"** powered by the user's own Anthropic API key.
+assistant **"Mira"** powered by the user's own API key for **Anthropic Claude or Google Gemini** (the user picks the provider and the model).
 
 ## Stack
 
@@ -9,7 +9,7 @@ assistant **"Mira"** powered by the user's own Anthropic API key.
 |---|---|
 | Backend | Python 3.15, FastAPI, SQLAlchemy 2.x (sync, `Mapped[]` style), Alembic, SQLite (`backend/data/calorize.db`) |
 | Auth | Email+password (argon2 via `pwdlib`) and Google Sign-In (Google Identity Services ID token verified with `google-auth`). Session = JWT (HS256) in an httpOnly cookie `calorize_session`, SameSite=Lax, 30 days |
-| AI | `anthropic` Python SDK, Messages API with a manual tool-use loop, per-user API key (stored Fernet-encrypted) |
+| AI | Two providers, chosen per user: `anthropic` SDK (Messages API, manual tool-use loop) and `google-genai` SDK (Gemini `generate_content`, manual function-calling loop). Per-user keys, one per provider (stored Fernet-encrypted). Tools are defined once and converted per provider |
 | Barcodes / catalog | Local `products` table (seeded with common Ukrainian foods) + Open Food Facts (Ukraine) as a remote fallback, results cached locally |
 | Push | Web Push (VAPID, `pywebpush`) + APScheduler job for water reminders |
 | Frontend | React 19 + Vite + TypeScript + Tailwind CSS v4, react-router, TanStack Query, i18next (uk/en), lucide-react icons, recharts, `@zxing/browser` for barcode scanning, `vite-plugin-pwa` (service worker for push + installable PWA) |
@@ -22,17 +22,19 @@ Dev: backend `uvicorn app.main:app --reload --port 8000` (from `backend/`), fron
 `SECRET_KEY` (JWT + Fernet key derivation), `DATABASE_URL` (default `sqlite:///./data/calorize.db`),
 `GOOGLE_CLIENT_ID` (optional; Google button hidden if empty), `VAPID_PRIVATE_KEY`/`VAPID_PUBLIC_KEY`
 (auto-generated into `data/vapid.json` if absent), `VAPID_SUBJECT` (default `mailto:admin@localhost`),
-`COOKIE_SECURE` (false in dev), `FRONTEND_DIST` (default `../frontend/dist`), `DEFAULT_AI_MODEL`
-(default `claude-opus-5-5`). Also: `DATA_DIR` (default `data`; vapid.json + chat images), `CORS_ORIGINS`
+`COOKIE_SECURE` (false in dev), `FRONTEND_DIST` (default `../frontend/dist`). There is no default AI model: the user chooses one. Also: `DATA_DIR` (default `data`; vapid.json + chat images), `CORS_ORIGINS`
 (default `http://localhost:5173,http://127.0.0.1:5173`), `DISABLE_SCHEDULER` (tests).
 
 ## User flow
 
 1. **Auth** — `/login` / `/register` (email+password) or "Continue with Google".
-2. **API key** — `/onboarding/key`: user pastes an Anthropic API key (`sk-ant-...`, from
-   console.anthropic.com → API Keys). Backend validates it with a cheap `models.list` call and stores it
-   encrypted. Required to finish onboarding; changeable later in Profile.
-3. **Profile** — sex, birthday, height, current weight, activity level.
+2. **AI assistant** — `/onboarding/key`, three sub-steps: (1) choose the provider — **Claude (Anthropic)** or
+   **Gemini (Google, has a free tier)**; (2) provider-specific instructions + key input (Anthropic: console.anthropic.com
+   → API Keys, `sk-ant-…`; Gemini: aistudio.google.com/apikey, `AIza…`), the backend validates the key with a cheap
+   models-list call and stores it encrypted; (3) choose the model from `GET /api/ai/models` — cards with description,
+   price hint and a "Recommended" badge, **nothing is preselected**; Continue stays disabled until a model is chosen.
+   Required to finish onboarding; changeable later in Profile → AI assistant (`/profile/api-key`: keys for both
+   providers, switch the active provider, change the model).3. **Profile** — sex, birthday, height, current weight, activity level.
 4. **Goal** — lose / maintain / gain weight / gain muscle, target weight, pace (calm / confident / fast).
 5. **Plan** — shows kcal/day + macros + ETA ("Твій план"), button → Diary.
 6. **Diary** (home) — log food (search, barcode, create product, or chat with Mira), water, measurements,
@@ -66,7 +68,8 @@ ull resets to automatic), it is used as the effective
 ## Data model (SQLite) — mirrors `calorize-data.json`
 
 `users`(id, name, email unique, password_hash null, google_sub unique null, locale 'uk'|'en', timezone default 'Europe/Kyiv',
-anthropic_key_enc null, anthropic_key_hint null, ai_model, registered_at)
+anthropic_key_enc null, anthropic_key_hint null, gemini_key_enc null, gemini_key_hint null,
+ai_provider null 'anthropic'|'gemini' (active provider), ai_model null (chosen by the user; must belong to ai_provider), registered_at)
 
 `profiles`(user_id PK/FK, sex, growth_cm, birthday_date, activity_coefficient, goal 'lose'|'maintain'|'gain'|'muscle',
 pace 'calm'|'confident'|'fast', kcal_adjustment, kcal_per_day, custom_kcal_per_day (nullable override), target_kg, is_maintaining, is_recomposing,
@@ -89,8 +92,9 @@ left_thigh, wrist, neck, biceps — cm, nullable)
 `activity_logs`(id, user_id, date, logged_at, activity_type, duration_minutes, kcal_burned, source 'calculated'|'manual'|'ai', notes)
 `peptide_logs`(id, user_id, logged_at, drug, dose_mg, notes)
 `memory_facts`(id, user_id, fact, created_at)  — "Пам'ять Міри", facts Mira saved about the user
-`chat_messages`(id, user_id, role 'user'|'assistant', content JSON (Anthropic content blocks incl. tool_use/tool_result,
-images stored as file refs), display_text, actions JSON, created_at)
+`chat_messages`(id, user_id, role 'user'|'assistant', provider null (null = legacy anthropic), content JSON (provider-native:
+Anthropic content blocks incl. tool_use/tool_result, or a Gemini `Content` dict `{role, parts}` via pydantic `model_dump`; user rows
+hold text + image file refs), display_text, actions JSON, created_at)
 `push_subscriptions`(id, user_id, endpoint unique, p256dh, auth, created_at)
 `notification_preferences`(user_id PK, water_enabled, interval_minutes default 90, start_hour 9, end_hour 21, last_sent_at)
 
@@ -120,11 +124,13 @@ Cyrillic search (SQLite `LIKE` only folds ASCII).
 - `POST /api/auth/login` `{email, password}` → `Me`
 - `POST /api/auth/google` `{credential}` (GIS ID token) → `Me` (creates or links by email)
 - `POST /api/auth/logout` → 204
-- `GET /api/me` → `Me = {id, name, email, locale, timezone, registered_at, has_api_key, api_key_hint, ai_model, onboarding: {has_api_key, has_profile, has_goal, onboarded}}`; 401 if not logged in
-- `PATCH /api/me` `{name?, email?, locale?, timezone?, ai_model?}` → `Me`
+- `GET /api/me` → `Me = {id, name, email, locale, timezone, registered_at, has_api_key, api_key_hint, ai_provider, ai_model, providers: {anthropic: {has_key, hint}, gemini: {has_key, hint}}, onboarding: {has_api_key, has_profile, has_goal, onboarded}}`; 401 if not logged in.
+  `has_api_key`/`api_key_hint` describe the **active** provider; `onboarding.has_api_key` is true only when the active provider has a key **and** `ai_model` is set.
+- `PATCH /api/me` `{name?, email?, locale?, timezone?, ai_provider?, ai_model?}` → `Me`. `ai_provider` needs a stored key for it (402 `no_api_key`); switching resets `ai_model` if it belongs to the other provider. `ai_model` must belong to the active provider (Anthropic: static list; Gemini: in the live list) else 422 `invalid_model`; 422 `provider_required` without a provider.
 - `DELETE /api/me` → 204 (deletes everything)
-- `PUT /api/me/api-key` `{api_key}` → `Me` (400 `invalid_api_key` if validation fails)
-- `DELETE /api/me/api-key` → `Me`
+- `PUT /api/me/api-key` `{provider: "anthropic"|"gemini", api_key}` → `Me`. Validates with that provider (Anthropic `models.list`, Gemini models list), stores it encrypted, makes `provider` the active one and sets `ai_model` to null if it belongs to another provider. 400 `invalid_api_key` on failure.
+- `DELETE /api/me/api-key?provider=…` → `Me` (provider defaults to the active one; deleting the active provider's key clears `ai_provider` and `ai_model`)
+- `GET /api/ai/models?provider=anthropic|gemini` → `[{id, label, description, price_hint, recommended}]` (descriptions/price hints in the user's locale). Anthropic: static list `claude-opus-5-5` (most capable, ~$4/$20 per 1M tokens, ≈$0.03–0.05/message), `claude-sonnet-5-5` ($2/$10, ≈$0.02), `claude-haiku-5-5` ($0.10/$0.50, ≈$0.001, recommended). Gemini: fetched live with the user's Gemini key (cached 1 h per user/key), only `gemini-*` models supporting `generateContent` (embedding/tts/image/live/audio variants excluded), label = display name, newest first, `recommended` = newest "flash" model, price hint "Free tier (rate-limited)". 402 `no_api_key` if there is no key for that provider.
 
 ### Profile & plan
 - `GET /api/profile` → `Profile` (DB fields above + `current_weight_kg`)
@@ -146,7 +152,7 @@ Cyrillic search (SQLite `LIKE` only folds ASCII).
 - `GET /api/products/search?q=&limit=20` → `Product[]` (user's own first, then global; if < 5 local hits, also Open Food Facts Ukraine, cached)
 - `GET /api/products/barcode/{code}` → `Product` | 404 `not_found`
 - `GET /api/products/mine` → `Product[]`; `POST /api/products` `{title, barcode?, brand?, category?, is_drink?, default_portion_g?, per100}` → `Product`; `PATCH`/`DELETE /api/products/{id}` (own only)
-- `POST /api/products/from-photo` multipart `image`, optional `barcode` → `Product` (Claude vision reads the nutrition label / estimates the dish; requires API key, 402 `no_api_key` otherwise)
+- `POST /api/products/from-photo` multipart `image`, optional `barcode` → `Product` (the active provider's vision reads the nutrition label / estimates the dish — Anthropic structured outputs or Gemini `response_mime_type=application/json` + `response_schema`; 402 `no_api_key` without a key, 402 `no_model` without a chosen model)
 
 ### Water, weight, measurements, workouts, peptides
 - `POST /api/water` `{date, ml}` → `{id, date, logged_at, ml}`; `DELETE /api/water/{id}`; `GET /api/water/{date}` → `{logs, water_ml, drinks_ml, total_ml, goal_ml}`
@@ -173,14 +179,24 @@ Cyrillic search (SQLite `LIKE` only folds ASCII).
 - `DELETE /api/chat/messages` → 204 (clear history)
 - `GET /api/chat/images/{name}` → stored image (owner only)
 - `Action = {type: "food_added"|"food_updated"|"food_deleted"|"water_added"|"weight_logged"|"activity_added"|"product_created"|"memory_saved"|"profile_updated", label, date?, meal?, count?}` — rendered as green confirmation cards ("Вечеря +1 · Показати в щоденнику").
-- 402 `{"detail":"no_api_key"}` if no key; 400 `{"detail":"anthropic_error: …"}` on API errors (invalid key, rate limit).
+- 402 `{"detail":"no_api_key"}` if the active provider has no key, 402 `{"detail":"no_model"}` if no model is chosen; 400 `{"detail":"ai_error: …"}` on provider errors (invalid key, rate limit/quota, safety block).
 
 #### Mira implementation (backend `app/ai/`)
-- Manual tool-use loop on the Messages API (no Managed Agents: each user brings their own key and the tools
-  touch our DB). Model = `user.ai_model` (default `claude-opus-5-5`; selectable `claude-sonnet-5-5`, `claude-haiku-5-5`).
-  Adaptive thinking (omit `thinking`), `output_config.effort = "low"` for chat responsiveness, `max_tokens` 16000.
-  Handle `stop_reason == "refusal"` gracefully. Max 8 loop iterations.
-- System prompt (static → cacheable): Mira is Calorize's nutrition assistant; answers in the user's locale
+- Provider = `user.ai_provider`, model = `user.ai_model` (both chosen by the user, no default). Same system prompt, tools,
+  behaviour, `Action`s and `changed` tags for both providers; at most 8 loop iterations.
+- **Anthropic** (`app/ai/client.py`, `loop._turn_anthropic`): manual tool-use loop on the Messages API (no Managed Agents:
+  each user brings their own key and the tools touch our DB). Adaptive thinking (omit `thinking`),
+  `output_config.effort = "low"`, `max_tokens` 16000, strict tools, `cache_control` on system + tools, refusal
+  fallbacks, `stop_reason == "refusal"` handled gracefully.
+- **Gemini** (`app/ai/gemini.py`, `loop._turn_gemini`): `google-genai` SDK, `genai.Client(api_key=…)`,
+  `models.generate_content(model, contents, config=GenerateContentConfig(system_instruction, tools=[Tool(function_declarations)], automatic_function_calling disabled))`.
+  `function_call` parts are executed and answered with `function_response` parts (all results of one model turn in one
+  user `Content`). The model''s `Content` objects are stored and replayed **unchanged** (`model_dump(mode="json", exclude_none=True)` /
+  `Content.model_validate`) so thought signatures stay valid. Photos are inline-bytes parts. Errors map to `ai_error: …`
+  (invalid key, 429 quota/rate limit, safety block -> a polite refusal text).
+- Tools are defined once in `app/ai/tools.py` (`TOOL_DEFS`: name, description, JSON schema) and converted per provider:
+  strict Anthropic tools, or Gemini `FunctionDeclaration`s (nullable via `nullable: true`, integer enums folded into the description).
+- `app/ai/providers.py`: provider registry, per-provider keys, model catalogs (static Anthropic, cached live Gemini list) and validation.- System prompt (static → cacheable): Mira is Calorize's nutrition assistant; answers in the user's locale
   (Ukrainian by default), short and warm, addresses the user by first name in vocative where natural;
   **only** does in-app things: logging/editing food, water, weight, workouts, measurements, answering questions about
   the user's nutrition data, plan and healthy eating; politely refuses unrelated requests (coding, general chat, etc.);
@@ -194,13 +210,13 @@ Cyrillic search (SQLite `LIKE` only folds ASCII).
   `log_water(date, ml)`, `log_weight(date, kg)`, `log_activity(date, activity_type, duration_minutes, kcal_burned?)`,
   `log_measurements(date, …)`, `get_profile_and_plan()`, `save_memory_fact(fact)`, `delete_memory_fact(id)`.
   Each tool execution appends an `Action` for the UI and a `changed` tag.
-- History: last ~20 stored messages are replayed (full content blocks, unchanged, so thinking blocks stay valid).
+- History: last ~20 stored messages are replayed. Rows of the **same provider** are replayed in native form (full content blocks / `Content` objects, unchanged, so thinking blocks and thought signatures stay valid); rows from the other provider are replayed as plain text turns (role + `display_text`).
 
 ## Frontend structure (`frontend/src`)
 
 Routes: `/login`, `/register`, `/onboarding/key`, `/onboarding/profile`, `/onboarding/goal`, `/onboarding/plan`,
 `/` (Diary), `/stats`, `/products`, `/peptides`, `/profile`, `/profile/goals` (Цілі і розрахунки),
-`/profile/memory`, `/profile/notifications`, `/profile/api-key`, `/profile/data` (export/import/delete), `/chat`
+`/profile/memory`, `/profile/notifications`, `/profile/api-key` (AI assistant: provider keys + model), `/profile/data` (export/import/delete), `/chat`
 (full-screen Mira on mobile; also available as a bottom sheet from every page).
 
 Shell (from the screenshots): floating top bar with rounded-square glass buttons — back (on sub-pages), orange citrus

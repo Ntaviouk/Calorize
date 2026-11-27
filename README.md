@@ -1,6 +1,6 @@
 # Calorize
 
-A calorie tracker for Ukraine with an AI assistant, **Mira** (powered by Claude). Available in Ukrainian and English.
+A calorie tracker for Ukraine with an AI assistant, **Mira** (powered by Claude or Gemini, using your own API key). Available in Ukrainian and English.
 
 - Food logging: catalog search, barcode scanning (Open Food Facts, Ukrainian products), custom products, meal photos
 - Mira: tell her what you ate and she adds food, water, weight and workouts to your diary
