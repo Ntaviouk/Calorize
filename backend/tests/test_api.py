@@ -1,9 +1,10 @@
-from datetime import date
+from datetime import date, datetime
+from zoneinfo import ZoneInfo
 
 from app.services import off
 from tests.conftest import setup_profile
 
-TODAY = date.today().isoformat()
+TODAY = datetime.now(ZoneInfo("Europe/Kyiv")).date().isoformat()  # the app's "today" is the user's local day
 
 
 def test_profile_to_plan(client, user):

@@ -74,9 +74,10 @@ def register(client, email="dmytro@example.com", name="Дмитро Тестов
 
 def setup_profile(client, weight=94.0, goal="lose", pace="confident"):
     """Male, 187 cm, exactly 21 years old (birthday 21 years and 10 days ago)."""
-    from datetime import date, timedelta
+    from datetime import datetime, timedelta
+    from zoneinfo import ZoneInfo
 
-    t = date.today()
+    t = datetime.now(ZoneInfo("Europe/Kyiv")).date()  # user's local day, not the runner's
     birthday = (t.replace(year=t.year - 21, day=min(t.day, 28)) - timedelta(days=10)).isoformat()
     r = client.put(
         "/api/profile",

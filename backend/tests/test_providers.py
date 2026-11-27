@@ -1,5 +1,6 @@
 """Multi-provider AI: key validation, provider switching, model catalogs, Gemini chat loop (fake client, no network)."""
-from datetime import date
+from datetime import date, datetime
+from zoneinfo import ZoneInfo
 from types import SimpleNamespace
 
 import pytest
@@ -10,7 +11,7 @@ from app.ai import client as ai_client
 from app.ai import gemini, providers
 from tests.conftest import setup_profile
 
-TODAY = date.today().isoformat()
+TODAY = datetime.now(ZoneInfo("Europe/Kyiv")).date().isoformat()  # the app's "today" is the user's local day
 KEY = "fake-placeholder-key-0000"
 
 

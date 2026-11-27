@@ -1,5 +1,6 @@
 """Mira chat loop against a fake Anthropic client (no network)."""
-from datetime import date
+from datetime import date, datetime
+from zoneinfo import ZoneInfo
 
 import anthropic
 import httpx2
@@ -9,7 +10,7 @@ from app.ai import client as ai_client
 from app.ai.tools import TOOLS
 from tests.conftest import setup_profile
 
-TODAY = date.today().isoformat()
+TODAY = datetime.now(ZoneInfo("Europe/Kyiv")).date().isoformat()  # the app's "today" is the user's local day
 
 JPEG = b"\xff\xd8\xff\xe0" + b"\x00" * 32
 

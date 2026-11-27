@@ -1,9 +1,10 @@
 import json
-from datetime import date
+from datetime import date, datetime
+from zoneinfo import ZoneInfo
 
 from tests.conftest import register, setup_profile
 
-TODAY = date.today().isoformat()
+TODAY = datetime.now(ZoneInfo("Europe/Kyiv")).date().isoformat()  # the app's "today" is the user's local day
 
 TOP_KEYS = [
     "exported_at", "account", "profile", "health_settings", "subscription", "notification_preferences",
