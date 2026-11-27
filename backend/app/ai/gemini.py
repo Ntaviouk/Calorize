@@ -1,11 +1,14 @@
 """Google Gemini via the official `google-genai` SDK (per-user API key)."""
 import json
+import logging
 
 from fastapi import HTTPException
 from google import genai
 from google.genai import errors, types
 
 from app.ai.tools import gemini_declarations, to_gemini_schema
+
+log = logging.getLogger("calorize.gemini")
 
 BLOCK_FINISH = {
     "SAFETY", "PROHIBITED_CONTENT", "BLOCKLIST", "SPII", "RECITATION", "IMAGE_SAFETY", "IMAGE_PROHIBITED_CONTENT",
@@ -33,24 +36,31 @@ def map_error(e: Exception) -> HTTPException:
 
 def validate_api_key(api_key: str) -> bool:
     """List models (first page only). False if the key is rejected."""
+    # Keep a reference to the client: a temporary genai.Client is garbage-collected (and closes its
+    # HTTP session) before the request is sent -> "Cannot send a request, as the client has been closed".
+    client = make_client(api_key)
     try:
-        make_client(api_key).models.list(config=types.ListModelsConfig(page_size=1))
+        client.models.list(config=types.ListModelsConfig(page_size=1))
         return True
     except errors.APIError as e:
+        log.warning("Gemini key validation failed: %s %s", e.code, (e.message or "")[:300])
         if e.code == 429:
             return True
         if e.code < 500:
             return False
         raise map_error(e)
     except Exception as e:  # noqa: BLE001 - network problems
+        log.warning("Gemini key validation error: %r", e)
         raise map_error(e)
 
 
 def list_models(api_key: str) -> list:
     """All models visible to this key (types.Model objects)."""
+    client = make_client(api_key)  # see validate_api_key: must outlive the request
     try:
-        return list(make_client(api_key).models.list(config=types.ListModelsConfig(page_size=100)))
+        return list(client.models.list(config=types.ListModelsConfig(page_size=100)))
     except Exception as e:  # noqa: BLE001
+        log.warning("Gemini list models failed: %r", e)
         raise map_error(e)
 
 

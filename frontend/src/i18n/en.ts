@@ -86,6 +86,8 @@ const en: Dict = {
   onb: {
     stepOf: 'Step {{n}} of {{total}}',
     keyInvalid: 'The key did not pass validation. Make sure you copied all of it.',
+    keyLabel: 'API key',
+    keyCheck: 'Check key',
     profileTitle: 'Tell us about yourself',
     profileSub: 'We need this to calculate your calorie target.',
     goalTitle: 'What is your goal?',
@@ -153,7 +155,7 @@ const en: Dict = {
     anthropicOpen: 'Open console.anthropic.com',
     geminiStep1: 'Open Google AI Studio and sign in with your Google account.',
     geminiStep2: 'Press “Create API key” (the free tier needs no card).',
-    geminiStep3: 'Copy the key (starts with AIza…) and paste it below.',
+    geminiStep3: 'Copy the key (use the copy button next to it) and paste it below.',
     geminiOpen: 'Open Google AI Studio',
     geminiFree: 'The free tier has request limits, and Google may use your data to improve its models.',
     keyPlaceholderAnthropic: 'sk-ant-…',

@@ -13,8 +13,9 @@ def make_client(api_key: str) -> anthropic.Anthropic:
 
 def validate_api_key(api_key: str) -> bool:
     """Cheap validation: list models. False if the key is rejected."""
+    client = make_client(api_key)  # keep a reference for the duration of the request
     try:
-        make_client(api_key).models.list(limit=1)
+        client.models.list(limit=1)
         return True
     except (anthropic.AuthenticationError, anthropic.PermissionDeniedError):
         return False

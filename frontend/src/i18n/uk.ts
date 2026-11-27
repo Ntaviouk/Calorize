@@ -82,6 +82,8 @@ const uk = {
   onb: {
     stepOf: 'Крок {{n}} з {{total}}',
     keyInvalid: 'Ключ не пройшов перевірку. Перевір, що скопіював його повністю.',
+    keyLabel: 'API-ключ',
+    keyCheck: 'Перевірити ключ',
     profileTitle: 'Розкажи про себе',
     profileSub: 'Це потрібно, щоб порахувати твою норму калорій.',
     goalTitle: 'Яка в тебе ціль?',
@@ -149,7 +151,7 @@ const uk = {
     anthropicOpen: 'Відкрити console.anthropic.com',
     geminiStep1: 'Відкрий Google AI Studio і увійди через акаунт Google.',
     geminiStep2: 'Натисни «Create API key» (безкоштовний рівень не потребує картки).',
-    geminiStep3: 'Скопіюй ключ (починається з AIza…) і встав його нижче.',
+    geminiStep3: 'Скопіюй ключ (кнопка копіювання поруч із ним) і встав його нижче.',
     geminiOpen: 'Відкрити Google AI Studio',
     geminiFree: 'Безкоштовний рівень має ліміти запитів, а Google може використовувати дані для покращення моделей.',
     keyPlaceholderAnthropic: 'sk-ant-…',
