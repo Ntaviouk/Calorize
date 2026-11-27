@@ -9,7 +9,7 @@ from fastapi.staticfiles import StaticFiles
 
 from app.config import settings
 from app.db import SessionLocal
-from app.routers import auth, chat, data, diary, notifications, products, profile, tracking
+from app.routers import ai, auth, chat, data, diary, notifications, products, profile, tracking
 from app.seed.catalog import seed_catalog
 
 log = logging.getLogger("calorize")
@@ -48,7 +48,7 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
-for module in (auth, profile, diary, products, tracking, notifications, data, chat):
+for module in (auth, ai, profile, diary, products, tracking, notifications, data, chat):
     app.include_router(module.router)
 
 

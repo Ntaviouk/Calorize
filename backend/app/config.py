@@ -13,7 +13,6 @@ class Settings(BaseSettings):
     vapid_subject: str = "mailto:admin@localhost"
     cookie_secure: bool = False
     frontend_dist: str = "../frontend/dist"
-    default_ai_model: str = "claude-opus-5-5"
     disable_scheduler: bool = False
     cors_origins: str = "http://localhost:5173,http://127.0.0.1:5173"
 

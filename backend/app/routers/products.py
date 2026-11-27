@@ -2,7 +2,7 @@ from fastapi import APIRouter, Depends, File, Form, HTTPException, Query, Respon
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from app.ai import client as ai_client
+from app.ai import providers
 from app.ai import vision
 from app.db import get_db
 from app.deps import get_current_user
@@ -90,13 +90,13 @@ async def from_photo(
     user: User = Depends(get_current_user),
     db: Session = Depends(get_db),
 ):
-    client = ai_client.client_for(user)  # 402 no_api_key
+    provider, model, client = providers.active(user)  # 402 no_api_key / no_model
     if image.content_type not in IMAGE_TYPES:
         raise HTTPException(415, "unsupported_image_type")
     data = await image.read()
     if len(data) > MAX_IMAGE:
         raise HTTPException(413, "image_too_large")
-    d = vision.product_from_photo(client, user.ai_model, data, image.content_type)
+    d = vision.product_from_photo(provider, client, model, data, image.content_type)
     p = core.create_product(
         db, user, title=d["title"], per100=d, source="ai", brand=d.get("brand"),
         barcode=(barcode or "").strip() or None, category=d.get("category"), is_drink=d.get("is_drink"),

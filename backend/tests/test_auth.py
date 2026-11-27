@@ -74,14 +74,16 @@ def test_api_key_validation_and_encryption(client, user, monkeypatch):
     from app.models import User
 
     monkeypatch.setattr(ai_client, "validate_api_key", lambda k: k.startswith("fake-valid"))
-    r = client.put("/api/me/api-key", json={"api_key": "fake-invalid-placeholder"})
+    r = client.put("/api/me/api-key", json={"provider": "anthropic", "api_key": "fake-invalid-placeholder"})
     assert r.status_code == 400 and r.json()["detail"] == "invalid_api_key"
-    r = client.put("/api/me/api-key", json={"api_key": "fake-valid-placeholder-1234"})
+    r = client.put("/api/me/api-key", json={"provider": "anthropic", "api_key": "fake-valid-placeholder-1234"})
     assert r.status_code == 200 and r.json()["has_api_key"] and r.json()["api_key_hint"].endswith("1234")
+    assert r.json()["ai_provider"] == "anthropic" and r.json()["ai_model"] is None  # model is never preselected
+    assert r.json()["onboarding"]["has_api_key"] is False  # key alone is not enough: a model must be chosen
     with SessionLocal() as db:
         u = db.get(User, user["id"])
         assert u.anthropic_key_enc and "fake-valid" not in u.anthropic_key_enc  # encrypted at rest
-    assert client.delete("/api/me/api-key").json()["has_api_key"] is False
+    assert client.delete("/api/me/api-key", params={"provider": "anthropic"}).json()["has_api_key"] is False
 
 
 def test_patch_and_delete_me(client, user):

@@ -11,16 +11,6 @@ def make_client(api_key: str) -> anthropic.Anthropic:
     return anthropic.Anthropic(api_key=api_key, max_retries=2, timeout=120.0)
 
 
-def client_for(user):
-    """Anthropic client for this user's own (decrypted) key; 402 no_api_key if absent."""
-    from app.security import decrypt_secret
-
-    key = decrypt_secret(user.anthropic_key_enc)
-    if not key:
-        raise HTTPException(402, "no_api_key")
-    return make_client(key)
-
-
 def validate_api_key(api_key: str) -> bool:
     """Cheap validation: list models. False if the key is rejected."""
     try:
@@ -33,7 +23,7 @@ def validate_api_key(api_key: str) -> bool:
     except anthropic.APIStatusError:
         return False
     except anthropic.APIConnectionError:
-        raise HTTPException(400, "anthropic_error: could not reach the Anthropic API")
+        raise HTTPException(400, "ai_error: could not reach the Anthropic API")
 
 
 def create_message(client, **params):
@@ -43,14 +33,14 @@ def create_message(client, **params):
 
 def map_error(e: Exception) -> HTTPException:
     if isinstance(e, anthropic.AuthenticationError):
-        return HTTPException(400, "anthropic_error: invalid API key")
+        return HTTPException(400, "ai_error: invalid API key")
     if isinstance(e, anthropic.RateLimitError):
-        return HTTPException(400, "anthropic_error: rate limit reached, try again in a minute")
+        return HTTPException(400, "ai_error: rate limit reached, try again in a minute")
     if isinstance(e, anthropic.APIStatusError):
-        return HTTPException(400, f"anthropic_error: {getattr(e, 'message', str(e))}")
+        return HTTPException(400, f"ai_error: {getattr(e, 'message', str(e))}")
     if isinstance(e, anthropic.APIConnectionError):
-        return HTTPException(400, "anthropic_error: could not reach the Anthropic API")
-    return HTTPException(400, f"anthropic_error: {e}")
+        return HTTPException(400, "ai_error: could not reach the Anthropic API")
+    return HTTPException(400, f"ai_error: {e}")
 
 
 API_ERRORS = (anthropic.APIStatusError, anthropic.APIConnectionError)

@@ -1,4 +1,5 @@
-"""Mira chat: manual tool-use loop on the Messages API."""
+"""Mira chat: manual tool-use loop on the Anthropic Messages API or Gemini generateContent."""
+import base64
 import json
 import uuid
 from datetime import date
@@ -8,6 +9,7 @@ from sqlalchemy import delete, select
 from sqlalchemy.orm import Session
 
 from app.ai import client as ai_client
+from app.ai import gemini, providers
 from app.ai.prompt import SYSTEM_PROMPT, build_context
 from app.ai.tools import TOOLS, Ctx, execute_tool
 from app.config import settings
@@ -63,7 +65,8 @@ def message_dict(m: ChatMessage) -> dict:
     }
 
 
-def history_messages(db: Session, user: User) -> list[dict]:
+# ----------------------------------------------------------------- history
+def history_rows(db: Session, user: User) -> list[ChatMessage]:
     rows = list(
         db.scalars(
             select(ChatMessage).where(ChatMessage.user_id == user.id).order_by(ChatMessage.id.desc()).limit(HISTORY_ROWS)
@@ -72,8 +75,25 @@ def history_messages(db: Session, user: User) -> list[dict]:
     # never start mid-turn: the first replayed row must be a real user message
     while rows and not (rows[0].role == "user" and rows[0].display_text is not None):
         rows.pop(0)
+    return rows
+
+
+def _plain_text(r: ChatMessage) -> str:
+    """Display text of a visible row; a past photo becomes a short note."""
+    has_photo = isinstance(r.content, list) and any(
+        isinstance(b, dict) and b.get("type") == "image_ref" for b in r.content
+    )
+    text = r.display_text or ""
+    return f"[photo sent earlier] {text}".strip() if has_photo else text
+
+
+def anthropic_history(rows: list[ChatMessage]) -> list[dict]:
     out = []
     for r in rows:
+        if (r.provider or "anthropic") != "anthropic":
+            if r.display_text is not None:  # other provider: plain text turns only
+                out.append({"role": r.role, "content": _plain_text(r)})
+            continue
         content = r.content
         if r.role == "user" and isinstance(content, list):
             content = [
@@ -81,6 +101,19 @@ def history_messages(db: Session, user: User) -> list[dict]:
                 for b in content
             ]
         out.append({"role": r.role, "content": content})
+    return out
+
+
+def gemini_history(rows: list[ChatMessage]):
+    from google.genai import types
+
+    out = []
+    for r in rows:
+        if r.provider == "gemini" and isinstance(r.content, dict) and "parts" in r.content:
+            out.append(gemini.content_from_dict(r.content))  # native Content, thought signatures intact
+        elif r.display_text is not None:
+            role = "model" if r.role == "assistant" else "user"
+            out.append(types.Content(role=role, parts=[types.Part.from_text(text=_plain_text(r))]))
     return out
 
 
@@ -92,45 +125,32 @@ def _refusal_text(user: User) -> str:
     )
 
 
-def run_chat(
-    db: Session,
-    user: User,
-    text: str,
-    image: tuple[bytes, str, str] | None,  # (data, media_type, ext)
-    day: date,
-    meal: int | None,
-) -> dict:
-    client = ai_client.client_for(user)  # 402 no_api_key
-    model = user.ai_model or settings.default_ai_model
+def _done_text(user: User) -> str:
+    return "Done." if user.locale == "en" else "Готово."
 
-    history = history_messages(db, user)
-    image_name = None
-    stored_user: list[dict] = []
-    if image:
-        data, media_type, ext = image
-        image_name = f"u{user.id}_{uuid.uuid4().hex}.{ext}"
-        (images_dir() / image_name).write_bytes(data)
-        stored_user.append({"type": "image_ref", "name": image_name, "media_type": media_type})
-    stored_user.append({"type": "text", "text": text})
-    user_row = ChatMessage(user_id=user.id, role="user", content=stored_user, display_text=text, actions=[])
-    db.add(user_row)
-    db.commit()  # tools commit their own work; keep the user's message regardless
 
-    # API form of the current user turn: real image block + dynamic context (not stored)
+def _gave_up_text(user: User) -> str:
+    return (
+        "I could not finish that, please try again." if user.locale == "en"
+        else "Не вдалося завершити це, спробуй ще раз."
+    )
+
+
+# ----------------------------------------------------------------- Anthropic turn
+Turn = tuple[list[tuple[str, object]], str | None, HTTPException | None]  # new_rows, final_text, error
+
+
+def _turn_anthropic(client, model, rows, user, image, text, ctx_text, ctx: Ctx) -> Turn:
     api_content: list[dict] = []
     if image:
-        import base64
-
         api_content.append(
             {"type": "image", "source": {"type": "base64", "media_type": image[1],
                                          "data": base64.standard_b64encode(image[0]).decode()}}
         )
-    ctx_text = build_context(db, user, day, meal)
     api_content.append({"type": "text", "text": f"{ctx_text}\n\n{text or '(photo, no caption)'}"})
-    messages = history + [{"role": "user", "content": api_content}]
+    messages = anthropic_history(rows) + [{"role": "user", "content": api_content}]
 
-    ctx = Ctx(db, user)
-    new_rows: list[tuple[str, list[dict]]] = []  # consistent assistant/user(tool_result) rows
+    new_rows: list[tuple[str, object]] = []  # consistent assistant/user(tool_result) rows
     final_text: str | None = None
     error: HTTPException | None = None
 
@@ -182,15 +202,102 @@ def run_chat(
         # end_turn / max_tokens / stop_sequence: final answer
         final_text = "\n".join(b["text"] for b in content if b.get("type") == "text" and b.get("text")).strip()
         if not final_text:
-            final_text = "Done." if user.locale == "en" else "Готово."
+            final_text = _done_text(user)
         new_rows.append(("assistant", content))
         break
     else:
-        final_text = (
-            "I could not finish that, please try again." if user.locale == "en"
-            else "Не вдалося завершити це, спробуй ще раз."
-        )
+        final_text = _gave_up_text(user)
         new_rows.append(("assistant", [{"type": "text", "text": final_text}]))
+    return new_rows, final_text, error
+
+
+# ----------------------------------------------------------------- Gemini turn
+def _turn_gemini(client, model, rows, user, image, text, ctx_text, ctx: Ctx) -> Turn:
+    from google.genai import types
+
+    parts = []
+    if image:
+        parts.append(types.Part.from_bytes(data=image[0], mime_type=image[1]))
+    parts.append(types.Part.from_text(text=f"{ctx_text}\n\n{text or '(photo, no caption)'}"))
+    contents = gemini_history(rows) + [types.Content(role="user", parts=parts)]
+    config = gemini.chat_config(SYSTEM_PROMPT)
+
+    new_rows: list[tuple[str, object]] = []
+    final_text: str | None = None
+    error: HTTPException | None = None
+
+    for _ in range(MAX_ITERATIONS):
+        try:
+            resp = gemini.generate(client, model=model, contents=contents, config=config)
+        except HTTPException as e:
+            error = e
+            break
+
+        if gemini.blocked(resp):
+            final_text = _refusal_text(user)
+            new_rows.append(("assistant", {"role": "model", "parts": [{"text": final_text}]}))
+            break
+
+        content = resp.candidates[0].content
+        calls = [p.function_call for p in (content.parts or [])] if content else []
+        calls = [c for c in calls if c is not None]
+        if calls:
+            contents.append(content)  # unchanged: keeps thought signatures valid
+            result_parts = []
+            for call in calls:  # all parallel results go back in ONE user turn
+                result, is_err = execute_tool(ctx, call.name, dict(call.args or {}))
+                payload = json.loads(json.dumps(result, ensure_ascii=False, default=str))
+                result_parts.append(types.Part(function_response=types.FunctionResponse(
+                    id=call.id, name=call.name, response={"error": payload} if is_err else {"output": payload},
+                )))
+            reply = types.Content(role="user", parts=result_parts)
+            contents.append(reply)
+            new_rows.append(("assistant", gemini.content_to_dict(content)))
+            new_rows.append(("user", gemini.content_to_dict(reply)))
+            continue
+
+        final_text = gemini.visible_text(content) or _done_text(user)
+        if content and content.parts and gemini.visible_text(content):
+            new_rows.append(("assistant", gemini.content_to_dict(content)))
+        else:
+            new_rows.append(("assistant", {"role": "model", "parts": [{"text": final_text}]}))
+        break
+    else:
+        final_text = _gave_up_text(user)
+        new_rows.append(("assistant", {"role": "model", "parts": [{"text": final_text}]}))
+    return new_rows, final_text, error
+
+
+# ----------------------------------------------------------------- entry point
+def run_chat(
+    db: Session,
+    user: User,
+    text: str,
+    image: tuple[bytes, str, str] | None,  # (data, media_type, ext)
+    day: date,
+    meal: int | None,
+) -> dict:
+    provider, model, client = providers.active(user)  # 402 no_api_key / no_model
+
+    rows = history_rows(db, user)
+    image_name = None
+    stored_user: list[dict] = []
+    if image:
+        data, media_type, ext = image
+        image_name = f"u{user.id}_{uuid.uuid4().hex}.{ext}"
+        (images_dir() / image_name).write_bytes(data)
+        stored_user.append({"type": "image_ref", "name": image_name, "media_type": media_type})
+    stored_user.append({"type": "text", "text": text})
+    user_row = ChatMessage(
+        user_id=user.id, role="user", provider=provider, content=stored_user, display_text=text, actions=[]
+    )
+    db.add(user_row)
+    db.commit()  # tools commit their own work; keep the user's message regardless
+
+    ctx = Ctx(db, user)
+    ctx_text = build_context(db, user, day, meal)
+    turn = _turn_anthropic if provider == "anthropic" else _turn_gemini
+    new_rows, final_text, error = turn(client, model, rows, user, image, text, ctx_text, ctx)
 
     if error and not new_rows:
         # nothing happened: drop the user's message (and photo) so history stays clean
@@ -206,6 +313,7 @@ def run_chat(
         row = ChatMessage(
             user_id=user.id,
             role=role,
+            provider=provider,
             content=content,
             display_text=final_text if is_final else None,
             actions=ctx.actions if is_final else [],

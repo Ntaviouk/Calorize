@@ -1,10 +1,11 @@
-"""Photo -> structured product JSON via Claude vision + structured outputs (output_config.format)."""
+"""Photo -> structured product JSON via Claude/Gemini vision + structured outputs (output_config.format)."""
 import base64
 import json
 
 from fastapi import HTTPException
 
 from app.ai import client as ai_client
+from app.ai import gemini
 from app.services.core import CATEGORIES
 
 PRODUCT_SCHEMA = {
@@ -40,7 +41,9 @@ INSTRUCTION = (
 )
 
 
-def product_from_photo(client, model: str, image: bytes, media_type: str) -> dict:
+def product_from_photo(provider: str, client, model: str, image: bytes, media_type: str) -> dict:
+    if provider == "gemini":
+        return gemini.product_from_photo(client, model, image, media_type, INSTRUCTION, PRODUCT_SCHEMA)
     try:
         resp = ai_client.create_message(
             client,
@@ -67,9 +70,9 @@ def product_from_photo(client, model: str, image: bytes, media_type: str) -> dic
     except ai_client.API_ERRORS as e:
         raise ai_client.map_error(e)
     if resp.stop_reason == "refusal":
-        raise HTTPException(400, "anthropic_error: the image could not be processed")
+        raise HTTPException(400, "ai_error: the image could not be processed")
     text = next((b.text for b in resp.content if b.type == "text"), "")
     try:
         return json.loads(text)
     except ValueError:
-        raise HTTPException(400, "anthropic_error: unreadable response")
+        raise HTTPException(400, "ai_error: unreadable response")

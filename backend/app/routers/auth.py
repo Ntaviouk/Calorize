@@ -1,8 +1,10 @@
+from typing import Literal
+
 from fastapi import APIRouter, Depends, HTTPException, Response
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from app.ai import client as ai_client
+from app.ai import providers
 from app.config import settings
 from app.db import get_db
 from app.deps import get_current_user
@@ -25,7 +27,10 @@ def me_dict(db: Session, user: User) -> dict:
     p = core.get_profile(db, user)
     has_profile = bool(p.sex and p.growth_cm and p.birthday_date and p.activity_coefficient
                        and core.current_weight(db, user.id))
-    has_key = bool(user.anthropic_key_enc)
+    prov = {k: {"has_key": bool(providers.key_enc(user, k)), "hint": providers.key_hint(user, k)}
+            for k in providers.PROVIDERS}
+    active = user.ai_provider if user.ai_provider in prov else None
+    has_key = bool(active and prov[active]["has_key"])
     has_goal = bool(p.goal)
     return {
         "id": user.id,
@@ -35,10 +40,12 @@ def me_dict(db: Session, user: User) -> dict:
         "timezone": user.timezone,
         "registered_at": core.iso_z(user.registered_at),
         "has_api_key": has_key,
-        "api_key_hint": user.anthropic_key_hint,
+        "api_key_hint": prov[active]["hint"] if active else None,
+        "ai_provider": active,
         "ai_model": user.ai_model,
+        "providers": prov,
         "onboarding": {
-            "has_api_key": has_key,
+            "has_api_key": has_key and bool(user.ai_model),
             "has_profile": has_profile,
             "has_goal": has_goal,
             "onboarded": p.onboarded_at is not None,
@@ -59,7 +66,7 @@ def _set_cookie(resp: Response, user: User):
 
 
 def _new_user(db: Session, **kw) -> User:
-    user = User(ai_model=settings.default_ai_model, **kw)
+    user = User(**kw)
     db.add(user)
     db.flush()
     core.get_profile(db, user)
@@ -137,6 +144,19 @@ def patch_me(body: MePatch, user: User = Depends(get_current_user), db: Session 
             ZoneInfo(data["timezone"])
         except Exception:
             raise HTTPException(422, "invalid_timezone")
+    provider, model = data.pop("ai_provider", None), data.pop("ai_model", None)
+    if provider and provider != user.ai_provider:
+        if not providers.key_enc(user, provider):
+            raise HTTPException(402, "no_api_key")
+        user.ai_provider = provider
+        if providers.model_provider(user.ai_model) != provider:
+            user.ai_model = None
+    if model:
+        if not user.ai_provider:
+            raise HTTPException(422, "provider_required")
+        if not providers.model_is_valid(user, user.ai_provider, model):
+            raise HTTPException(422, "invalid_model")
+        user.ai_model = model
     for k, v in data.items():
         setattr(user, k, v)
     db.commit()
@@ -153,17 +173,28 @@ def delete_me(response: Response, user: User = Depends(get_current_user), db: Se
 @router.put("/me/api-key")
 def put_api_key(body: ApiKeyIn, user: User = Depends(get_current_user), db: Session = Depends(get_db)):
     key = body.api_key.strip()
-    if not ai_client.validate_api_key(key):
+    if not providers.validate_key(body.provider, key):
         raise HTTPException(400, "invalid_api_key")
-    user.anthropic_key_enc = encrypt_secret(key)
-    user.anthropic_key_hint = f"{key[:7]}…{key[-4:]}"
+    providers.set_key(user, body.provider, encrypt_secret(key), f"{key[:7]}…{key[-4:]}")
+    user.ai_provider = body.provider
+    if providers.model_provider(user.ai_model) != body.provider:
+        user.ai_model = None  # the model is always chosen explicitly by the user
     db.commit()
     return me_dict(db, user)
 
 
 @router.delete("/me/api-key")
-def delete_api_key(user: User = Depends(get_current_user), db: Session = Depends(get_db)):
-    user.anthropic_key_enc = None
-    user.anthropic_key_hint = None
+def delete_api_key(
+    provider: Literal["anthropic", "gemini"] | None = None,
+    user: User = Depends(get_current_user),
+    db: Session = Depends(get_db),
+):
+    provider = provider or user.ai_provider
+    if not provider:
+        raise HTTPException(422, "provider_required")
+    providers.set_key(user, provider, None, None)
+    if user.ai_provider == provider:
+        user.ai_provider = None
+        user.ai_model = None
     db.commit()
     return me_dict(db, user)

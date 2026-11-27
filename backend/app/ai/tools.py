@@ -28,7 +28,8 @@ def obj(props: dict) -> dict:
 
 
 def tool(name: str, description: str, props: dict) -> dict:
-    return {"name": name, "description": description, "strict": True, "input_schema": obj(props)}
+    """Provider-neutral tool definition: name, description, JSON schema (converted per provider)."""
+    return {"name": name, "description": description, "schema": obj(props)}
 
 
 ENTRY = obj(
@@ -48,7 +49,7 @@ ENTRY = obj(
     }
 )
 
-TOOLS: list[dict] = [
+TOOL_DEFS: list[dict] = [
     tool(
         "search_products",
         "Search the food catalog (Ukrainian products first) by name or barcode. Call this before logging food "
@@ -117,8 +118,51 @@ TOOLS: list[dict] = [
     tool("save_memory_fact", "Remember a durable fact about the user.", {"fact": STR}),
     tool("delete_memory_fact", "Forget a remembered fact by id.", {"id": INT}),
 ]
-# Cache the static tools block together with the system prompt (tools -> system -> messages).
-TOOLS[-1] = {**TOOLS[-1], "cache_control": {"type": "ephemeral"}}
+
+
+def anthropic_tools() -> list[dict]:
+    """Strict Anthropic tool definitions; cache the static tools block (tools -> system -> messages)."""
+    out = [
+        {"name": t["name"], "description": t["description"], "strict": True, "input_schema": t["schema"]}
+        for t in TOOL_DEFS
+    ]
+    out[-1] = {**out[-1], "cache_control": {"type": "ephemeral"}}
+    return out
+
+
+TOOLS: list[dict] = anthropic_tools()
+
+
+def to_gemini_schema(s: dict) -> dict:
+    """JSON schema -> Gemini OpenAPI-style schema: anyOf[x, null] -> nullable, no integer enums/additionalProperties."""
+    if "anyOf" in s:
+        non_null = [x for x in s["anyOf"] if x.get("type") != "null"]
+        out = to_gemini_schema(non_null[0])
+        out["nullable"] = True
+        if "description" in s and "description" not in out:
+            out["description"] = s["description"]
+        return out
+    out = {k: v for k, v in s.items() if k not in ("additionalProperties", "required", "properties", "items")}
+    if out.get("type") == "integer" and "enum" in out:
+        del out["enum"]  # Gemini enums are strings only; the description already lists the values
+    if s.get("type") == "object":
+        props = s.get("properties", {})
+        out["properties"] = {k: to_gemini_schema(v) for k, v in props.items()}
+        out["required"] = [k for k in s.get("required", []) if "anyOf" not in props[k]]
+    if "items" in s:
+        out["items"] = to_gemini_schema(s["items"])
+    return out
+
+
+def gemini_declarations() -> list[dict]:
+    """FunctionDeclaration kwargs (name, description, parameters) for the Gemini SDK."""
+    out = []
+    for t in TOOL_DEFS:
+        d = {"name": t["name"], "description": t["description"]}
+        if t["schema"]["properties"]:
+            d["parameters"] = to_gemini_schema(t["schema"])
+        out.append(d)
+    return out
 
 
 # ----------------------------------------------------------------- executor

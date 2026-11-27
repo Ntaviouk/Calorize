@@ -40,10 +40,12 @@ class MePatch(BaseModel):
     email: Optional[Email] = None
     locale: Optional[Literal["uk", "en"]] = None
     timezone: Optional[str] = None
+    ai_provider: Optional[Literal["anthropic", "gemini"]] = None
     ai_model: Optional[str] = Field(default=None, max_length=64)
 
 
 class ApiKeyIn(BaseModel):
+    provider: Literal["anthropic", "gemini"]
     api_key: str = Field(min_length=10, max_length=300)
 
 

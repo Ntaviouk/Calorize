@@ -46,7 +46,10 @@ class User(Base):
     timezone: Mapped[str] = mapped_column(String(64), default="Europe/Kyiv")
     anthropic_key_enc: Mapped[Optional[str]] = mapped_column(Text)
     anthropic_key_hint: Mapped[Optional[str]] = mapped_column(String(32))
-    ai_model: Mapped[str] = mapped_column(String(64), default="claude-opus-5-5")
+    gemini_key_enc: Mapped[Optional[str]] = mapped_column(Text)
+    gemini_key_hint: Mapped[Optional[str]] = mapped_column(String(32))
+    ai_provider: Mapped[Optional[str]] = mapped_column(String(16))  # "anthropic" | "gemini"
+    ai_model: Mapped[Optional[str]] = mapped_column(String(64))  # chosen explicitly by the user
     registered_at: Mapped[dt.datetime] = mapped_column(DateTime, default=utcnow)
 
 
@@ -229,6 +232,7 @@ class ChatMessage(Base):
     id: Mapped[int] = mapped_column(Integer, primary_key=True)
     user_id: Mapped[int] = mapped_column(Integer, UID(), index=True)
     role: Mapped[str] = mapped_column(String(10))
+    provider: Mapped[Optional[str]] = mapped_column(String(16))  # null = legacy anthropic
     content: Mapped[Any] = mapped_column(JSON)
     display_text: Mapped[Optional[str]] = mapped_column(Text)
     actions: Mapped[Any] = mapped_column(JSON, default=list)

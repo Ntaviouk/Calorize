@@ -61,7 +61,8 @@ class FakeClient:
 def mira(client, user, monkeypatch):
     setup_profile(client)
     monkeypatch.setattr(ai_client, "validate_api_key", lambda k: True)
-    assert client.put("/api/me/api-key", json={"api_key": "fake-placeholder-key-0000"}).status_code == 200
+    assert client.put("/api/me/api-key", json={"provider": "anthropic", "api_key": "fake-placeholder-key-0000"}).status_code == 200
+    assert client.patch("/api/me", json={"ai_model": "claude-opus-5-5"}).status_code == 200
 
     def install(script):
         fake = FakeClient(script)
@@ -163,7 +164,8 @@ def test_chat_cannot_touch_other_users_entries(client, mira, monkeypatch):
     client.post("/api/auth/logout")
     register(client, email="other@example.com")
     # second user needs a key too
-    client.put("/api/me/api-key", json={"api_key": "fake-placeholder-key-1111"})
+    client.put("/api/me/api-key", json={"provider": "anthropic", "api_key": "fake-placeholder-key-1111"})
+    client.patch("/api/me", json={"ai_model": "claude-opus-5-5"})
     fake = FakeClient([
         Resp("tool_use", [tool_use("t1", "delete_food_entry", id=e["id"])]),
         Resp("end_turn", [text("ok")]),
@@ -199,7 +201,7 @@ def test_chat_api_errors_map_to_400(client, mira):
     resp = httpx2.Response(401, request=req, json={"error": {"type": "authentication_error", "message": "invalid x-api-key"}})
     mira([anthropic.AuthenticationError("invalid x-api-key", response=resp, body=None)])
     r = client.post("/api/chat", data={"text": "hi", "date": TODAY})
-    assert r.status_code == 400 and r.json()["detail"].startswith("anthropic_error:")
+    assert r.status_code == 400 and r.json()["detail"].startswith("ai_error:")
     assert client.get("/api/chat/messages").json() == []  # failed turn leaves no trace
 
 
