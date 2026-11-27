@@ -2,6 +2,8 @@ import { useMutation, useQuery, useQueryClient, type QueryClient } from '@tansta
 import { api, qs, ApiError } from './client'
 import type {
   Activity,
+  AiModel,
+  AiProvider,
   ActivityType,
   ChatMessage,
   ChatResponse,
@@ -68,7 +70,7 @@ export function useLogout() {
 export function usePatchMe() {
   const qc = useQueryClient()
   return useMutation({
-    mutationFn: (b: Partial<Pick<Me, 'name' | 'email' | 'locale' | 'timezone' | 'ai_model'>>) => api.patch<Me>('/me', b),
+    mutationFn: (b: Partial<Pick<Me, 'name' | 'email' | 'locale' | 'timezone' | 'ai_provider' | 'ai_model'>>) => api.patch<Me>('/me', b),
     onSuccess: (me) => qc.setQueryData(['me'], me),
   })
 }
@@ -76,17 +78,26 @@ export const useDeleteMe = () => useMutation({ mutationFn: () => api.del('/me') 
 export function useSetApiKey() {
   const qc = useQueryClient()
   return useMutation({
-    mutationFn: (api_key: string) => api.put<Me>('/me/api-key', { api_key }),
+    mutationFn: (b: { provider: AiProvider; api_key: string }) => api.put<Me>('/me/api-key', b),
     onSuccess: (me) => qc.setQueryData(['me'], me),
   })
 }
 export function useDeleteApiKey() {
   const qc = useQueryClient()
   return useMutation({
-    mutationFn: () => api.del<Me>('/me/api-key'),
+    mutationFn: (provider: AiProvider) => api.del<Me>(`/me/api-key?provider=${provider}`),
     onSuccess: (me) => me && qc.setQueryData(['me'], me),
   })
 }
+
+export const useAiModels = (provider: AiProvider | null) =>
+  useQuery({
+    queryKey: ['ai-models', provider],
+    queryFn: () => api.get<AiModel[]>(`/ai/models?provider=${provider}`),
+    enabled: !!provider,
+    staleTime: 5 * 60_000,
+    retry: false,
+  })
 
 /* ---------- profile / plan ---------- */
 export const useProfile = () => useQuery({ queryKey: ['profile'], queryFn: () => api.get<Profile>('/profile') })

@@ -2,11 +2,11 @@ import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { useNavigate } from 'react-router'
 import { useQueryClient } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
-import { ExternalLink } from 'lucide-react'
-import { ApiError } from '../api/client'
-import { useCompleteOnboarding, useProfile, useSetApiKey } from '../api/hooks'
+import { useCompleteOnboarding, useMe, usePatchMe, useProfile, useSetApiKey } from '../api/hooks'
+import type { AiProvider } from '../api/types'
+import { KeyFields, ModelPicker, ProviderCards, aiErrorText, providerName } from '../features/ai/AiSetup'
 import { Logo } from '../components/Logo'
-import { Card, Field, ProgressBar, SectionHead, Spinner, Stepper, TextInput } from '../components/ui'
+import { Card, ProgressBar, SectionHead, Spinner, Stepper } from '../components/ui'
 import { ActivityCards, BasicsCard, DirectionSection, PlanCard, useAutosave } from '../features/goals/GoalParts'
 import { useFeedback } from '../lib/feedback'
 import { useUnits } from '../lib/units'
@@ -38,60 +38,88 @@ function Frame({ step, title, sub, children, footer }: { step: number; title: st
 
 export function OnboardingKey() {
   const { t } = useTranslation()
+  const me = useMe()
   const setKey = useSetApiKey()
+  const patch = usePatchMe()
   const navigate = useNavigate()
   const qc = useQueryClient()
+  const m = me.data
+  // resume: a saved key for the active provider but no model yet -> straight to the model picker
+  const resume = !!(m?.ai_provider && m.providers[m.ai_provider].has_key && !m.ai_model)
+  const [sub, setSub] = useState<0 | 1 | 2>(resume ? 2 : 0)
+  const [provider, setProvider] = useState<AiProvider | null>(resume ? m!.ai_provider : null)
+  const [model, setModel] = useState<string | null>(null)
   const [key, setKeyText] = useState('')
   const [err, setErr] = useState('')
-  const submit = () => {
+  const saved = provider ? m?.providers[provider] : undefined
+
+  const pickProvider = () => {
+    if (!provider) return
     setErr('')
-    setKey.mutate(key.trim(), {
+    if (saved?.has_key) {
+      patch.mutate({ ai_provider: provider }, { onSuccess: () => setSub(2), onError: (e) => setErr(aiErrorText(t, e)) })
+    } else setSub(1)
+  }
+  const submitKey = () => {
+    if (!provider) return
+    setErr('')
+    if (!key.trim()) {
+      if (saved?.has_key) pickProvider()
+      return
+    }
+    setKey.mutate({ provider, api_key: key.trim() }, { onSuccess: () => { setKeyText(''); setSub(2) }, onError: (e) => setErr(aiErrorText(t, e)) })
+  }
+  const submitModel = () => {
+    if (!model) return
+    setErr('')
+    patch.mutate({ ai_model: model }, {
       onSuccess: async () => {
         await qc.refetchQueries({ queryKey: ['me'] })
         navigate('/onboarding/profile')
       },
-      onError: (e) => setErr(e instanceof ApiError && (e.detail === 'invalid_api_key' || e.status === 400) ? t('onb.keyInvalid') : e instanceof ApiError ? e.detail : t('errors.network')),
+      onError: (e) => setErr(aiErrorText(t, e)),
     })
   }
+  const busy = setKey.isPending || patch.isPending
+  const footerBtn = (label: string, onClick: () => void, disabled: boolean) => (
+    <button className="btn-primary flex w-full items-center justify-center gap-2" disabled={disabled || busy} onClick={onClick}>
+      {busy && <Spinner />}
+      {label}
+    </button>
+  )
+  const back = (to: 0 | 1) => (
+    <button className="mb-4 px-1 text-sm font-semibold text-muted" onClick={() => { setErr(''); setSub(to) }}>
+      ← {t('ai.back')}
+    </button>
+  )
+
+  if (sub === 0)
+    return (
+      <Frame step={1} title={t('ai.chooseTitle')} sub={t('ai.chooseSub')} footer={footerBtn(t('ai.continue'), pickProvider, !provider)}>
+        <ProviderCards value={provider} onChange={setProvider} />
+        {err && <p role="alert" className="mt-3 px-1 text-sm font-semibold text-workout">{err}</p>}
+      </Frame>
+    )
+  if (sub === 1 && provider)
+    return (
+      <Frame
+        step={1}
+        title={t('ai.keyTitle', { provider: providerName(t, provider) })}
+        sub={t('ai.title')}
+        footer={footerBtn(t('onb.keyCheck'), submitKey, !key.trim() && !saved?.has_key)}
+      >
+        {back(0)}
+        <KeyFields provider={provider} value={key} onChange={setKeyText} error={err} savedHint={saved?.has_key ? saved.hint : null} />
+      </Frame>
+    )
   return (
-    <Frame
-      step={1}
-      title={t('onb.keyTitle')}
-      sub={t('onb.keySub')}
-      footer={
-        <button className="btn-primary flex w-full items-center justify-center gap-2" disabled={!key.trim().startsWith('sk-') || setKey.isPending} onClick={submit}>
-          {setKey.isPending && <Spinner />}
-          {t('onb.keyCheck')}
-        </button>
-      }
-    >
-      <Card className="mb-5 p-5">
-        <p className="mb-3 font-bold">{t('onb.keyHow')}</p>
-        <ol className="space-y-3 text-[12px] text-muted">
-          {['onb.keyStep1', 'onb.keyStep2', 'onb.keyStep3'].map((k, i) => (
-            <li key={k} className="flex gap-3">
-              <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-card2 text-sm font-bold text-fg">{i + 1}</span>
-              <span className="pt-0.5">{t(k)}</span>
-            </li>
-          ))}
-        </ol>
-        <a href="https://console.anthropic.com/settings/keys" target="_blank" rel="noreferrer" className="mt-4 inline-flex items-center gap-2 font-bold text-accent">
-          {t('onb.keyOpen')} <ExternalLink size={13} />
-        </a>
-      </Card>
-      <Field label={t('onb.keyLabel')}>
-        <TextInput value={key} onChange={(e) => setKeyText(e.target.value)} placeholder={t('onb.keyPlaceholder')} autoComplete="off" spellCheck={false} className="font-mono" />
-      </Field>
-      {err && (
-        <p role="alert" className="mt-3 px-1 text-sm font-semibold text-workout">
-          {err}
-        </p>
-      )}
-      <p className="mt-4 px-1 text-sm text-muted">{t('onb.keyNote')}</p>
+    <Frame step={1} title={t('ai.modelTitle')} sub={t('ai.modelSub')} footer={footerBtn(t('ai.continue'), submitModel, !model)}>
+      {back(saved?.has_key ? 0 : 1)}
+      {provider && <ModelPicker provider={provider} value={model} onSelect={setModel} />}
+      {err && <p role="alert" className="mt-3 px-1 text-sm font-semibold text-workout">{err}</p>}
     </Frame>
   )
 }
-
 export function OnboardingProfile() {
   const { t } = useTranslation()
   const autosave = useAutosave()

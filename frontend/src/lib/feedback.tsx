@@ -39,7 +39,7 @@ export function FeedbackProvider({ children }: { children: ReactNode }) {
         if (e instanceof ApiError) {
           const k = `errors.${e.detail}`
           const tr = t(k)
-          text = tr !== k ? tr : e.detail.startsWith('anthropic_error') ? e.detail.replace('anthropic_error:', '').trim() || t('errors.generic') : e.detail || text
+          text = tr !== k ? tr : e.detail.startsWith('ai_error') ? e.detail.replace('ai_error:', '').trim() || t('errors.generic') : e.detail || text
         } else if (e instanceof TypeError) text = t('errors.network')
         push('err', text)
       },

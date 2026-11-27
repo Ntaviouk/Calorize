@@ -45,7 +45,7 @@ export async function request<T>(
   if (!res.ok) {
     const err = await parseError(res)
     if (res.status === 401 && !opts.silent401) on401?.(err)
-    if (err.detail === 'no_api_key') onNoKey?.(err)
+    if (err.detail === 'no_api_key' || err.detail === 'no_model') onNoKey?.(err)
     throw err
   }
   if (res.status === 204) return undefined as T

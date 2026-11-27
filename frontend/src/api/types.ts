@@ -3,6 +3,16 @@ export type Theme = 'dark' | 'light'
 export type Goal = 'lose' | 'maintain' | 'gain' | 'muscle'
 export type Pace = 'calm' | 'confident' | 'fast'
 
+export type AiProvider = 'anthropic' | 'gemini'
+
+export interface AiModel {
+  id: string
+  label: string
+  description: string
+  price_hint: string
+  recommended: boolean
+}
+
 export interface Me {
   id: number
   name: string
@@ -12,7 +22,9 @@ export interface Me {
   registered_at: string
   has_api_key: boolean
   api_key_hint: string | null
-  ai_model: string
+  ai_provider: AiProvider | null
+  ai_model: string | null
+  providers: Record<AiProvider, { has_key: boolean; hint: string | null }>
   onboarding: { has_api_key: boolean; has_profile: boolean; has_goal: boolean; onboarded: boolean }
 }
 

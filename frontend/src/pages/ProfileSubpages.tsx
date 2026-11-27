@@ -5,7 +5,9 @@ import { useTranslation } from 'react-i18next'
 import { Bell, Download, Lightbulb, LogOut, Trash2, Upload } from 'lucide-react'
 import { api } from '../api/client'
 import { useDeleteApiKey, useDeleteMe, useDeleteMemory, useLogout, useMe, useMemory, useNotifPrefs, usePatchMe, useSaveNotifPrefs, useSetApiKey } from '../api/hooks'
-import { Card, Field, PageTitle, Select, Skeleton, Spinner, TextInput, Toggle } from '../components/ui'
+import { Card, Field, PageTitle, SectionHead, Select, Skeleton, Spinner, Toggle } from '../components/ui'
+import type { AiProvider } from '../api/types'
+import { KeyFields, ModelPicker, PROVIDER_LIST as AI_PROVIDERS, aiErrorText, providerName } from '../features/ai/AiSetup'
 import { Group, Row } from '../components/Rows'
 import { useFeedback } from '../lib/feedback'
 import { fmtDate } from '../lib/date'
@@ -188,65 +190,110 @@ export function NotificationsPage() {
   )
 }
 
-/* ---------- API key ---------- */
-const MODELS = ['claude-opus-5-5', 'claude-sonnet-5-5', 'claude-haiku-5-5']
-
-export function ApiKeyPage() {
+/* ---------- AI assistant (provider keys + model) ---------- */
+function ProviderCard({ provider }: { provider: AiProvider }) {
   const { t } = useTranslation()
   const me = useMe()
   const setKey = useSetApiKey()
   const delKey = useDeleteApiKey()
   const patch = usePatchMe()
   const fb = useFeedback()
+  const [open, setOpen] = useState(false)
   const [key, setKeyText] = useState('')
   const [err, setErr] = useState('')
   const m = me.data
+  const info = m?.providers[provider]
+  const isActive = m?.ai_provider === provider
   return (
-    <div>
-      <PageTitle>{t('key.title')}</PageTitle>
-      <Card className="mb-5 p-5">
-        <p className="text-[10.5px] font-bold tracking-wide text-muted">{t('key.current')}</p>
-        <p className="mt-1 font-mono text-[13.5px]">{m?.has_api_key ? m.api_key_hint : t('key.none')}</p>
-        <p className="mt-3 text-[10.5px] text-muted">{t('key.hint')}</p>
-      </Card>
-      <Field label={t('key.replace')}>
-        <TextInput value={key} onChange={(e) => setKeyText(e.target.value)} placeholder="sk-ant-…" autoComplete="off" spellCheck={false} className="font-mono" />
-      </Field>
-      {err && <p role="alert" className="mt-2 px-1 text-sm font-semibold text-workout">{err}</p>}
-      <button
-        className="btn-primary mt-4 flex w-full items-center justify-center gap-2"
-        disabled={!key.trim() || setKey.isPending}
-        onClick={() => {
-          setErr('')
-          setKey.mutate(key.trim(), { onSuccess: () => { setKeyText(''); fb.ok(t('key.replaced')) }, onError: () => setErr(t('onb.keyInvalid')) })
-        }}
-      >
-        {setKey.isPending && <Spinner />}
-        {m?.has_api_key ? t('key.replace') : t('key.addKey')}
-      </button>
-      {m?.has_api_key && (
-        <button
-          className="mt-3 w-full py-3 font-semibold text-workout"
-          onClick={async () => {
-            if (await fb.confirm(t('key.removeConfirm'), { danger: true, okLabel: t('common.delete') })) delKey.mutate(undefined, { onError: fb.error })
-          }}
-        >
-          {t('key.remove')}
+    <Card className={`mb-4 p-5 ${isActive ? 'border-2 !border-sel' : ''}`}>
+      <div className="flex items-center gap-2">
+        <p className="flex-1 font-extrabold">{providerName(t, provider)}</p>
+        {isActive && <span className="rounded-full bg-accent/20 px-2.5 py-1 text-[10.5px] font-bold text-accent">{t('ai.active')}</span>}
+      </div>
+      <p className="mt-1 font-mono text-[13px] text-muted">{info?.has_key ? info.hint : t('ai.keyNone')}</p>
+      <div className="mt-3 flex flex-wrap gap-x-5 gap-y-2">
+        {info?.has_key && !isActive && (
+          <button
+            className="font-bold text-accent"
+            disabled={patch.isPending}
+            onClick={() => patch.mutate({ ai_provider: provider }, { onSuccess: () => fb.ok(t('ai.switched')), onError: fb.error })}
+          >
+            {t('ai.use')}
+          </button>
+        )}
+        <button className="font-bold text-accent" onClick={() => { setOpen((v) => !v); setErr('') }}>
+          {info?.has_key ? t('key.replace') : t('key.addKey')}
         </button>
+        {info?.has_key && (
+          <button
+            className="font-semibold text-workout"
+            onClick={async () => {
+              if (await fb.confirm(t('key.removeConfirm'), { danger: true, okLabel: t('common.delete') })) delKey.mutate(provider, { onError: fb.error })
+            }}
+          >
+            {t('key.remove')}
+          </button>
+        )}
+      </div>
+      {open && (
+        <div className="mt-4">
+          <KeyFields provider={provider} value={key} onChange={setKeyText} error={err} />
+          <button
+            className="btn-primary mt-4 flex w-full items-center justify-center gap-2"
+            disabled={!key.trim() || setKey.isPending}
+            onClick={() => {
+              setErr('')
+              setKey.mutate({ provider, api_key: key.trim() }, {
+                onSuccess: () => { setKeyText(''); setOpen(false); fb.ok(t('key.replaced')) },
+                onError: (e) => setErr(aiErrorText(t, e)),
+              })
+            }}
+          >
+            {setKey.isPending && <Spinner />}
+            {t('onb.keyCheck')}
+          </button>
+        </div>
       )}
-      <Field label={t('key.model')} className="mt-8">
-        <Select value={m?.ai_model ?? MODELS[0]} onChange={(e) => patch.mutate({ ai_model: e.target.value }, { onSuccess: () => fb.ok(t('key.modelSaved')), onError: fb.error })}>
-          {MODELS.map((x) => (
-            <option key={x} value={x}>
-              {t(`models.${x}`)}
-            </option>
-          ))}
-        </Select>
-      </Field>
-    </div>
+    </Card>
   )
 }
 
+export function ApiKeyPage() {
+  const { t } = useTranslation()
+  const me = useMe()
+  const patch = usePatchMe()
+  const fb = useFeedback()
+  const m = me.data
+  const active = m?.ai_provider && m.providers[m.ai_provider].has_key ? m.ai_provider : null
+  return (
+    <div>
+      <PageTitle>{t('ai.title')}</PageTitle>
+      <Card className="mb-5 p-5">
+        <p className="text-[10.5px] font-bold tracking-wide text-muted">{t('ai.activeProvider').toUpperCase()}</p>
+        <p className="mt-1 font-bold">{active ? providerName(t, active) : t('ai.notChosen')}</p>
+        <p className="mt-3 text-[10.5px] font-bold tracking-wide text-muted">{t('ai.activeModel').toUpperCase()}</p>
+        <p className="mt-1 font-mono text-[13.5px]">{active && m?.ai_model ? m.ai_model : t('ai.notChosen')}</p>
+        {active && !m?.ai_model && <p className="mt-3 text-[12px] font-semibold text-workout">{t('ai.needModel')}</p>}
+      </Card>
+      <SectionHead title={t('ai.providers')} />
+      {AI_PROVIDERS.map((p) => (
+        <ProviderCard key={p} provider={p} />
+      ))}
+      {active && (
+        <>
+          <SectionHead title={t('ai.modelTitle')} sub={t('ai.modelSub')} />
+          <ModelPicker
+            key={active}
+            provider={active}
+            value={m?.ai_model ?? null}
+            disabled={patch.isPending}
+            onSelect={(id) => id !== m?.ai_model && patch.mutate({ ai_model: id }, { onSuccess: () => fb.ok(t('key.modelSaved')), onError: fb.error })}
+          />
+        </>
+      )}
+    </div>
+  )
+}
 /* ---------- data ---------- */
 export function DataActions() {
   const { t } = useTranslation()
