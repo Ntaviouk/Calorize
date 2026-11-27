@@ -4,11 +4,11 @@ from pathlib import Path
 
 from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.responses import FileResponse
+from fastapi.responses import FileResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
 
 from app.config import settings
-from app.db import SessionLocal
+from app.db import SessionLocal, check_db
 from app.routers import ai, auth, chat, data, diary, notifications, products, profile, tracking
 from app.seed.catalog import seed_catalog
 
@@ -54,7 +54,12 @@ for module in (auth, ai, profile, diary, products, tracking, notifications, data
 
 @app.get("/api/health")
 def health():
-    return {"status": "ok"}
+    try:
+        check_db()
+    except Exception:  # noqa: BLE001
+        log.exception("health check: database unreachable")
+        return JSONResponse({"status": "unavailable", "db": "down"}, status_code=503)
+    return {"status": "ok", "db": "up"}
 
 
 # ---- SPA (built frontend) -------------------------------------------------

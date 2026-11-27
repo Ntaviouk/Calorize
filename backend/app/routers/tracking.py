@@ -163,10 +163,10 @@ def list_peptides(user: User = Depends(get_current_user), db: Session = Depends(
 @router.post("/peptides")
 def post_peptide(body: PeptideIn, user: User = Depends(get_current_user), db: Session = Depends(get_db)):
     logged = body.logged_at
-    if logged and logged.tzinfo:
+    if logged and logged.tzinfo is None:
         from datetime import timezone
 
-        logged = logged.astimezone(timezone.utc).replace(tzinfo=None)
+        logged = logged.replace(tzinfo=timezone.utc)
     p = PeptideLog(
         user_id=user.id, drug=body.drug.strip(), dose_mg=body.dose_mg, notes=body.notes, logged_at=logged or utcnow()
     )

@@ -1,5 +1,6 @@
 from fastapi import APIRouter, Depends, HTTPException, Response
 from sqlalchemy import select
+from sqlalchemy.dialects.postgresql import insert as pg_insert
 from sqlalchemy.orm import Session
 
 from app.db import get_db
@@ -38,19 +39,16 @@ def vapid_key(user: User = Depends(get_current_user)):
 
 @router.post("/subscribe", status_code=204)
 def subscribe(body: SubscribeIn, user: User = Depends(get_current_user), db: Session = Depends(get_db)):
-    sub = db.scalar(select(PushSubscription).where(PushSubscription.endpoint == body.endpoint))
-    if sub and sub.user_id != user.id:
-        db.delete(sub)  # endpoint now belongs to the newly logged-in user
-        db.flush()
-        sub = None
-    if sub:
-        sub.p256dh, sub.auth = body.keys.p256dh, body.keys.auth
-    else:
-        db.add(
-            PushSubscription(
-                user_id=user.id, endpoint=body.endpoint, p256dh=body.keys.p256dh, auth=body.keys.auth
-            )
+    # an endpoint belongs to whoever subscribed last (e.g. a different account logged in on the same browser)
+    stmt = pg_insert(PushSubscription).values(
+        user_id=user.id, endpoint=body.endpoint, p256dh=body.keys.p256dh, auth=body.keys.auth
+    )
+    db.execute(
+        stmt.on_conflict_do_update(
+            index_elements=[PushSubscription.endpoint],
+            set_={"user_id": stmt.excluded.user_id, "p256dh": stmt.excluded.p256dh, "auth": stmt.excluded.auth},
         )
+    )
     db.commit()
     return Response(status_code=204)
 

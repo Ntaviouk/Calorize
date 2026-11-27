@@ -51,11 +51,11 @@ def _num(x):
 
 
 def _z(dt: datetime | None) -> str | None:
-    return dt.strftime("%Y-%m-%dT%H:%M:%S.000000Z") if dt else None
+    return core.iso_z(dt)
 
 
 def _plus(dt: datetime) -> str:
-    return dt.replace(tzinfo=timezone.utc).isoformat(timespec="seconds")
+    return dt.astimezone(timezone.utc).isoformat(timespec="seconds")
 
 
 def build_export(db: Session, user: User) -> dict:
@@ -158,9 +158,9 @@ def _dt(s) -> datetime | None:
         d = datetime.fromisoformat(s.replace("Z", "+00:00"))
     except ValueError:
         return None
-    if d.tzinfo:
-        d = d.astimezone(timezone.utc).replace(tzinfo=None)
-    return d
+    if d.tzinfo is None:
+        d = d.replace(tzinfo=timezone.utc)
+    return d.astimezone(timezone.utc)
 
 
 def _d(s) -> date | None:
@@ -177,8 +177,8 @@ def _f(x, default=0.0) -> float:
         return default
 
 
-def _local_date(user: User, naive_utc: datetime) -> date:
-    return naive_utc.replace(tzinfo=timezone.utc).astimezone(core.user_tz(user)).date()
+def _local_date(user: User, at: datetime) -> date:
+    return at.astimezone(core.user_tz(user)).date()
 
 
 def import_data(db: Session, user: User, data: dict) -> dict:

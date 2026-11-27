@@ -11,7 +11,7 @@ def search_local(db: Session, user: User, q: str, limit: int = 20) -> list[Produ
     tokens = [t for t in normalize_text(q).split() if t]
     stmt = select(Product).where(or_(Product.owner_user_id.is_(None), Product.owner_user_id == user.id))
     if tokens:
-        stmt = stmt.where(and_(*[Product.search_text.like(f"%{t}%") for t in tokens]))
+        stmt = stmt.where(and_(*[Product.search_text.contains(t, autoescape=True) for t in tokens]))
     rows = list(db.scalars(stmt.limit(300)))
     nq = normalize_text(q).strip()
 

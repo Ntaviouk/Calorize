@@ -96,7 +96,6 @@ def reminder_payload(user: User, remaining_ml: int) -> dict:
 
 def send_water_reminders(db: Session, now_utc: datetime | None = None) -> int:
     now_utc = now_utc or datetime.now(timezone.utc)
-    naive_now = now_utc.replace(tzinfo=None)
     sent_total = 0
     prefs = db.scalars(select(NotificationPreference).where(NotificationPreference.water_enabled.is_(True)))
     for pref in list(prefs):
@@ -106,14 +105,14 @@ def send_water_reminders(db: Session, now_utc: datetime | None = None) -> int:
         local = now_utc.astimezone(core.user_tz(user))
         if not (pref.start_hour <= local.hour < pref.end_hour):
             continue
-        if pref.last_sent_at and naive_now - pref.last_sent_at < timedelta(minutes=pref.interval_minutes):
+        if pref.last_sent_at and now_utc - pref.last_sent_at < timedelta(minutes=pref.interval_minutes):
             continue
         w = core.water_summary(db, user, local.date())
         remaining = w["goal_ml"] - w["total_ml"]
         if remaining <= 0:
             continue
         if send_to_user(db, user, reminder_payload(user, remaining)):
-            pref.last_sent_at = naive_now
+            pref.last_sent_at = now_utc
             db.commit()
             sent_total += 1
     return sent_total

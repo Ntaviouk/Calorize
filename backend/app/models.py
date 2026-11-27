@@ -2,7 +2,6 @@ import datetime as dt
 from typing import Any, Optional
 
 from sqlalchemy import (
-    JSON,
     Boolean,
     Date,
     DateTime,
@@ -15,20 +14,24 @@ from sqlalchemy import (
     UniqueConstraint,
     event,
 )
+from sqlalchemy.dialects.postgresql import JSONB
 from sqlalchemy.orm import Mapped, mapped_column
 
 from app.db import Base
 
 
 def utcnow() -> dt.datetime:
-    """Naive UTC timestamp (SQLite stores no tz)."""
-    return dt.datetime.now(dt.timezone.utc).replace(tzinfo=None)
+    """Timezone-aware UTC timestamp (stored in timestamptz columns)."""
+    return dt.datetime.now(dt.timezone.utc)
 
 
 def normalize_text(s: str | None) -> str:
     if not s:
         return ""
     return s.lower().replace("’", "'").replace("ʼ", "'").replace("`", "'").replace("ё", "е")
+
+
+TSTZ = DateTime(timezone=True)
 
 
 def UID():
@@ -50,7 +53,7 @@ class User(Base):
     gemini_key_hint: Mapped[Optional[str]] = mapped_column(String(32))
     ai_provider: Mapped[Optional[str]] = mapped_column(String(16))  # "anthropic" | "gemini"
     ai_model: Mapped[Optional[str]] = mapped_column(String(64))  # chosen explicitly by the user
-    registered_at: Mapped[dt.datetime] = mapped_column(DateTime, default=utcnow)
+    registered_at: Mapped[dt.datetime] = mapped_column(TSTZ, default=utcnow)
 
 
 class Profile(Base):
@@ -72,24 +75,30 @@ class Profile(Base):
     custom_fat_g: Mapped[Optional[float]] = mapped_column(Float)
     custom_carb_g: Mapped[Optional[float]] = mapped_column(Float)
     water_goal_ml: Mapped[Optional[int]] = mapped_column(Integer)
-    water_portions: Mapped[Any] = mapped_column(JSON, default=lambda: [250, 500, 1000])
+    water_portions: Mapped[Any] = mapped_column(JSONB, default=lambda: [250, 500, 1000])
     unit_weight: Mapped[str] = mapped_column(String(8), default="kg")
     unit_portion: Mapped[str] = mapped_column(String(8), default="g")
     unit_length: Mapped[str] = mapped_column(String(8), default="cm")
     unit_volume: Mapped[str] = mapped_column(String(8), default="ml")
     unit_energy: Mapped[str] = mapped_column(String(8), default="kcal")
-    units_confirmed_at: Mapped[Optional[dt.datetime]] = mapped_column(DateTime)
+    units_confirmed_at: Mapped[Optional[dt.datetime]] = mapped_column(TSTZ)
     food_noise_index: Mapped[Optional[int]] = mapped_column(Integer)
-    food_noise_tested_at: Mapped[Optional[dt.datetime]] = mapped_column(DateTime)
-    onboarded_at: Mapped[Optional[dt.datetime]] = mapped_column(DateTime)
+    food_noise_tested_at: Mapped[Optional[dt.datetime]] = mapped_column(TSTZ)
+    onboarded_at: Mapped[Optional[dt.datetime]] = mapped_column(TSTZ)
     onboarding_step: Mapped[Optional[str]] = mapped_column(String(32))
     theme: Mapped[str] = mapped_column(String(8), default="dark")
-    created_at: Mapped[dt.datetime] = mapped_column(DateTime, default=utcnow)
-    updated_at: Mapped[dt.datetime] = mapped_column(DateTime, default=utcnow, onupdate=utcnow)
+    created_at: Mapped[dt.datetime] = mapped_column(TSTZ, default=utcnow)
+    updated_at: Mapped[dt.datetime] = mapped_column(TSTZ, default=utcnow, onupdate=utcnow)
 
 
 class Product(Base):
     __tablename__ = "products"
+    __table_args__ = (
+        Index(
+            "ix_products_search_text_trgm", "search_text",
+            postgresql_using="gin", postgresql_ops={"search_text": "gin_trgm_ops"},
+        ),
+    )
     id: Mapped[int] = mapped_column(Integer, primary_key=True)
     owner_user_id: Mapped[Optional[int]] = mapped_column(Integer, UID(), index=True)
     title: Mapped[str] = mapped_column(String(255))
@@ -110,7 +119,7 @@ class Product(Base):
     default_portion_g: Mapped[Optional[float]] = mapped_column(Float)
     source: Mapped[str] = mapped_column(String(8), default="user")
     search_text: Mapped[str] = mapped_column(Text, default="")
-    created_at: Mapped[dt.datetime] = mapped_column(DateTime, default=utcnow)
+    created_at: Mapped[dt.datetime] = mapped_column(TSTZ, default=utcnow)
 
 
 @event.listens_for(Product, "before_insert")
@@ -143,7 +152,7 @@ class FoodIntake(Base):
     added_sugar: Mapped[float] = mapped_column(Float, default=0)
     sodium: Mapped[float] = mapped_column(Float, default=0)
     saturated_fat: Mapped[float] = mapped_column(Float, default=0)
-    created_at: Mapped[dt.datetime] = mapped_column(DateTime, default=utcnow)
+    created_at: Mapped[dt.datetime] = mapped_column(TSTZ, default=utcnow)
 
 
 class WeightLog(Base):
@@ -158,10 +167,11 @@ class WeightLog(Base):
 
 class WaterLog(Base):
     __tablename__ = "water_logs"
+    __table_args__ = (Index("ix_water_logs_user_date", "user_id", "date"),)
     id: Mapped[int] = mapped_column(Integer, primary_key=True)
-    user_id: Mapped[int] = mapped_column(Integer, UID(), index=True)
+    user_id: Mapped[int] = mapped_column(Integer, UID())
     date: Mapped[dt.date] = mapped_column(Date)
-    logged_at: Mapped[dt.datetime] = mapped_column(DateTime, default=utcnow)
+    logged_at: Mapped[dt.datetime] = mapped_column(TSTZ, default=utcnow)
     ml: Mapped[int] = mapped_column(Integer)
 
 
@@ -181,8 +191,9 @@ MEASUREMENT_FIELDS = [
 
 class BodyMeasurement(Base):
     __tablename__ = "body_measurements"
+    __table_args__ = (Index("ix_body_measurements_user_date", "user_id", "date"),)
     id: Mapped[int] = mapped_column(Integer, primary_key=True)
-    user_id: Mapped[int] = mapped_column(Integer, UID(), index=True)
+    user_id: Mapped[int] = mapped_column(Integer, UID())
     date: Mapped[dt.date] = mapped_column(Date)
     chest: Mapped[Optional[float]] = mapped_column(Float)
     waist_narrowest: Mapped[Optional[float]] = mapped_column(Float)
@@ -198,10 +209,11 @@ class BodyMeasurement(Base):
 
 class ActivityLog(Base):
     __tablename__ = "activity_logs"
+    __table_args__ = (Index("ix_activity_logs_user_date", "user_id", "date"),)
     id: Mapped[int] = mapped_column(Integer, primary_key=True)
-    user_id: Mapped[int] = mapped_column(Integer, UID(), index=True)
+    user_id: Mapped[int] = mapped_column(Integer, UID())
     date: Mapped[dt.date] = mapped_column(Date)
-    logged_at: Mapped[dt.datetime] = mapped_column(DateTime, default=utcnow)
+    logged_at: Mapped[dt.datetime] = mapped_column(TSTZ, default=utcnow)
     activity_type: Mapped[str] = mapped_column(String(32))
     duration_minutes: Mapped[int] = mapped_column(Integer)
     kcal_burned: Mapped[int] = mapped_column(Integer)
@@ -213,7 +225,7 @@ class PeptideLog(Base):
     __tablename__ = "peptide_logs"
     id: Mapped[int] = mapped_column(Integer, primary_key=True)
     user_id: Mapped[int] = mapped_column(Integer, UID(), index=True)
-    logged_at: Mapped[dt.datetime] = mapped_column(DateTime, default=utcnow)
+    logged_at: Mapped[dt.datetime] = mapped_column(TSTZ, default=utcnow)
     drug: Mapped[str] = mapped_column(String(120))
     dose_mg: Mapped[Optional[float]] = mapped_column(Float)
     notes: Mapped[Optional[str]] = mapped_column(Text)
@@ -224,7 +236,7 @@ class MemoryFact(Base):
     id: Mapped[int] = mapped_column(Integer, primary_key=True)
     user_id: Mapped[int] = mapped_column(Integer, UID(), index=True)
     fact: Mapped[str] = mapped_column(Text)
-    created_at: Mapped[dt.datetime] = mapped_column(DateTime, default=utcnow)
+    created_at: Mapped[dt.datetime] = mapped_column(TSTZ, default=utcnow)
 
 
 class ChatMessage(Base):
@@ -233,10 +245,10 @@ class ChatMessage(Base):
     user_id: Mapped[int] = mapped_column(Integer, UID(), index=True)
     role: Mapped[str] = mapped_column(String(10))
     provider: Mapped[Optional[str]] = mapped_column(String(16))  # null = legacy anthropic
-    content: Mapped[Any] = mapped_column(JSON)
+    content: Mapped[Any] = mapped_column(JSONB)
     display_text: Mapped[Optional[str]] = mapped_column(Text)
-    actions: Mapped[Any] = mapped_column(JSON, default=list)
-    created_at: Mapped[dt.datetime] = mapped_column(DateTime, default=utcnow)
+    actions: Mapped[Any] = mapped_column(JSONB, default=list)
+    created_at: Mapped[dt.datetime] = mapped_column(TSTZ, default=utcnow)
 
 
 class PushSubscription(Base):
@@ -246,7 +258,7 @@ class PushSubscription(Base):
     endpoint: Mapped[str] = mapped_column(String(1024), unique=True)
     p256dh: Mapped[str] = mapped_column(String(255))
     auth: Mapped[str] = mapped_column(String(255))
-    created_at: Mapped[dt.datetime] = mapped_column(DateTime, default=utcnow)
+    created_at: Mapped[dt.datetime] = mapped_column(TSTZ, default=utcnow)
 
 
 class NotificationPreference(Base):
@@ -256,6 +268,6 @@ class NotificationPreference(Base):
     interval_minutes: Mapped[int] = mapped_column(Integer, default=90)
     start_hour: Mapped[int] = mapped_column(Integer, default=9)
     end_hour: Mapped[int] = mapped_column(Integer, default=21)
-    last_sent_at: Mapped[Optional[dt.datetime]] = mapped_column(DateTime)
+    last_sent_at: Mapped[Optional[dt.datetime]] = mapped_column(TSTZ)
 
 

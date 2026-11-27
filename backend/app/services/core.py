@@ -3,7 +3,8 @@ from datetime import date, datetime, timedelta, timezone
 from zoneinfo import ZoneInfo
 
 from fastapi import HTTPException
-from sqlalchemy import and_, delete, func, or_, select
+from sqlalchemy import and_, case, delete, func, or_, select
+from sqlalchemy.dialects.postgresql import insert as pg_insert
 from sqlalchemy.orm import Session
 
 from app.models import (
@@ -329,13 +330,12 @@ def add_water(db: Session, user: User, day: date, ml: int) -> WaterLog:
 
 # ---------------------------------------------------------------- weight
 def set_weight(db: Session, user: User, day: date, kg: float, source: str = "manual") -> WeightLog:
-    w = db.scalar(select(WeightLog).where(WeightLog.user_id == user.id, WeightLog.date == day))
-    if w:
-        w.kg, w.source = kg, source
-    else:
-        w = WeightLog(user_id=user.id, date=day, kg=kg, source=source)
-        db.add(w)
-    db.flush()
+    stmt = pg_insert(WeightLog).values(user_id=user.id, date=day, kg=kg, source=source)
+    stmt = stmt.on_conflict_do_update(
+        index_elements=[WeightLog.user_id, WeightLog.date], set_={"kg": stmt.excluded.kg, "source": stmt.excluded.source}
+    ).returning(WeightLog.id)
+    wid = db.execute(stmt).scalar_one()
+    w = db.scalar(select(WeightLog).where(WeightLog.id == wid).execution_options(populate_existing=True))
     recompute_profile(db, user)
     return w
 
@@ -398,7 +398,11 @@ def add_activity(
 
 # ---------------------------------------------------------------- diary & stats
 def iso_z(dt: datetime | None) -> str | None:
-    return dt.strftime("%Y-%m-%dT%H:%M:%S.000000Z") if dt else None
+    if not dt:
+        return None
+    if dt.tzinfo:
+        dt = dt.astimezone(timezone.utc)
+    return dt.strftime("%Y-%m-%dT%H:%M:%S.000000Z")
 
 
 def day_entries(db: Session, user: User, day: date) -> list[FoodIntake]:
@@ -472,7 +476,7 @@ def stats_payload(db: Session, user: User, days: int) -> dict:
         select(
             FoodIntake.date, func.sum(FoodIntake.calories), func.sum(FoodIntake.proteins),
             func.sum(FoodIntake.fats), func.sum(FoodIntake.carbohydrates),
-            func.sum(func.iif(FoodIntake.is_drink, FoodIntake.grams, 0)),
+            func.sum(case((FoodIntake.is_drink.is_(True), FoodIntake.grams), else_=0.0)),
         )
         .where(FoodIntake.user_id == user.id, FoodIntake.date >= start)
         .group_by(FoodIntake.date)

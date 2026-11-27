@@ -17,5 +17,7 @@ APScheduler==3.11.3
 python-multipart==0.0.34
 tzdata==2026.6
 httpx==0.29.0
+psycopg==3.3.9
+psycopg-binary==3.3.9; sys_platform != "win32"
 pytest==9.2.0
 google-genai==3.6.1
