@@ -1,5 +1,7 @@
 # Calorize
 
+[![CI](https://github.com/Ntaviouk/Calorize/actions/workflows/ci.yml/badge.svg)](https://github.com/Ntaviouk/Calorize/actions/workflows/ci.yml)
+
 A calorie tracker for Ukraine with an AI assistant, **Mira** (powered by Claude or Gemini, using your own API key). Available in Ukrainian and English.
 
 - Food logging: catalog search, barcode scanning (Open Food Facts, Ukrainian products), custom products, meal photos
@@ -36,4 +38,6 @@ npm run dev        # http://localhost:5173
 
 Tests: `cd backend && python -m pytest -q` (needs `TEST_DATABASE_URL` pointing at a separate database).
 
-Production deployment with Docker Compose and HTTPS: [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md).
+## Deployment
+
+Production runs on a single VM with Docker Compose and Caddy (automatic HTTPS). CI runs on every push; the Deploy workflow builds the image and releases it over SSH on demand. Step-by-step guide (Azure for Students, GitHub setup, backups): [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md).
