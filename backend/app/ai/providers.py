@@ -36,7 +36,10 @@ ANTHROPIC_MODELS = [
 ]
 
 GEMINI_PRICE_HINT = {"uk": "Безкоштовний рівень (з лімітами запитів)", "en": "Free tier (rate-limited)"}
-GEMINI_EXCLUDE = ("embedding", "tts", "image", "live", "audio", "imagen", "veo", "robotics", "computer-use", "aqa")
+GEMINI_EXCLUDE = (
+    "embedding", "tts", "image", "live", "audio", "imagen", "veo", "robotics", "computer-use", "aqa",
+    "nano-banana", "omni",
+)
 GEMINI_TTL = 3600
 _gemini_cache: dict[tuple[int, str], tuple[float, list[dict]]] = {}
 
