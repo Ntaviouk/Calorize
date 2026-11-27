@@ -1,0 +1,94 @@
+import { useEffect, useState } from 'react'
+import { useTranslation } from 'react-i18next'
+import { Pencil, Plus, Search, Trash2 } from 'lucide-react'
+import { useDeleteProduct, useMyProducts, useProductSearch } from '../api/hooks'
+import type { Product } from '../api/types'
+import { Card, PageTitle, Skeleton, Spinner } from '../components/ui'
+import { ProductFormModal, ProductSheet } from '../features/products/ProductForms'
+import { useFeedback } from '../lib/feedback'
+import { fmtNum } from '../lib/units'
+import { todayISO } from '../lib/date'
+
+function Row({ p, onPick, onEdit, onDelete }: { p: Product; onPick: () => void; onEdit?: () => void; onDelete?: () => void }) {
+  const { t } = useTranslation()
+  return (
+    <li className="flex items-center gap-2 py-3">
+      <button className="min-w-0 flex-1 text-left" onClick={onPick}>
+        <span className="block truncate text-[18px] font-semibold">{p.title}</span>
+        <span className="block truncate text-[14px] text-muted">
+          {p.brand ? p.brand + ' · ' : ''}
+          {Math.round(p.per100.calories)} {t('common.kcal')} · Б {fmtNum(p.per100.proteins)} · Ж {fmtNum(p.per100.fats)} · В {fmtNum(p.per100.carbohydrates)} {t('diary.per100')}
+        </span>
+      </button>
+      {onEdit && (
+        <button aria-label={t('common.edit')} className="p-2 text-muted" onClick={onEdit}>
+          <Pencil size={18} />
+        </button>
+      )}
+      {onDelete && (
+        <button aria-label={t('common.delete')} className="p-2 text-muted" onClick={onDelete}>
+          <Trash2 size={18} />
+        </button>
+      )}
+    </li>
+  )
+}
+
+export default function ProductsPage() {
+  const { t } = useTranslation()
+  const mine = useMyProducts()
+  const del = useDeleteProduct()
+  const fb = useFeedback()
+  const [q, setQ] = useState('')
+  const [dq, setDq] = useState('')
+  const [form, setForm] = useState<{ p: Product | null } | null>(null)
+  const [pick, setPick] = useState<Product | null>(null)
+  useEffect(() => {
+    const id = setTimeout(() => setDq(q.trim()), 300)
+    return () => clearTimeout(id)
+  }, [q])
+  const search = useProductSearch(dq)
+  const remove = async (p: Product) => {
+    if (await fb.confirm(t('products.deleteConfirm'), { danger: true, okLabel: t('common.delete') })) del.mutate(p.id, { onSuccess: () => fb.ok(t('common.deleted')), onError: fb.error })
+  }
+  return (
+    <div>
+      <div className="flex items-center justify-between">
+        <PageTitle>{t('products.title')}</PageTitle>
+        <button aria-label={t('product.create')} className="mb-5 flex h-12 w-12 items-center justify-center rounded-2xl bg-accent text-black" onClick={() => setForm({ p: null })}>
+          <Plus size={24} />
+        </button>
+      </div>
+      <label className="mb-5 flex h-[60px] items-center gap-3 rounded-[22px] bg-card px-5">
+        <Search size={22} className="text-muted" />
+        <input value={q} onChange={(e) => setQ(e.target.value)} placeholder={t('products.search')} aria-label={t('products.search')} className="min-w-0 flex-1 bg-transparent text-[18px] outline-none" />
+        {search.isFetching && <Spinner size={16} />}
+      </label>
+      {dq ? (
+        <Card className="px-5 py-2">
+          <ul className="divide-y divide-line">
+            {search.data?.length === 0 && !search.isFetching && <li className="py-4 text-muted">{t('diary.noResults')}</li>}
+            {search.data?.map((p) => <Row key={p.id} p={p} onPick={() => setPick(p)} onEdit={p.is_mine ? () => setForm({ p }) : undefined} />)}
+          </ul>
+        </Card>
+      ) : (
+        <>
+          <h2 className="mb-3 px-1 text-[19px] font-extrabold">{t('products.mine')}</h2>
+          {mine.isLoading && <Skeleton className="h-32" />}
+          {mine.data?.length === 0 && <p className="px-1 text-muted">{t('products.emptyMine')}</p>}
+          {!!mine.data?.length && (
+            <Card className="px-5 py-2">
+              <ul className="divide-y divide-line">
+                {mine.data.map((p) => (
+                  <Row key={p.id} p={p} onPick={() => setPick(p)} onEdit={() => setForm({ p })} onDelete={() => remove(p)} />
+                ))}
+              </ul>
+            </Card>
+          )}
+        </>
+      )}
+      {form && <ProductFormModal key={form.p?.id ?? 'new'} open initial={form.p} onClose={() => setForm(null)} />}
+      {pick && <ProductSheet product={pick} date={todayISO()} onClose={() => setPick(null)} />}
+    </div>
+  )
+}
