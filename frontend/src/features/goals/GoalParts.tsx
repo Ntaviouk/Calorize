@@ -459,13 +459,18 @@ export function PlanCard({ autosave, compact }: { autosave: (p: Partial<Profile>
         {edit && (
           <button aria-label={t('common.save')} className="mb-3 ml-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-card2" onClick={() => {
             const n = parseInt(val)
-            if (n >= 800 && n <= 10000) autosave({ kcal_per_day: u.kj ? Math.round(n / 4.184) : n }, 0)
+            if (n >= 800 && n <= 10000) autosave({ custom_kcal_per_day: u.kj ? Math.round(n / 4.184) : n }, 0)
             setEdit(false)
           }}>
             <Check size={19} />
           </button>
         )}
       </div>
+      {plan.kcal_is_custom && !edit && (
+        <button className="mt-2 px-1 text-[13px] text-accent" onClick={() => autosave({ custom_kcal_per_day: null }, 0)}>
+          {t('goals.resetKcal')}
+        </button>
+      )}
       <div className="mt-6 grid grid-cols-3 gap-3">
         {macros.map((m) => (
           <div key={m.l} className="flex flex-col items-center rounded-[26px] bg-card py-5">

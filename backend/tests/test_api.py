@@ -266,3 +266,29 @@ def test_validation_errors_are_clean(client, user):
     assert client.post("/api/weight", json={"date": "not-a-date", "kg": 80}).status_code == 422
     assert client.get("/api/diary/2026-13-45").status_code == 422
 
+
+
+def test_custom_kcal_target(client, user):
+    setup_profile(client)
+    base = client.get("/api/plan").json()
+    assert base["kcal_per_day"] == 2362 and base["kcal_is_custom"] is False
+
+    prof = client.put("/api/profile", json={"custom_kcal_per_day": 2000}).json()
+    assert prof["custom_kcal_per_day"] == 2000 and prof["kcal_per_day"] == 2000
+    plan = client.get("/api/plan").json()
+    assert plan["kcal_per_day"] == 2000 and plan["kcal_is_custom"] is True
+    assert plan["tdee"] == 2762 and plan["bmr"] == 2009
+
+    # weight / profile changes keep the custom target
+    client.post("/api/weight", json={"date": TODAY, "kg": 90})
+    client.put("/api/profile", json={"pace": "fast"})
+    plan = client.get("/api/plan").json()
+    assert plan["kcal_per_day"] == 2000 and plan["kcal_is_custom"] is True
+    assert client.get("/api/profile").json()["kcal_per_day"] == 2000
+
+    # null resets to the calculated value
+    prof = client.put("/api/profile", json={"custom_kcal_per_day": None}).json()
+    assert prof["custom_kcal_per_day"] is None
+    plan = client.get("/api/plan").json()
+    assert plan["kcal_is_custom"] is False and plan["kcal_per_day"] != 2000
+    assert prof["kcal_per_day"] == plan["kcal_per_day"]

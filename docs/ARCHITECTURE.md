@@ -47,6 +47,9 @@ Dev: backend `uvicorn app.main:app --reload --port 8000` (from `backend/`), fron
 - **kcal_per_day** = TDEE − adjustment (lose), TDEE (maintain), TDEE + adjustment (gain), TDEE + 250 (muscle / recomposition).
   Pace → `kcal_adjustment`: calm 300, confident 400, fast 550. Stored as a positive number (as in the export).
   Recomputed on every profile/weight change, using the latest weight log.
+  If custom_kcal_per_day is set (user override, 800-10000; 
+ull resets to automatic), it is used as the effective
+  kcal_per_day (stored and returned) instead; bmr/tdee/bmi are still computed and macros derive from the effective kcal.
 - **Macros** (unless `custom_*_g` set): protein 2.0 g/kg (1.6 for maintain), fat 0.75 g/kg (rounded),
   carbs = (kcal − 4P − 9F)/4, min 0.
 - **kg/month** for a pace = adjustment × 30 / 7700, 1 decimal. **weeks_to_goal** = ceil(|current − target| × 7700 / (adjustment × 7)); goal date = today + weeks.
@@ -66,7 +69,7 @@ Dev: backend `uvicorn app.main:app --reload --port 8000` (from `backend/`), fron
 anthropic_key_enc null, anthropic_key_hint null, ai_model, registered_at)
 
 `profiles`(user_id PK/FK, sex, growth_cm, birthday_date, activity_coefficient, goal 'lose'|'maintain'|'gain'|'muscle',
-pace 'calm'|'confident'|'fast', kcal_adjustment, kcal_per_day, target_kg, is_maintaining, is_recomposing,
+pace 'calm'|'confident'|'fast', kcal_adjustment, kcal_per_day, custom_kcal_per_day (nullable override), target_kg, is_maintaining, is_recomposing,
 custom_protein_g, custom_fat_g, custom_carb_g, water_goal_ml, water_portions JSON (default [250,500,1000]),
 unit_weight, unit_portion, unit_length, unit_volume, unit_energy, units_confirmed_at, food_noise_index,
 food_noise_tested_at, onboarded_at, onboarding_step, theme 'dark'|'light', created_at, updated_at)
@@ -127,7 +130,7 @@ Cyrillic search (SQLite `LIKE` only folds ASCII).
 - `GET /api/profile` → `Profile` (DB fields above + `current_weight_kg`)
 - `PUT /api/profile` partial `Profile` + optional `current_weight_kg` (writes today's weight log) → `Profile`
 - `POST /api/profile/complete-onboarding` → `Me`
-- `GET /api/plan` → `{bmr, tdee, kcal_per_day, protein_g, fat_g, carb_g, bmi, bmi_category, body_fat_pct, body_fat_missing: string[], current_weight_kg, target_kg, goal, pace, weeks_to_goal, goal_date, pace_options: [{key, kcal, kg_per_month}], water_goal_ml, profile_completeness_pct}`
+- `GET /api/plan` → `{bmr, tdee, kcal_per_day, kcal_is_custom: bool, protein_g, fat_g, carb_g, bmi, bmi_category, body_fat_pct, body_fat_missing: string[], current_weight_kg, target_kg, goal, pace, weeks_to_goal, goal_date, pace_options: [{key, kcal, kg_per_month}], water_goal_ml, profile_completeness_pct}`
 
 ### Diary & food
 - `GET /api/diary/{date}` → `{date, goal: {kcal, protein, fat, carb}, totals: Nutrients, meals: {"1": Entry[], "2": [], "3": [], "4": []}, water: {water_ml, drinks_ml, total_ml, goal_ml, portions: number[]}, activities: Activity[], burned_kcal, weight_kg|null}`

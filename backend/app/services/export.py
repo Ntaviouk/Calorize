@@ -29,7 +29,7 @@ TOP_KEYS = [
 
 PROFILE_KEYS = [
     "user_id", "sex", "growth_cm", "birthday_date", "activity_coefficient", "kcal_adjustment", "kcal_per_day",
-    "target_kg", "is_maintaining", "is_recomposing", "custom_protein_g", "custom_fat_g", "custom_carb_g",
+    "custom_kcal_per_day", "target_kg", "is_maintaining", "is_recomposing", "custom_protein_g", "custom_fat_g", "custom_carb_g",
     "water_goal_ml", "water_portions", "unit_weight", "unit_portion", "unit_length", "unit_volume",
     "unit_energy", "units_confirmed_at", "food_noise_index", "food_noise_tested_at", "onboarded_at",
     "onboarding_step", "mira_intro_seen_at", "glp_worry", "glp_goal", "glp_app_context", "glp_health",

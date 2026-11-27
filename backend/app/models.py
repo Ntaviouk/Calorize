@@ -61,6 +61,7 @@ class Profile(Base):
     pace: Mapped[Optional[str]] = mapped_column(String(16))
     kcal_adjustment: Mapped[Optional[int]] = mapped_column(Integer)
     kcal_per_day: Mapped[Optional[int]] = mapped_column(Integer)
+    custom_kcal_per_day: Mapped[Optional[int]] = mapped_column(Integer)
     target_kg: Mapped[Optional[float]] = mapped_column(Float)
     is_maintaining: Mapped[bool] = mapped_column(Boolean, default=False)
     is_recomposing: Mapped[bool] = mapped_column(Boolean, default=False)

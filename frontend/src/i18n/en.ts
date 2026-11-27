@@ -174,6 +174,7 @@ const en: Dict = {
     maintainLine: 'To hold your weight, you should eat',
     kcalDay: 'kcal/day',
     customKcal: 'Set a custom calorie target',
+    resetKcal: 'Reset to calculated',
     protein: 'PROTEIN',
     fat: 'FAT',
     carbs: 'CARBS',

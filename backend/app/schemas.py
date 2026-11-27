@@ -56,6 +56,7 @@ class ProfilePatch(BaseModel):
     goal: Optional[Literal["lose", "maintain", "gain", "muscle"]] = None
     pace: Optional[Literal["calm", "confident", "fast"]] = None
     target_kg: Optional[float] = Field(default=None, gt=20, lt=400)
+    custom_kcal_per_day: Optional[int] = Field(default=None, ge=800, le=10000)
     custom_protein_g: Optional[float] = Field(default=None, ge=0, le=1000)
     custom_fat_g: Optional[float] = Field(default=None, ge=0, le=1000)
     custom_carb_g: Optional[float] = Field(default=None, ge=0, le=2000)

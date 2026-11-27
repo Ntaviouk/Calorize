@@ -101,6 +101,8 @@ def recompute_profile(db: Session, user: User) -> Profile:
         b = calc.bmr(p.sex, kg, p.growth_cm, age)
         t = calc.tdee(b, p.activity_coefficient)
         p.kcal_per_day = calc.kcal_target(t, p.goal, p.pace)
+    if p.custom_kcal_per_day:
+        p.kcal_per_day = p.custom_kcal_per_day
     db.flush()
     return p
 
@@ -144,7 +146,10 @@ def build_plan(db: Session, user: User) -> dict:
     if p.growth_cm and kg:
         out["bmi"] = calc.bmi(kg, p.growth_cm)
         out["bmi_category"] = calc.bmi_category(out["bmi"])
-    if p.goal and out["tdee"]:
+    out["kcal_is_custom"] = bool(p.custom_kcal_per_day)
+    if p.custom_kcal_per_day:
+        out["kcal_per_day"] = p.custom_kcal_per_day
+    elif p.goal and out["tdee"]:
         out["kcal_per_day"] = calc.kcal_target(out["tdee"], p.goal, p.pace)
     elif p.kcal_per_day:
         out["kcal_per_day"] = p.kcal_per_day

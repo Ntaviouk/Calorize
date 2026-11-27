@@ -25,6 +25,7 @@ export interface Profile {
   pace: Pace | null
   kcal_adjustment: number | null
   kcal_per_day: number | null
+  custom_kcal_per_day: number | null
   target_kg: number | null
   is_maintaining: boolean
   is_recomposing: boolean
@@ -53,6 +54,7 @@ export interface Plan {
   bmr: number | null
   tdee: number | null
   kcal_per_day: number | null
+  kcal_is_custom: boolean
   protein_g: number | null
   fat_g: number | null
   carb_g: number | null
