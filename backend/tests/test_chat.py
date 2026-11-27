@@ -61,7 +61,7 @@ class FakeClient:
 def mira(client, user, monkeypatch):
     setup_profile(client)
     monkeypatch.setattr(ai_client, "validate_api_key", lambda k: True)
-    assert client.put("/api/me/api-key", json={"api_key": "sk-ant-test-key-0000"}).status_code == 200
+    assert client.put("/api/me/api-key", json={"api_key": "fake-placeholder-key-0000"}).status_code == 200
 
     def install(script):
         fake = FakeClient(script)
@@ -163,7 +163,7 @@ def test_chat_cannot_touch_other_users_entries(client, mira, monkeypatch):
     client.post("/api/auth/logout")
     register(client, email="other@example.com")
     # second user needs a key too
-    client.put("/api/me/api-key", json={"api_key": "sk-ant-other-key-0000"})
+    client.put("/api/me/api-key", json={"api_key": "fake-placeholder-key-1111"})
     fake = FakeClient([
         Resp("tool_use", [tool_use("t1", "delete_food_entry", id=e["id"])]),
         Resp("end_turn", [text("ok")]),
