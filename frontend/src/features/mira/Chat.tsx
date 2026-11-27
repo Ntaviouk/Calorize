@@ -25,15 +25,15 @@ function ActionCard({ a, onNavigate }: { a: ChatAction; onNavigate: () => void }
   const body = (
     <>
       <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-ok text-white">
-        <Check size={24} strokeWidth={3} />
+        <Check size={19} strokeWidth={3} />
       </span>
       <span className="min-w-0 flex-1 text-left">
-        <span className="block truncate text-[18px] font-bold text-[#d1fae5]" style={{ color: 'var(--action-title, #d1fae5)' }}>
+        <span className="block truncate text-[13.5px] font-bold text-[#d1fae5]" style={{ color: 'var(--action-title, #d1fae5)' }}>
           {title}
         </span>
-        {canShow && <span className="block text-[16px] text-[#9dd9c0]">{t('chat.showInDiary')}</span>}
+        {canShow && <span className="block text-[12px] text-[#9dd9c0]">{t('chat.showInDiary')}</span>}
       </span>
-      {canShow && <ChevronRight size={20} className="text-[#9dd9c0]" />}
+      {canShow && <ChevronRight size={16} className="text-[#9dd9c0]" />}
     </>
   )
   const cls = 'flex w-full items-center gap-4 rounded-[26px] border border-ok/30 bg-[#12352a] px-4 py-3'
@@ -56,17 +56,17 @@ function Bubble({ m, onNavigate }: { m: ChatMessage; onNavigate: () => void }) {
     return (
       <div className="flex justify-end">
         <div className="max-w-[82%] rounded-[26px] bg-card2 p-2">
-          {m.image_url && <img src={m.image_url} alt="" className="mb-1 max-h-[340px] w-full rounded-[20px] object-cover" />}
-          {m.text && <p className="whitespace-pre-wrap px-3 py-2 text-[17px] leading-snug">{m.text}</p>}
+          {m.image_url && <img src={m.image_url} alt="" className="mb-1 max-h-[258.5px] w-full rounded-[20px] object-cover" />}
+          {m.text && <p className="whitespace-pre-wrap px-3 py-2 text-[13px] leading-snug">{m.text}</p>}
         </div>
       </div>
     )
   }
   return (
     <div className="flex items-end gap-3">
-      <MiraAvatar size={36} />
+      <MiraAvatar size={29} />
       <div className="min-w-0 max-w-[85%] space-y-3">
-        {m.text && <div className="whitespace-pre-wrap rounded-[26px] bg-field px-5 py-4 text-[17px] leading-relaxed">{m.text}</div>}
+        {m.text && <div className="whitespace-pre-wrap rounded-[26px] bg-field px-5 py-4 text-[13px] leading-relaxed">{m.text}</div>}
         {m.actions?.map((a, i) => (
           <ActionCard key={i} a={a} onNavigate={onNavigate} />
         ))}
@@ -78,7 +78,7 @@ function Bubble({ m, onNavigate }: { m: ChatMessage; onNavigate: () => void }) {
 function Typing() {
   return (
     <div className="flex items-end gap-3" aria-live="polite">
-      <MiraAvatar size={36} />
+      <MiraAvatar size={29} />
       <div className="flex gap-1.5 rounded-[26px] bg-field px-5 py-5">
         {[0, 1, 2].map((i) => (
           <span key={i} className="h-2.5 w-2.5 rounded-full bg-muted" style={{ animation: `dot 1.2s ${i * 0.2}s infinite` }} />
@@ -110,8 +110,8 @@ export function ChatList({ onNavigate }: { onNavigate: () => void }) {
     <div className="space-y-5">
       {msgs.length === 0 && !pending && (
         <div className="flex items-end gap-3">
-          <MiraAvatar size={36} />
-          <div className="rounded-[26px] bg-field px-5 py-4 text-[17px] leading-relaxed">{t('chat.empty')}</div>
+          <MiraAvatar size={29} />
+          <div className="rounded-[26px] bg-field px-5 py-4 text-[13px] leading-relaxed">{t('chat.empty')}</div>
         </div>
       )}
       {msgs.map((m) => (
@@ -140,7 +140,7 @@ export function ClearButton() {
         }
       }}
     >
-      <Trash2 size={22} />
+      <Trash2 size={18} />
     </button>
   )
 }
@@ -152,16 +152,16 @@ export function MiraSheet() {
   return (
     <div className="fixed inset-0 z-[50] flex items-end justify-center" role="dialog" aria-label="Mira AI">
       <div className="anim-fade absolute inset-0 bg-black/50" onClick={closeMira} />
-      <div className="anim-sheet relative flex w-full max-w-[480px] flex-col rounded-t-[36px] border border-b-0 border-line bg-card" style={{ height: 'calc(100dvh - env(safe-area-inset-top) - 64px)' }}>
+      <div className="anim-sheet relative flex w-full max-w-[365px] flex-col rounded-t-[36px] border border-b-0 border-line bg-card" style={{ height: 'calc(100dvh - env(safe-area-inset-top) - 64px)' }}>
         <div className="flex justify-center py-3">
           <div className="h-1.5 w-14 rounded-full bg-muted/50" />
         </div>
         <div className="flex items-center gap-3 px-5 pb-3">
-          <MiraAvatar size={52} />
-          <h2 className="flex-1 text-[22px] font-bold">{t('chat.title')}</h2>
+          <MiraAvatar size={42} />
+          <h2 className="flex-1 text-[16.5px] font-bold">{t('chat.title')}</h2>
           <ClearButton />
-          <button onClick={closeMira} className="flex h-12 items-center gap-2 rounded-full border border-line px-4 text-[17px] font-semibold">
-            <ChevronDown size={18} />
+          <button onClick={closeMira} className="flex h-12 items-center gap-2 rounded-full border border-line px-4 text-[13px] font-semibold">
+            <ChevronDown size={14} />
             {t('chat.collapse')}
           </button>
         </div>

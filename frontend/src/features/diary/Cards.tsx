@@ -14,15 +14,15 @@ export function PeptidesCard() {
   const navigate = useNavigate()
   return (
     <button onClick={() => navigate('/peptides')} className="mb-3.5 flex w-full items-center gap-4 rounded-[28px] border-2 border-dashed border-sel/70 bg-accent/10 px-[18px] py-[18px] text-left">
-      <span className="flex h-[56px] w-[56px] shrink-0 items-center justify-center rounded-full bg-accent/25 text-sel">
-        <FlaskConical size={26} />
+      <span className="flex h-[42.5px] w-[42.5px] shrink-0 items-center justify-center rounded-full bg-accent/25 text-sel">
+        <FlaskConical size={21} />
       </span>
       <span className="min-w-0 flex-1">
-        <span className="block text-[22px] font-extrabold">{t('nav.peptides')}</span>
-        <span className="block text-[18px] text-muted">{t('diary.peptidesSub')}</span>
+        <span className="block text-[16.5px] font-extrabold">{t('nav.peptides')}</span>
+        <span className="block text-[13.5px] text-muted">{t('diary.peptidesSub')}</span>
       </span>
-      <span className="flex h-[46px] w-[46px] items-center justify-center rounded-full bg-card2 text-muted">
-        <ChevronRight size={22} />
+      <span className="flex h-[35px] w-[35px] items-center justify-center rounded-full bg-card2 text-muted">
+        <ChevronRight size={18} />
       </span>
     </button>
   )
@@ -51,24 +51,24 @@ export function WaterCard({ diary, date, open, onToggle }: { diary: Diary; date:
       id="water-card"
       open={open}
       onToggle={onToggle}
-      icon={<Droplet size={26} />}
+      icon={<Droplet size={21} />}
       title={t('diary.water')}
       sub={t('diary.waterPct', { n: pct })}
-      right={<span className="shrink-0 rounded-full bg-field px-4 py-2 text-[20px] font-bold">{w.total_ml} {t('common.ml')}</span>}
+      right={<span className="shrink-0 rounded-full bg-field px-4 py-2 text-[15px] font-bold">{w.total_ml} {t('common.ml')}</span>}
     >
       <div className="px-[18px] pb-5 pt-3">
         <ProgressBar pct={pct} color="linear-gradient(90deg,#38bdf8,#0ea5e9)" height={10} />
-        <p className="mb-4 mt-2 text-right text-[15px] text-muted">
+        <p className="mb-4 mt-2 text-right text-[11.5px] text-muted">
           {w.total_ml} / {w.goal_ml} {t('common.ml')}
         </p>
         <div className="grid grid-cols-3 gap-3">
           {portions.slice(0, 3).map((ml, i) => {
             const Icon = PORTION_ICONS[i % 3]
             return (
-              <button key={ml} aria-label={`+${ml} ${t('common.ml')}`} disabled={add.isPending} onClick={() => addMl(ml)} className="flex h-[78px] items-center justify-center gap-2 rounded-[22px] bg-field text-[22px] text-muted active:scale-95">
-                <Icon size={20} />
+              <button key={ml} aria-label={`+${ml} ${t('common.ml')}`} disabled={add.isPending} onClick={() => addMl(ml)} className="flex h-[59.5px] items-center justify-center gap-2 rounded-[22px] bg-field text-[16.5px] text-muted active:scale-95">
+                <Icon size={16} />
                 <span className="text-fg/70">{ml}</span>
-                <span className="text-[14px]">{t('common.ml')}</span>
+                <span className="text-[10.5px]">{t('common.ml')}</span>
               </button>
             )
           })}
@@ -91,15 +91,15 @@ export function WaterCard({ diary, date, open, onToggle }: { diary: Diary; date:
             {logs.map((l, i) => (
               <li key={l.id} className="flex items-center gap-3 py-2.5">
                 <span className="w-14 text-muted">{fmtTime(l.logged_at)}</span>
-                <span className="flex-1 text-[18px] font-semibold">+{l.ml} {t('common.ml')}</span>
+                <span className="flex-1 text-[13.5px] font-semibold">+{l.ml} {t('common.ml')}</span>
                 {i === 0 && (
                   <button className="flex items-center gap-1 rounded-full bg-field px-3 py-1.5 text-sm font-semibold text-muted" onClick={() => del.mutate(l.id, { onError: fb.error })}>
-                    <Undo2 size={14} /> {t('water.undo')}
+                    <Undo2 size={12} /> {t('water.undo')}
                   </button>
                 )}
                 {i !== 0 && (
                   <button aria-label={t('common.delete')} className="text-muted" onClick={() => del.mutate(l.id, { onError: fb.error })}>
-                    <X size={18} />
+                    <X size={14} />
                   </button>
                 )}
               </li>
@@ -107,7 +107,7 @@ export function WaterCard({ diary, date, open, onToggle }: { diary: Diary; date:
           </ul>
         )}
         <div className="mt-4 flex items-center gap-3 rounded-[22px] bg-field px-4 py-3.5">
-          <Bell size={20} className="text-muted" />
+          <Bell size={16} className="text-muted" />
           <span className="flex-1 font-semibold">{t('diary.waterReminder')}</span>
           <Toggle
             label={t('diary.waterReminder')}
@@ -147,16 +147,16 @@ export function MeasurementsCard({ diary, date, open, onToggle }: { diary: Diary
     save.mutate(body, { onSuccess: () => fb.ok(t('measure.saved')), onError: fb.error })
   }
   return (
-    <Collapsible id="measurements-card" open={open} onToggle={onToggle} icon={<Ruler size={26} />} title={t('diary.measurements')} sub={t('diary.measurementsSub')}>
+    <Collapsible id="measurements-card" open={open} onToggle={onToggle} icon={<Ruler size={21} />} title={t('diary.measurements')} sub={t('diary.measurementsSub')}>
       <div className="px-[18px] pb-5 pt-3">
         <div className="grid grid-cols-2 gap-x-4 gap-y-4">
           <label>
-            <span className="mb-2 block px-1 text-[17px] font-semibold text-muted">{t('measure.weight')}</span>
+            <span className="mb-2 block px-1 text-[13px] font-semibold text-muted">{t('measure.weight')}</span>
             <TextInput inputMode="decimal" value={weight} onChange={(e) => setWeight(e.target.value)} suffix={t('common.kg')} placeholder="0" />
           </label>
           {MEASURE_FIELDS.map((f) => (
             <label key={f}>
-              <span className="mb-2 block px-1 text-[17px] font-semibold text-muted">{t(`measure.${f}`)}</span>
+              <span className="mb-2 block px-1 text-[13px] font-semibold text-muted">{t(`measure.${f}`)}</span>
               <TextInput inputMode="decimal" value={vals[f] ?? ''} onChange={(e) => setVals((s) => ({ ...s, [f]: e.target.value }))} suffix={t('common.cm')} placeholder="0" />
             </label>
           ))}
@@ -229,7 +229,7 @@ export function WorkoutsCard({ diary, date, open, onToggle }: { diary: Diary; da
       accent="red"
       open={open}
       onToggle={onToggle}
-      icon={<Dumbbell size={26} />}
+      icon={<Dumbbell size={21} />}
       title={t('diary.workouts')}
       sub={burned > 0 ? t('workout.burned', { n: Math.round(burned) }) : t('diary.workoutsSub')}
     >
@@ -240,17 +240,17 @@ export function WorkoutsCard({ diary, date, open, onToggle }: { diary: Diary; da
               const Icon = ICONS[a.activity_type] ?? ActivityIcon
               return (
                 <li key={a.id} className="flex items-center gap-4 py-3">
-                  <span className="flex h-[52px] w-[52px] items-center justify-center rounded-full bg-workout/15 text-workout">
-                    <Icon size={22} />
+                  <span className="flex h-[39.5px] w-[39.5px] items-center justify-center rounded-full bg-workout/15 text-workout">
+                    <Icon size={18} />
                   </span>
                   <span className="min-w-0 flex-1">
-                    <span className="block truncate text-[21px] font-bold">{label(a.activity_type)}</span>
-                    <span className="block text-[17px] text-muted">
+                    <span className="block truncate text-[16px] font-bold">{label(a.activity_type)}</span>
+                    <span className="block text-[13px] text-muted">
                       {a.duration_minutes} {t('common.min')} Â· {Math.round(a.kcal_burned)} {t('common.kcal')}
                     </span>
                   </span>
                   <button aria-label={t('common.delete')} className="p-2 text-muted" onClick={() => del.mutate(a.id, { onError: fb.error })}>
-                    <X size={20} />
+                    <X size={16} />
                   </button>
                 </li>
               )
@@ -264,8 +264,8 @@ export function WorkoutsCard({ diary, date, open, onToggle }: { diary: Diary; da
               const Icon = ICONS[x.key] ?? ActivityIcon
               const on = sel === x.key
               return (
-                <button key={x.key} role="radio" aria-checked={on} onClick={() => setSel(x.key)} className={`flex min-h-[92px] flex-col items-center justify-center gap-2.5 rounded-[22px] px-1 py-3 text-center text-[16px] font-semibold leading-tight transition-colors ${on ? 'bg-workout text-white' : ''}`}>
-                  <Icon size={28} />
+                <button key={x.key} role="radio" aria-checked={on} onClick={() => setSel(x.key)} className={`flex min-h-[70px] flex-col items-center justify-center gap-2.5 rounded-[22px] px-1 py-3 text-center text-[12px] font-semibold leading-tight transition-colors ${on ? 'bg-workout text-white' : ''}`}>
+                  <Icon size={22} />
                   {i18n.language === 'en' ? x.label_en : x.label_uk}
                 </button>
               )
@@ -278,23 +278,23 @@ export function WorkoutsCard({ diary, date, open, onToggle }: { diary: Diary; da
           </div>
         )}
         <div className="mt-5 flex items-center gap-3 px-1">
-          <span className="flex-1 text-[19px] text-muted">{t('workout.duration')}</span>
-          <div className="w-[230px]">
+          <span className="flex-1 text-[14.5px] text-muted">{t('workout.duration')}</span>
+          <div className="w-[175px]">
             <Stepper value={dur} unit={t('common.min')} min={1} max={600} step={5} decimals={0} onChange={setDur} label={t('workout.duration')} />
           </div>
         </div>
         {tab === 'type' && ty && (
           <>
             <div className="mt-4 flex items-center gap-3 rounded-[22px] border border-workout/40 bg-workout/10 px-4 py-4">
-              <Flame size={22} className="text-workout" />
-              <span className="flex-1 text-[24px] font-extrabold">{t('workout.kcalEstimate', { n: est })}</span>
-              <button aria-expanded={info} onClick={() => setInfo(!info)} className="flex items-center gap-1.5 text-[16px] font-semibold text-workout">
-                <Info size={18} /> {info ? t('common.hide') : t('common.show')}
+              <Flame size={18} className="text-workout" />
+              <span className="flex-1 text-[18px] font-extrabold">{t('workout.kcalEstimate', { n: est })}</span>
+              <button aria-expanded={info} onClick={() => setInfo(!info)} className="flex items-center gap-1.5 text-[12px] font-semibold text-workout">
+                <Info size={14} /> {info ? t('common.hide') : t('common.show')}
               </button>
             </div>
             {info && (
               <div className="anim-fade mt-3 rounded-[22px] border border-workout/30 p-4">
-                <div className="flex flex-wrap items-center gap-x-2 gap-y-2 font-mono text-[18px]">
+                <div className="flex flex-wrap items-center gap-x-2 gap-y-2 font-mono text-[13.5px]">
                   <Chip className="bg-workout/20 text-workout">{ty.met}</Chip>
                   <span className="text-muted">Ã—</span>
                   <Chip>{kg} {t('common.kg')}</Chip>
@@ -303,13 +303,13 @@ export function WorkoutsCard({ diary, date, open, onToggle }: { diary: Diary; da
                   <span className="text-muted">=</span>
                   <Chip className="bg-workout font-bold text-white">{est} {t('common.kcal')}</Chip>
                 </div>
-                <p className="mt-4 text-[16px] leading-relaxed text-muted">{t('workout.explain', { met: ty.met })}</p>
+                <p className="mt-4 text-[12px] leading-relaxed text-muted">{t('workout.explain', { met: ty.met })}</p>
               </div>
             )}
           </>
         )}
         <TextInput className="mt-4" placeholder={t('common.notes')} aria-label={t('common.notes')} value={notes} onChange={(e) => setNotes(e.target.value)} />
-        <button className="mt-4 flex h-[64px] w-full items-center justify-center gap-2 rounded-[22px] bg-workout text-[20px] font-bold text-white disabled:opacity-50" disabled={!canSave || add.isPending} onClick={submit}>
+        <button className="mt-4 flex h-[48.5px] w-full items-center justify-center gap-2 rounded-[22px] bg-workout text-[15px] font-bold text-white disabled:opacity-50" disabled={!canSave || add.isPending} onClick={submit}>
           {add.isPending && <Spinner />}
           {t('workout.save')}
         </button>

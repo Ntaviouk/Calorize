@@ -15,13 +15,13 @@ export function Collapsible({ icon, title, sub, right, open, onToggle, children,
   return (
     <div ref={ref} id={id} className={`mb-3.5 overflow-hidden rounded-[28px] border border-line bg-card ${className}`}>
       <button aria-expanded={open} onClick={onToggle} className={`flex w-full items-center gap-4 px-[18px] py-[18px] text-left transition-colors ${open ? tint : ''}`}>
-        <span className={`flex h-[56px] w-[56px] shrink-0 items-center justify-center rounded-full ${open ? 'bg-card2' : 'bg-field'} text-muted`}>{icon}</span>
+        <span className={`flex h-[42.5px] w-[42.5px] shrink-0 items-center justify-center rounded-full ${open ? 'bg-card2' : 'bg-field'} text-muted`}>{icon}</span>
         <span className="min-w-0 flex-1">
-          <span className="block truncate text-[22px] font-extrabold leading-tight">{title}</span>
-          {sub && <span className="block truncate text-[18px] text-muted">{sub}</span>}
+          <span className="block truncate text-[16.5px] font-extrabold leading-tight">{title}</span>
+          {sub && <span className="block truncate text-[13.5px] text-muted">{sub}</span>}
         </span>
         {right}
-        <span className={`flex h-[46px] w-[46px] shrink-0 items-center justify-center rounded-full ${open ? 'bg-accent/25 text-accent' : 'bg-field text-muted'}`}>{open ? <ChevronUp size={22} /> : <ChevronDown size={22} />}</span>
+        <span className={`flex h-[35px] w-[35px] shrink-0 items-center justify-center rounded-full ${open ? 'bg-accent/25 text-accent' : 'bg-field text-muted'}`}>{open ? <ChevronUp size={18} /> : <ChevronDown size={18} />}</span>
       </button>
       {open && <div className="anim-fade">{children}</div>}
     </div>
@@ -44,24 +44,24 @@ function EntryRow({ e }: { e: Entry }) {
   return (
     <div className="flex items-center gap-2 py-3.5">
       <div className="min-w-0 flex-1">
-        <p className="truncate text-[21px] font-medium leading-tight">
+        <p className="truncate text-[16px] font-medium leading-tight">
           {e.approximate && <span className="mr-1 text-muted">≈</span>}
           {e.product}
         </p>
-        <p className="mt-1 text-[18px] tracking-wide">
+        <p className="mt-1 text-[13.5px] tracking-wide">
           <span className="text-protein">{Math.round(e.proteins)}б</span> <span className="text-muted">·</span> <span className="text-fat">{Math.round(e.fats)}ж</span> <span className="text-muted">·</span> <span className="text-carb">{Math.round(e.carbohydrates)}в</span>
         </p>
       </div>
       {edit ? (
-        <input autoFocus inputMode="decimal" aria-label={t('diary.entryEdit')} value={val} onChange={(x) => setVal(x.target.value)} onBlur={commit} onKeyDown={(x) => x.key === 'Enter' && commit()} className="w-[76px] rounded-xl bg-field px-2 py-1.5 text-right text-[21px] outline-none" />
+        <input autoFocus inputMode="decimal" aria-label={t('diary.entryEdit')} value={val} onChange={(x) => setVal(x.target.value)} onBlur={commit} onKeyDown={(x) => x.key === 'Enter' && commit()} className="w-[58px] rounded-xl bg-field px-2 py-1.5 text-right text-[16px] outline-none" />
       ) : (
-        <button className="w-[84px] shrink-0 text-right text-[22px] tabular-nums" aria-label={`${t('diary.entryEdit')}: ${e.grams}`} onClick={() => { setVal(String(e.grams)); setEdit(true) }}>
-          {fmtNum(e.grams, 0)} <span className="text-[16px] text-muted">{e.is_drink ? t('common.ml') : t('common.g')}</span>
+        <button className="w-[64px] shrink-0 text-right text-[16.5px] tabular-nums" aria-label={`${t('diary.entryEdit')}: ${e.grams}`} onClick={() => { setVal(String(e.grams)); setEdit(true) }}>
+          {fmtNum(e.grams, 0)} <span className="text-[12px] text-muted">{e.is_drink ? t('common.ml') : t('common.g')}</span>
         </button>
       )}
-      <span className="w-[58px] shrink-0 text-right text-[22px] font-medium tabular-nums">{u.e(e.calories)}</span>
+      <span className="w-[44px] shrink-0 text-right text-[16.5px] font-medium tabular-nums">{u.e(e.calories)}</span>
       <button aria-label={t('common.delete')} disabled={del.isPending} className="flex h-9 w-9 shrink-0 items-center justify-center text-muted" onClick={() => del.mutate(e.id, { onSuccess: () => fb.ok(t('diary.entryDeleted')), onError: fb.error })}>
-        <X size={20} />
+        <X size={16} />
       </button>
     </div>
   )
@@ -81,27 +81,27 @@ function InlineSearch({ date, meal }: { date: string; meal: number }) {
   return (
     <div className="px-[18px] pb-5 pt-4">
       <div className="flex gap-3">
-        <label className="flex h-[68px] min-w-0 flex-1 items-center gap-3 rounded-[22px] bg-field px-5">
-          <Search size={26} className="shrink-0 text-muted" />
-          <input value={q} onChange={(e) => setQ(e.target.value)} placeholder={t('diary.findProduct')} aria-label={t('diary.findProduct')} className="min-w-0 flex-1 bg-transparent text-[21px] outline-none" />
-          {res.isFetching && <Spinner size={16} />}
+        <label className="flex h-[51.5px] min-w-0 flex-1 items-center gap-3 rounded-[22px] bg-field px-5">
+          <Search size={21} className="shrink-0 text-muted" />
+          <input value={q} onChange={(e) => setQ(e.target.value)} placeholder={t('diary.findProduct')} aria-label={t('diary.findProduct')} className="min-w-0 flex-1 bg-transparent text-[16px] outline-none" />
+          {res.isFetching && <Spinner size={13} />}
         </label>
-        <button className="h-[68px] shrink-0 rounded-[22px] bg-field px-6 text-[20px] font-semibold" onClick={() => setCreating(true)}>
+        <button className="h-[51.5px] shrink-0 rounded-[22px] bg-field px-6 text-[15px] font-semibold" onClick={() => setCreating(true)}>
           {t('diary.create')}
         </button>
       </div>
       {dq && (
-        <ul className="mt-3 max-h-[340px] divide-y divide-line overflow-y-auto rounded-[22px] bg-field" aria-label={t('common.search')}>
+        <ul className="mt-3 max-h-[258.5px] divide-y divide-line overflow-y-auto rounded-[22px] bg-field" aria-label={t('common.search')}>
           {res.data?.length === 0 && !res.isFetching && <li className="p-4 text-muted">{t('diary.noResults')}</li>}
           {res.data?.map((p) => (
             <li key={p.id}>
               <button className="flex w-full items-center gap-3 px-4 py-3 text-left" onClick={() => setPick(p)}>
                 <span className="min-w-0 flex-1">
-                  <span className="block truncate text-[18px] font-semibold">
+                  <span className="block truncate text-[13.5px] font-semibold">
                     {p.title}
-                    {p.is_mine && <span className="ml-2 rounded-full bg-accent/20 px-2 py-0.5 text-[11px] font-bold text-accent">{t('diary.mine')}</span>}
+                    {p.is_mine && <span className="ml-2 rounded-full bg-accent/20 px-2 py-0.5 text-[8.5px] font-bold text-accent">{t('diary.mine')}</span>}
                   </span>
-                  <span className="block truncate text-[14px] text-muted">
+                  <span className="block truncate text-[10.5px] text-muted">
                     {p.brand ? p.brand + ' · ' : ''}
                     {t('diary.per100')}: {Math.round(p.per100.calories)} {t('common.kcal')} · Б {fmtNum(p.per100.proteins)} · Ж {fmtNum(p.per100.fats)} · В {fmtNum(p.per100.carbohydrates)}
                   </span>
@@ -128,18 +128,18 @@ export function MealCard({ meal, entries, date, open, onToggle }: { meal: 1 | 2 
       id={`meal-${meal}`}
       open={open}
       onToggle={onToggle}
-      icon={<Icon size={26} />}
+      icon={<Icon size={21} />}
       title={t(MEAL_KEYS[meal])}
       sub={names || t('common.empty')}
-      right={kcal > 0 ? <span className="shrink-0 rounded-full border border-accent/60 px-3.5 py-1.5 text-[19px] font-bold text-sel">{u.e(kcal)} {u.eLabel}</span> : <span className="shrink-0 pr-1 text-[20px] font-semibold text-fg/90">0 {u.eLabel}</span>}
+      right={kcal > 0 ? <span className="shrink-0 rounded-full border border-accent/60 px-3.5 py-1.5 text-[14.5px] font-bold text-sel">{u.e(kcal)} {u.eLabel}</span> : <span className="shrink-0 pr-1 text-[15px] font-semibold text-fg/90">0 {u.eLabel}</span>}
     >
       <div className="px-[18px]">
         {entries.length > 0 && (
           <>
-            <div className="flex items-center gap-2 pb-2 pt-5 text-[15px] font-bold tracking-wide text-muted">
+            <div className="flex items-center gap-2 pb-2 pt-5 text-[11.5px] font-bold tracking-wide text-muted">
               <span className="flex-1">{t('diary.colName')}</span>
-              <span className="w-[84px] text-right">{t('diary.colPortion')}</span>
-              <span className="w-[58px] text-right">{u.kj ? t('common.kj').toUpperCase() : t('diary.colKcal')}</span>
+              <span className="w-[64px] text-right">{t('diary.colPortion')}</span>
+              <span className="w-[44px] text-right">{u.kj ? t('common.kj').toUpperCase() : t('diary.colKcal')}</span>
               <span className="w-9" />
             </div>
             <div className="divide-y divide-line">

@@ -64,7 +64,7 @@ function GoogleButton() {
         <span className="h-px flex-1 bg-line" />
       </div>
       <div className="flex justify-center" aria-label={t('auth.google')}>
-        <div ref={ref} className="w-full max-w-[400px] [color-scheme:light]" />
+        <div ref={ref} className="w-full max-w-[304px] [color-scheme:light]" />
       </div>
     </>
   )
@@ -74,9 +74,9 @@ function AuthFrame({ title, sub, children, footer }: { title: string; sub: strin
   const { i18n } = useTranslation()
   return (
     <div className="page-bg min-h-dvh">
-      <div className="mx-auto flex min-h-dvh w-full max-w-[480px] flex-col px-6 pb-10" style={{ paddingTop: 'calc(env(safe-area-inset-top) + 24px)' }}>
+      <div className="mx-auto flex min-h-dvh w-full max-w-[365px] flex-col px-6 pb-10" style={{ paddingTop: 'calc(env(safe-area-inset-top) + 24px)' }}>
         <div className="flex items-center justify-between">
-          <Logo size={44} />
+          <Logo size={35} />
           <div className="flex rounded-full bg-card p-1 text-sm font-bold" role="group" aria-label="Language">
             {(['uk', 'en'] as const).map((l) => (
               <button key={l} aria-pressed={i18n.language === l} onClick={() => setLocale(l)} className={`rounded-full px-3 py-1.5 ${i18n.language === l ? 'bg-card2' : 'text-muted'}`}>
@@ -85,8 +85,8 @@ function AuthFrame({ title, sub, children, footer }: { title: string; sub: strin
             ))}
           </div>
         </div>
-        <h1 className="mt-14 text-[36px] font-extrabold leading-tight tracking-tight">{title}</h1>
-        <p className="mb-8 mt-3 text-[17px] text-muted">{sub}</p>
+        <h1 className="mt-14 text-[27.5px] font-extrabold leading-tight tracking-tight">{title}</h1>
+        <p className="mb-8 mt-3 text-[13px] text-muted">{sub}</p>
         {children}
         <p className="mt-8 text-center text-muted">{footer}</p>
       </div>

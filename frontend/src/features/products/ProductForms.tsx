@@ -54,7 +54,7 @@ export function ProductSheet({ product, date, meal, onClose, onAdded }: { produc
           const Icon = MEAL_ICONS[k]
           return (
             <button key={k} role="radio" aria-checked={m === k} onClick={() => setM(k)} className={`flex flex-col items-center gap-1 rounded-2xl border py-3 text-xs font-semibold ${m === k ? 'border-sel bg-field' : 'border-transparent bg-field text-muted'}`}>
-              <Icon size={20} />
+              <Icon size={16} />
               {t(MEAL_KEYS[k])}
             </button>
           )

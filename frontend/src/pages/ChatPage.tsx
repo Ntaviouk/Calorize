@@ -6,8 +6,8 @@ export default function ChatPage() {
   return (
     <div>
       <div className="mb-5 flex items-center gap-3 px-1">
-        <MiraAvatar size={52} />
-        <h1 className="flex-1 text-[28px] font-extrabold">{t('chat.pageTitle')}</h1>
+        <MiraAvatar size={42} />
+        <h1 className="flex-1 text-[21.5px] font-extrabold">{t('chat.pageTitle')}</h1>
         <ClearButton />
       </div>
       <ChatList onNavigate={() => undefined} />

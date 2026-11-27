@@ -16,7 +16,7 @@ export function Skeleton({ className = '', style }: { className?: string; style?
 }
 
 export function PageTitle({ children }: { children: ReactNode }) {
-  return <h1 className="mb-5 mt-2 px-1 text-[34px] font-extrabold leading-tight tracking-tight">{children}</h1>
+  return <h1 className="mb-5 mt-2 px-1 text-[26px] font-extrabold leading-tight tracking-tight">{children}</h1>
 }
 
 export function SectionHead({ icon, title, sub, right }: { icon?: ReactNode; title: string; sub?: string; right?: ReactNode }) {
@@ -24,10 +24,10 @@ export function SectionHead({ icon, title, sub, right }: { icon?: ReactNode; tit
     <div className="mb-4 mt-10 px-1">
       <div className="flex items-center gap-3">
         {icon && <span className="text-muted">{icon}</span>}
-        <h2 className="flex-1 text-[22px] font-extrabold leading-tight">{title}</h2>
+        <h2 className="flex-1 text-[16.5px] font-extrabold leading-tight">{title}</h2>
         {right}
       </div>
-      {sub && <p className="mt-2 text-[17px] leading-snug text-muted">{sub}</p>}
+      {sub && <p className="mt-2 text-[13px] leading-snug text-muted">{sub}</p>}
     </div>
   )
 }
@@ -40,7 +40,7 @@ export function Spinner({ size = 18 }: { size?: number }) {
 export function Field({ label, children, className = '' }: { label?: string; children: ReactNode; className?: string }) {
   return (
     <label className={`block ${className}`}>
-      {label && <span className="mb-2 block px-1 text-[15px] font-semibold text-muted">{label}</span>}
+      {label && <span className="mb-2 block px-1 text-[11.5px] font-semibold text-muted">{label}</span>}
       {children}
     </label>
   )
@@ -48,20 +48,20 @@ export function Field({ label, children, className = '' }: { label?: string; chi
 
 export function TextInput({ className = '', suffix, ...p }: InputHTMLAttributes<HTMLInputElement> & { suffix?: string }) {
   return (
-    <div className={`flex h-[56px] items-center rounded-input bg-field px-4 ${className}`}>
-      <input className="min-w-0 flex-1 bg-transparent text-[18px] outline-none" {...p} />
-      {suffix && <span className="ml-2 text-[15px] font-semibold text-muted">{suffix}</span>}
+    <div className={`flex h-[42.5px] items-center rounded-input bg-field px-4 ${className}`}>
+      <input className="min-w-0 flex-1 bg-transparent text-[13.5px] outline-none" {...p} />
+      {suffix && <span className="ml-2 text-[11.5px] font-semibold text-muted">{suffix}</span>}
     </div>
   )
 }
 
 export function Select({ className = '', children, ...p }: SelectHTMLAttributes<HTMLSelectElement>) {
   return (
-    <div className={`relative h-[56px] rounded-input bg-field ${className}`}>
-      <select className="h-full w-full bg-transparent pl-4 pr-10 text-[18px] outline-none" {...p}>
+    <div className={`relative h-[42.5px] rounded-input bg-field ${className}`}>
+      <select className="h-full w-full bg-transparent pl-4 pr-10 text-[13.5px] outline-none" {...p}>
         {children}
       </select>
-      <ChevronDown size={18} className="pointer-events-none absolute right-4 top-1/2 -translate-y-1/2 text-muted" />
+      <ChevronDown size={14} className="pointer-events-none absolute right-4 top-1/2 -translate-y-1/2 text-muted" />
     </div>
   )
 }
@@ -78,15 +78,15 @@ export function Stepper({ value, onChange, step = 0.1, min = 0, max = 999, unit,
   const shown = text ?? (value == null ? '' : String(value))
   return (
     <div className="flex items-center gap-2">
-      <button type="button" aria-label={label ? `${label} ${t('common.minus')}` : t('common.minus')} className="flex h-[68px] w-[70px] shrink-0 items-center justify-center rounded-[22px] bg-field text-muted active:scale-95" onClick={() => bump(-step)}>
-        <Minus size={20} />
+      <button type="button" aria-label={label ? `${label} ${t('common.minus')}` : t('common.minus')} className="flex h-[51.5px] w-[53px] shrink-0 items-center justify-center rounded-[22px] bg-field text-muted active:scale-95" onClick={() => bump(-step)}>
+        <Minus size={16} />
       </button>
-      <div className="flex h-[68px] min-w-0 flex-1 items-center justify-center rounded-[22px] bg-field px-3">
+      <div className="flex h-[51.5px] min-w-0 flex-1 items-center justify-center rounded-[22px] bg-field px-3">
         <input
           inputMode="decimal"
           aria-label={label}
           value={shown}
-          className="w-full min-w-0 bg-transparent text-center text-[30px] font-extrabold outline-none"
+          className="w-full min-w-0 bg-transparent text-center text-[23px] font-extrabold outline-none"
           onChange={(e) => {
             setText(e.target.value)
             const v = parseFloat(e.target.value.replace(',', '.'))
@@ -102,10 +102,10 @@ export function Stepper({ value, onChange, step = 0.1, min = 0, max = 999, unit,
             }
           }}
         />
-        {unit && <span className="ml-2 text-[15px] font-semibold text-muted">{unit}</span>}
+        {unit && <span className="ml-2 text-[11.5px] font-semibold text-muted">{unit}</span>}
       </div>
-      <button type="button" aria-label={label ? `${label} ${t('common.plus')}` : t('common.plus')} className="flex h-[68px] w-[70px] shrink-0 items-center justify-center rounded-[22px] bg-field text-muted active:scale-95" onClick={() => bump(step)}>
-        <Plus size={20} />
+      <button type="button" aria-label={label ? `${label} ${t('common.plus')}` : t('common.plus')} className="flex h-[51.5px] w-[53px] shrink-0 items-center justify-center rounded-[22px] bg-field text-muted active:scale-95" onClick={() => bump(step)}>
+        <Plus size={16} />
       </button>
     </div>
   )
@@ -115,7 +115,7 @@ export function Segmented<T extends string>({ value, onChange, options }: { valu
   return (
     <div className="flex rounded-[18px] bg-field p-1" role="tablist">
       {options.map((o) => (
-        <button key={o.value} role="tab" aria-selected={value === o.value} className={`h-12 flex-1 rounded-[14px] text-[17px] font-bold transition-colors ${value === o.value ? 'bg-card2 text-fg' : 'text-muted'}`} onClick={() => onChange(o.value)}>
+        <button key={o.value} role="tab" aria-selected={value === o.value} className={`h-12 flex-1 rounded-[14px] text-[13px] font-bold transition-colors ${value === o.value ? 'bg-card2 text-fg' : 'text-muted'}`} onClick={() => onChange(o.value)}>
           {o.label}
         </button>
       ))}
@@ -159,7 +159,7 @@ export function Sheet({ open, onClose, children, title, tall, noPad }: { open: b
     <div className="fixed inset-0 z-[60] flex items-end justify-center" role="dialog" aria-modal="true" aria-labelledby={title ? id : undefined}>
       <div className="anim-fade absolute inset-0 bg-black/60" onClick={onClose} />
       <div
-        className={`anim-sheet relative flex w-full max-w-[480px] flex-col rounded-t-[32px] border border-b-0 border-line bg-card ${tall ? 'h-[92dvh]' : 'max-h-[92dvh]'}`}
+        className={`anim-sheet relative flex w-full max-w-[365px] flex-col rounded-t-[32px] border border-b-0 border-line bg-card ${tall ? 'h-[92dvh]' : 'max-h-[92dvh]'}`}
         style={{ transform: dragY ? `translateY(${dragY}px)` : undefined, transition: dragY ? 'none' : 'transform .2s' }}
       >
         <div
@@ -178,7 +178,7 @@ export function Sheet({ open, onClose, children, title, tall, noPad }: { open: b
           <div className="h-1.5 w-12 rounded-full bg-muted/50" />
         </div>
         {title && (
-          <h2 id={id} className="px-6 pb-3 text-[22px] font-extrabold">
+          <h2 id={id} className="px-6 pb-3 text-[16.5px] font-extrabold">
             {title}
           </h2>
         )}
@@ -195,11 +195,11 @@ export function Modal({ open, onClose, title, children }: { open: boolean; onClo
   if (!open) return null
   return createPortal(
     <div className="anim-fade fixed inset-0 z-[60] flex items-center justify-center bg-black/60 p-4" role="dialog" aria-modal="true" aria-label={title} onClick={onClose}>
-      <div className="max-h-[90dvh] w-full max-w-[460px] overflow-y-auto rounded-[28px] border border-line bg-card p-6" onClick={(e) => e.stopPropagation()}>
+      <div className="max-h-[90dvh] w-full max-w-[349.5px] overflow-y-auto rounded-[28px] border border-line bg-card p-6" onClick={(e) => e.stopPropagation()}>
         <div className="mb-4 flex items-center">
-          <h2 className="flex-1 text-[22px] font-extrabold">{title}</h2>
+          <h2 className="flex-1 text-[16.5px] font-extrabold">{title}</h2>
           <button aria-label={t('common.close')} onClick={onClose} className="flex h-10 w-10 items-center justify-center rounded-full bg-card2">
-            <X size={18} />
+            <X size={14} />
           </button>
         </div>
         {children}
@@ -217,7 +217,7 @@ export function Explain({ children, label, className = '' }: { children: ReactNo
       <button type="button" aria-expanded={open} className="text-muted underline decoration-1 underline-offset-4" onClick={() => setOpen((o) => !o)}>
         {label}
       </button>
-      {open && <span className="anim-fade mt-3 block rounded-2xl bg-field p-4 text-[15px] leading-relaxed text-muted">{children}</span>}
+      {open && <span className="anim-fade mt-3 block rounded-2xl bg-field p-4 text-[11.5px] leading-relaxed text-muted">{children}</span>}
     </span>
   )
 }

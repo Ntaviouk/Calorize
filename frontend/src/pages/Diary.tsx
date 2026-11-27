@@ -56,10 +56,10 @@ export default function DiaryPage() {
       <WeekStrip date={date} onChange={setDate} />
       {diary.isLoading && (
         <div className="space-y-3">
-          <Skeleton className="h-[150px]" />
-          <Skeleton className="h-[90px]" />
-          <Skeleton className="h-[90px]" />
-          <Skeleton className="h-[90px]" />
+          <Skeleton className="h-[114px]" />
+          <Skeleton className="h-[68.5px]" />
+          <Skeleton className="h-[68.5px]" />
+          <Skeleton className="h-[68.5px]" />
         </div>
       )}
       {diary.isError && (

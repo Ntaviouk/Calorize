@@ -52,7 +52,7 @@ export default function PeptidesPage() {
               <TextInput inputMode="decimal" value={dose} onChange={(e) => setDose(e.target.value)} suffix={t('common.mg')} />
             </Field>
             <Field label={t('peptides.when')}>
-              <TextInput type="datetime-local" value={when} onChange={(e) => setWhen(e.target.value)} className="[&_input]:text-[15px]" />
+              <TextInput type="datetime-local" value={when} onChange={(e) => setWhen(e.target.value)} className="[&_input]:text-[11.5px]" />
             </Field>
           </div>
           <Field label={t('peptides.notes')}>
@@ -70,15 +70,15 @@ export default function PeptidesPage() {
         {list.data?.map((p) => (
           <li key={p.id} className="flex items-center gap-4 rounded-[24px] bg-card p-4">
             <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-accent/20 text-sel">
-              <FlaskConical size={22} />
+              <FlaskConical size={18} />
             </span>
             <span className="min-w-0 flex-1">
-              <span className="block truncate text-[19px] font-bold">
+              <span className="block truncate text-[14.5px] font-bold">
                 {p.drug}
                 {p.dose_mg != null && <span className="ml-2 text-accent">{p.dose_mg} {t('common.mg')}</span>}
               </span>
-              <span className="block text-[14px] text-muted">{fmt(p.logged_at)}</span>
-              {p.notes && <span className="block truncate text-[14px] text-muted">{p.notes}</span>}
+              <span className="block text-[10.5px] text-muted">{fmt(p.logged_at)}</span>
+              {p.notes && <span className="block truncate text-[10.5px] text-muted">{p.notes}</span>}
             </span>
             <button
               aria-label={t('common.delete')}
@@ -87,7 +87,7 @@ export default function PeptidesPage() {
                 if (await fb.confirm(t('peptides.deleteConfirm'), { danger: true, okLabel: t('common.delete') })) del.mutate(p.id, { onError: fb.error })
               }}
             >
-              <Trash2 size={18} />
+              <Trash2 size={14} />
             </button>
           </li>
         ))}

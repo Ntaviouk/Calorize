@@ -65,9 +65,9 @@ export function GoalTiles({ autosave }: { autosave: (p: Partial<Profile>, d?: nu
               setLocal(key)
               autosave({ goal: key, is_maintaining: key === 'maintain', is_recomposing: key === 'muscle' }, 0)
             }}
-            className={`flex h-[130px] flex-col items-center justify-center gap-3 rounded-[24px] bg-card px-1 text-center text-[17px] font-bold leading-tight transition-all active:scale-95 ${on ? 'border-2 border-sel' : 'border border-line'}`}
+            className={`flex h-[99px] flex-col items-center justify-center gap-3 rounded-[24px] bg-card px-1 text-center text-[13px] font-bold leading-tight transition-all active:scale-95 ${on ? 'border-2 border-sel' : 'border border-line'}`}
           >
-            <Icon size={28} className={on ? 'text-sel' : 'text-muted'} />
+            <Icon size={22} className={on ? 'text-sel' : 'text-muted'} />
             {t(label)}
           </button>
         )
@@ -88,15 +88,15 @@ export function WeightSteppers({ autosave }: { autosave: (p: Partial<Profile>, d
   return (
     <>
       <Card className="mb-3 p-5">
-        <p className="mb-3 px-1 text-[17px] text-muted">{t('goals.now')}</p>
+        <p className="mb-3 px-1 text-[13px] text-muted">{t('goals.now')}</p>
         <Stepper label={t('goals.now')} value={curKg != null ? u.w(curKg) : null} unit={u.wLabel} step={0.1} min={20} max={400} onChange={(v) => setCur(u.toKg(v))} onCommit={(v) => autosave({ current_weight_kg: u.toKg(v) })} />
       </Card>
       <Card className="p-5">
-        <p className="mb-3 px-1 text-[17px] text-muted">{t('goals.target')}</p>
+        <p className="mb-3 px-1 text-[13px] text-muted">{t('goals.target')}</p>
         <Stepper label={t('goals.target')} value={tgtKg != null ? u.w(tgtKg) : null} unit={u.wLabel} step={0.5} min={20} max={400} onChange={(v) => setTgt(u.toKg(v))} onCommit={(v) => autosave({ target_kg: u.toKg(v) })} />
       </Card>
       {diff != null && (
-        <p className="mt-4 px-1 text-[17px] font-semibold text-sel">{diff > 0 ? t('goals.diffLess', { n: fmtNum(u.w(Math.abs(diff))) }) : diff < 0 ? t('goals.diffMore', { n: fmtNum(u.w(Math.abs(diff))) }) : t('goals.diffSame')}</p>
+        <p className="mt-4 px-1 text-[13px] font-semibold text-sel">{diff > 0 ? t('goals.diffLess', { n: fmtNum(u.w(Math.abs(diff))) }) : diff < 0 ? t('goals.diffMore', { n: fmtNum(u.w(Math.abs(diff))) }) : t('goals.diffSame')}</p>
       )}
     </>
   )
@@ -124,7 +124,7 @@ export function PaceCards({ autosave }: { autosave: (p: Partial<Profile>, d?: nu
       ]
   return (
     <>
-      <SectionHead icon={<Gauge size={22} />} title={t('goals.pace')} right={<Explain label={t('common.what')}>{t('goals.paceWhat')}</Explain>} sub={t('goals.paceSub')} />
+      <SectionHead icon={<Gauge size={18} />} title={t('goals.pace')} right={<Explain label={t('common.what')}>{t('goals.paceWhat')}</Explain>} sub={t('goals.paceSub')} />
       <div className="space-y-3">
         {opts.map((o) => {
           const m = PACE_META[o.key]
@@ -142,20 +142,20 @@ export function PaceCards({ autosave }: { autosave: (p: Partial<Profile>, d?: nu
               className={`w-full rounded-[26px] bg-card p-5 text-left transition-all active:scale-[0.99] ${on ? 'border-2 border-sel' : 'border border-line'}`}
             >
               <div className="flex items-start gap-4">
-                <Icon size={24} className={`mt-1 shrink-0 ${on ? 'text-sel' : 'text-muted'}`} />
-                <span className="flex-1 text-[22px] font-bold">{t(m.title)}</span>
+                <Icon size={19} className={`mt-1 shrink-0 ${on ? 'text-sel' : 'text-muted'}`} />
+                <span className="flex-1 text-[16.5px] font-bold">{t(m.title)}</span>
                 <span className="text-right">
-                  <span className="block text-[20px] font-bold">
+                  <span className="block text-[15px] font-bold">
                     {sign}
                     {fmtNum(o.kg_per_month)} {t('goals.perMonth')}
                   </span>
-                  <span className="block text-[17px] text-muted">
+                  <span className="block text-[13px] text-muted">
                     {sign}
                     {o.kcal} {t('common.kcal')}
                   </span>
                 </span>
               </div>
-              <p className="mt-3 pl-10 text-[19px] leading-snug text-muted">{t(m.desc)}</p>
+              <p className="mt-3 pl-10 text-[14.5px] leading-snug text-muted">{t(m.desc)}</p>
             </button>
           )
         })}
@@ -180,12 +180,12 @@ export function BasicsCard({ autosave }: { autosave: (p: Partial<Profile>, d?: n
   const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1)
   return (
     <>
-      <SectionHead icon={<IdCard size={22} />} title={t('goals.basics')} right={<ToggleChev open={open} onClick={() => setOpen(!open)} />} />
+      <SectionHead icon={<IdCard size={18} />} title={t('goals.basics')} right={<ToggleChev open={open} onClick={() => setOpen(!open)} />} />
       {open && (
         <Card className="space-y-5 p-5">
           <div className="grid grid-cols-2 gap-4">
             <label>
-              <span className="mb-2 block px-1 text-[17px] text-muted">{t('goals.height')}</span>
+              <span className="mb-2 block px-1 text-[13px] text-muted">{t('goals.height')}</span>
               <TextInput inputMode="numeric" value={h ?? (p?.growth_cm != null ? String(p.growth_cm) : '')} suffix={t('common.cm')} onChange={(e) => {
                 setH(e.target.value)
                 const v = parseFloat(e.target.value)
@@ -193,7 +193,7 @@ export function BasicsCard({ autosave }: { autosave: (p: Partial<Profile>, d?: n
               }} onBlur={() => setH(null)} />
             </label>
             <label>
-              <span className="mb-2 block px-1 text-[17px] text-muted">{t('goals.sex')}</span>
+              <span className="mb-2 block px-1 text-[13px] text-muted">{t('goals.sex')}</span>
               <Select value={p?.sex ?? ''} onChange={(e) => autosave({ sex: e.target.value as 'male' | 'female' }, 0)}>
                 <option value="" disabled>
                   —
@@ -204,7 +204,7 @@ export function BasicsCard({ autosave }: { autosave: (p: Partial<Profile>, d?: n
             </label>
           </div>
           <div>
-            <span className="mb-2 block px-1 text-[17px] text-muted">{t('goals.birthday')}</span>
+            <span className="mb-2 block px-1 text-[13px] text-muted">{t('goals.birthday')}</span>
             <div className="grid grid-cols-[1fr_1.4fr_0.9fr] gap-2">
               <Select aria-label="year" value={by || ''} onChange={(e) => setBirthday(+e.target.value, bm || 1, bd || 1)}>
                 <option value="" disabled>
@@ -243,7 +243,7 @@ export function BasicsCard({ autosave }: { autosave: (p: Partial<Profile>, d?: n
 function ToggleChev({ open, onClick }: { open: boolean; onClick: () => void }) {
   return (
     <button aria-expanded={open} aria-label="toggle" onClick={onClick} className="flex h-12 w-12 items-center justify-center rounded-2xl bg-card2 text-muted">
-      <ChevronUp size={20} className={`transition-transform ${open ? '' : 'rotate-180'}`} />
+      <ChevronUp size={16} className={`transition-transform ${open ? '' : 'rotate-180'}`} />
     </button>
   )
 }
@@ -254,7 +254,7 @@ export function UnitsCard({ autosave }: { autosave: (p: Partial<Profile>, d?: nu
   const [open, setOpen] = useState(true)
   const row = (label: string, field: keyof Profile, val: string | null | undefined, opts: [string, string][], def: string) => (
     <label>
-      <span className="mb-2 block px-1 text-[17px] text-muted">{label}</span>
+      <span className="mb-2 block px-1 text-[13px] text-muted">{label}</span>
       <Select value={val ?? def} onChange={(e) => autosave({ [field]: e.target.value } as Partial<Profile>, 0)}>
         {opts.map(([v, l]) => (
           <option key={v} value={v}>
@@ -266,7 +266,7 @@ export function UnitsCard({ autosave }: { autosave: (p: Partial<Profile>, d?: nu
   )
   return (
     <>
-      <SectionHead icon={<Ruler size={22} />} title={t('goals.units')} right={<ToggleChev open={open} onClick={() => setOpen(!open)} />} />
+      <SectionHead icon={<Ruler size={18} />} title={t('goals.units')} right={<ToggleChev open={open} onClick={() => setOpen(!open)} />} />
       {open && (
         <Card className="p-5">
           <div className="grid grid-cols-2 gap-4">
@@ -276,7 +276,7 @@ export function UnitsCard({ autosave }: { autosave: (p: Partial<Profile>, d?: nu
             {row(t('goals.unitPortion'), 'unit_portion', p?.unit_portion, [['g', t('common.g')], ['oz', 'oz']], 'g')}
             {row(t('goals.unitEnergy'), 'unit_energy', p?.unit_energy, [['kcal', t('common.kcal')], ['kj', t('common.kj')]], 'kcal')}
           </div>
-          <p className="mt-5 px-1 text-[16px] leading-snug text-muted">{t('goals.unitsNote')}</p>
+          <p className="mt-5 px-1 text-[12px] leading-snug text-muted">{t('goals.unitsNote')}</p>
         </Card>
       )}
     </>
@@ -299,7 +299,7 @@ export function ActivityCards({ autosave }: { autosave: (p: Partial<Profile>, d?
   const cur = local ?? p?.activity_coefficient ?? null
   return (
     <>
-      <SectionHead icon={<Activity size={22} />} title={t('goals.activity')} sub={t('goals.activitySub')} />
+      <SectionHead icon={<Activity size={18} />} title={t('goals.activity')} sub={t('goals.activitySub')} />
       <div className="space-y-3" role="radiogroup">
         {ACTS.map(({ v, icon: Icon, k }) => {
           const on = cur != null && Math.abs(cur - v) < 0.001
@@ -308,10 +308,10 @@ export function ActivityCards({ autosave }: { autosave: (p: Partial<Profile>, d?
               setLocal(v)
               autosave({ activity_coefficient: v }, 0)
             }} className={`flex w-full items-center gap-5 rounded-[26px] bg-card px-5 py-5 text-left transition-all active:scale-[0.99] ${on ? 'border-2 border-sel' : 'border border-line'}`}>
-              <Icon size={26} className={`shrink-0 ${on ? 'text-sel' : 'text-muted'}`} />
+              <Icon size={21} className={`shrink-0 ${on ? 'text-sel' : 'text-muted'}`} />
               <span>
-                <span className="block text-[22px] font-bold">{t(`goals.${k}`)}</span>
-                <span className="block text-[18px] leading-snug text-muted">{t(`goals.${k}d`)}</span>
+                <span className="block text-[16.5px] font-bold">{t(`goals.${k}`)}</span>
+                <span className="block text-[13.5px] leading-snug text-muted">{t(`goals.${k}d`)}</span>
               </span>
             </button>
           )
@@ -329,19 +329,19 @@ export function WaterGoal({ autosave }: { autosave: (p: Partial<Profile>, d?: nu
   const goal = p?.water_goal_ml ?? plan?.water_goal_ml ?? 2000
   return (
     <>
-      <SectionHead icon={<Droplet size={22} />} title={t('goals.water')} sub={t('goals.waterSub')} />
+      <SectionHead icon={<Droplet size={18} />} title={t('goals.water')} sub={t('goals.waterSub')} />
       <div className="grid grid-cols-4 gap-2.5">
         {[1500, 2000, 2500, 3000].map((ml) => (
           <button key={ml} aria-pressed={goal === ml} onClick={() => {
             setTxt(null)
             autosave({ water_goal_ml: ml }, 0)
-          }} className={`h-[68px] rounded-[24px] bg-card text-[22px] font-bold ${goal === ml ? 'border-2 border-sel' : 'border border-line text-muted'}`}>
+          }} className={`h-[51.5px] rounded-[24px] bg-card text-[16.5px] font-bold ${goal === ml ? 'border-2 border-sel' : 'border border-line text-muted'}`}>
             {(ml / 1000).toFixed(1).replace('.', ',')} {t('common.l')}
           </button>
         ))}
       </div>
       <Card className="mt-3 p-5">
-        <p className="mb-3 px-1 text-[17px] text-muted">{t('goals.waterCustom')}</p>
+        <p className="mb-3 px-1 text-[13px] text-muted">{t('goals.waterCustom')}</p>
         <TextInput inputMode="numeric" value={txt ?? String(goal)} suffix={t('common.ml')} aria-label={t('goals.waterCustom')} onChange={(e) => {
           setTxt(e.target.value)
           const v = parseInt(e.target.value)
@@ -357,13 +357,13 @@ function NumberCard({ label, mark, children, what, action }: { label: string; ma
   const { t } = useTranslation()
   return (
     <Card className="relative mb-4 overflow-hidden p-6">
-      <span aria-hidden className="pointer-events-none absolute right-3 top-1 select-none text-[84px] font-black leading-none tracking-tighter text-fg/[0.06]">
+      <span aria-hidden className="pointer-events-none absolute right-3 top-1 select-none text-[54px] font-black leading-none tracking-tighter text-fg/[0.06]">
         {mark}
       </span>
-      <p className="relative mb-3 text-[19px] text-muted">{label}</p>
-      <div className="relative text-[26px] font-medium leading-[1.35]">
+      <p className="relative mb-3 text-[14.5px] text-muted">{label}</p>
+      <div className="relative text-[20px] font-medium leading-[1.35]">
         {children}{' '}
-        <Explain label={<span className="text-[19px]">{t('common.what')}</span>} className="whitespace-nowrap">
+        <Explain label={<span className="text-[14.5px]">{t('common.what')}</span>} className="whitespace-nowrap">
           {what}
         </Explain>
       </div>
@@ -382,7 +382,7 @@ export function NumbersCards({ onAddMeasures }: { onAddMeasures: () => void }) {
   const miss = plan.body_fat_missing.map((m) => t(`goals.miss_${m}`, { defaultValue: m })).join(` ${t('common.or')} `)
   return (
     <>
-      <SectionHead icon={<FlaskConical size={22} />} title={t('goals.numbers')} sub={t('goals.numbersSub')} />
+      <SectionHead icon={<FlaskConical size={18} />} title={t('goals.numbers')} sub={t('goals.numbersSub')} />
       {plan.bmi != null && (
         <NumberCard label={t('goals.bmiLabel')} mark="BMI" what={t('goals.bmiWhat')}>
           {t('goals.bmiText')} <b className="font-extrabold">{fmtNum(plan.bmi)}</b>. <span className={`font-bold ${bmiColor}`}>{t(bmiKey)}.</span>
@@ -394,7 +394,7 @@ export function NumbersCards({ onAddMeasures }: { onAddMeasures: () => void }) {
         what={t('goals.bfWhat')}
         action={
           plan.body_fat_pct == null && (
-            <button className="flex h-[60px] items-center gap-3 rounded-full bg-card2 px-7 text-[20px] font-bold" onClick={onAddMeasures}>
+            <button className="flex h-[45.5px] items-center gap-3 rounded-full bg-card2 px-7 text-[15px] font-bold" onClick={onAddMeasures}>
               {t('goals.addMeasures')} ↓
             </button>
           )
@@ -440,19 +440,19 @@ export function PlanCard({ autosave, compact }: { autosave: (p: Partial<Profile>
   const line = plan.goal === 'maintain' || plan.target_kg == null ? t('goals.maintainLine') : t('goals.toReach', { kg: fmtNum(u.w(plan.target_kg)).replace(',0', '') })
   return (
     <section>
-      <p className="mb-5 flex items-center gap-3 px-1 text-[18px] font-bold tracking-[0.22em] text-muted">
-        <Sparkles size={24} className="text-accent" fill="currentColor" /> {t('goals.plan')}
+      <p className="mb-5 flex items-center gap-3 px-1 text-[13.5px] font-bold tracking-[0.22em] text-muted">
+        <Sparkles size={19} className="text-accent" fill="currentColor" /> {t('goals.plan')}
       </p>
-      <p className="px-1 text-[24px] leading-snug text-muted">{line}</p>
+      <p className="px-1 text-[18px] leading-snug text-muted">{line}</p>
       <div className="mt-2 flex items-end gap-3 px-1">
         {edit ? (
-          <input autoFocus inputMode="numeric" aria-label={t('goals.customKcal')} value={val} onChange={(e) => setVal(e.target.value)} className="w-[220px] bg-transparent text-[76px] font-extrabold leading-none outline-none" />
+          <input autoFocus inputMode="numeric" aria-label={t('goals.customKcal')} value={val} onChange={(e) => setVal(e.target.value)} className="w-[167px] bg-transparent text-[48.5px] font-extrabold leading-none outline-none" />
         ) : (
-          <span className="text-[88px] font-extrabold leading-[1] tracking-tight">{kcal != null ? u.e(kcal) : '—'}</span>
+          <span className="text-[56.5px] font-extrabold leading-[1] tracking-tight">{kcal != null ? u.e(kcal) : '—'}</span>
         )}
-        <span className="mb-3 flex items-center gap-2 text-[22px] font-semibold text-muted">
+        <span className="mb-3 flex items-center gap-2 text-[16.5px] font-semibold text-muted">
           <button aria-label={t('goals.customKcal')} onClick={() => { setVal(String(kcal ?? '')); setEdit(true) }}>
-            <Pencil size={22} />
+            <Pencil size={18} />
           </button>
           {u.eLabel}/{i18n.language === 'uk' ? 'добу' : 'day'}
         </span>
@@ -462,38 +462,38 @@ export function PlanCard({ autosave, compact }: { autosave: (p: Partial<Profile>
             if (n >= 800 && n <= 10000) autosave({ kcal_per_day: u.kj ? Math.round(n / 4.184) : n }, 0)
             setEdit(false)
           }}>
-            <Check size={24} />
+            <Check size={19} />
           </button>
         )}
       </div>
       <div className="mt-6 grid grid-cols-3 gap-3">
         {macros.map((m) => (
           <div key={m.l} className="flex flex-col items-center rounded-[26px] bg-card py-5">
-            <span className={`text-[15px] font-bold tracking-wider ${m.c}`}>{m.l}</span>
-            <span className={`mt-2 text-[40px] font-extrabold leading-none ${m.c}`}>
+            <span className={`text-[11.5px] font-bold tracking-wider ${m.c}`}>{m.l}</span>
+            <span className={`mt-2 text-[30.5px] font-extrabold leading-none ${m.c}`}>
               {m.v ?? '—'}
-              <span className="ml-1 text-[20px]">{t('common.g')}</span>
+              <span className="ml-1 text-[15px]">{t('common.g')}</span>
             </span>
           </div>
         ))}
       </div>
       <div className="mt-5 px-1 text-right">
-        <button className="text-[17px] text-muted" aria-expanded={how} onClick={() => setHow(!how)}>
+        <button className="text-[13px] text-muted" aria-expanded={how} onClick={() => setHow(!how)}>
           {t('goals.how')}
         </button>
-        {how && <p className="anim-fade mt-3 rounded-2xl bg-card p-4 text-left text-[15px] leading-relaxed text-muted">{t('goals.howText')}</p>}
+        {how && <p className="anim-fade mt-3 rounded-2xl bg-card p-4 text-left text-[11.5px] leading-relaxed text-muted">{t('goals.howText')}</p>}
       </div>
       {plan.weeks_to_goal != null && plan.goal_date && plan.goal !== 'maintain' && (
         <div className="mt-6 px-1">
-          <p className="text-[24px] leading-snug text-muted">{t('goals.eta', { n: plan.weeks_to_goal, date: fmtDate(plan.goal_date, i18n.language) })}</p>
-          <Explain label={<span className="text-[17px]">{t('goals.etaWhat')}</span>} className="mt-2 inline-block">
+          <p className="text-[18px] leading-snug text-muted">{t('goals.eta', { n: plan.weeks_to_goal, date: fmtDate(plan.goal_date, i18n.language) })}</p>
+          <Explain label={<span className="text-[13px]">{t('goals.etaWhat')}</span>} className="mt-2 inline-block">
             {t('goals.etaExplain')}
           </Explain>
         </div>
       )}
       {!compact && (
         <div className="mt-6 border-t border-line pt-6">
-          <div className="mb-3 flex justify-between px-1 text-[18px] text-muted">
+          <div className="mb-3 flex justify-between px-1 text-[13.5px] text-muted">
             <span>{t('goals.completeness')}</span>
             <span>{plan.profile_completeness_pct}%</span>
           </div>
@@ -509,7 +509,7 @@ export function DirectionSection({ autosave }: { autosave: (p: Partial<Profile>,
   const { data: p } = useProfile()
   return (
     <>
-      <SectionHead icon={<Target size={22} />} title={t('goals.direction')} sub={t('goals.directionSub')} />
+      <SectionHead icon={<Target size={18} />} title={t('goals.direction')} sub={t('goals.directionSub')} />
       <GoalTiles autosave={autosave} />
       <div className="mt-3">
         <WeightSteppers autosave={autosave} />

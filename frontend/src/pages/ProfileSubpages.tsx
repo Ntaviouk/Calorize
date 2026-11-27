@@ -27,14 +27,14 @@ export function MemoryPage() {
         {mem.data?.map((f) => (
           <li key={f.id} className="flex items-start gap-4 rounded-[24px] bg-card p-4">
             <span className="mt-0.5 flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[#8b5cf6]/20 text-[#8b5cf6]">
-              <Lightbulb size={20} />
+              <Lightbulb size={16} />
             </span>
             <span className="min-w-0 flex-1">
-              <span className="block text-[17px] leading-snug">{f.fact}</span>
-              <span className="block text-[13px] text-muted">{fmtDate(f.created_at, i18n.language)}</span>
+              <span className="block text-[13px] leading-snug">{f.fact}</span>
+              <span className="block text-[10px] text-muted">{fmtDate(f.created_at, i18n.language)}</span>
             </span>
             <button aria-label={t('common.delete')} className="p-2 text-muted" onClick={() => del.mutate(f.id, { onError: fb.error })}>
-              <Trash2 size={18} />
+              <Trash2 size={14} />
             </button>
           </li>
         ))}
@@ -112,11 +112,11 @@ export function NotificationsPage() {
       <Card className="mb-4 p-5">
         <div className="flex items-center gap-4">
           <span className="flex h-12 w-12 items-center justify-center rounded-full bg-[#f43f5e]/20 text-[#f43f5e]">
-            <Bell size={22} />
+            <Bell size={18} />
           </span>
           <div className="flex-1">
-            <p className="text-[19px] font-bold">{t('notif.water')}</p>
-            <p className="text-[14px] text-muted">{t('notif.waterSub')}</p>
+            <p className="text-[14.5px] font-bold">{t('notif.water')}</p>
+            <p className="text-[10.5px] text-muted">{t('notif.waterSub')}</p>
           </div>
           <Toggle
             label={t('notif.water')}
@@ -205,9 +205,9 @@ export function ApiKeyPage() {
     <div>
       <PageTitle>{t('key.title')}</PageTitle>
       <Card className="mb-5 p-5">
-        <p className="text-[14px] font-bold tracking-wide text-muted">{t('key.current')}</p>
-        <p className="mt-1 font-mono text-[18px]">{m?.has_api_key ? m.api_key_hint : t('key.none')}</p>
-        <p className="mt-3 text-[14px] text-muted">{t('key.hint')}</p>
+        <p className="text-[10.5px] font-bold tracking-wide text-muted">{t('key.current')}</p>
+        <p className="mt-1 font-mono text-[13.5px]">{m?.has_api_key ? m.api_key_hint : t('key.none')}</p>
+        <p className="mt-3 text-[10.5px] text-muted">{t('key.hint')}</p>
       </Card>
       <Field label={t('key.replace')}>
         <TextInput value={key} onChange={(e) => setKeyText(e.target.value)} placeholder="sk-ant-…" autoComplete="off" spellCheck={false} className="font-mono" />
@@ -290,8 +290,8 @@ export function DataActions() {
   }
   return (
     <>
-      <Row icon={busy === 'export' ? <Spinner /> : <Download size={26} />} tint="#f59e0b" label={t('profile.export')} onClick={doExport} />
-      <Row icon={busy === 'import' ? <Spinner /> : <Upload size={26} />} tint="#0ea5e9" label={t('profile.import')} onClick={() => file.current?.click()} />
+      <Row icon={busy === 'export' ? <Spinner /> : <Download size={21} />} tint="#f59e0b" label={t('profile.export')} onClick={doExport} />
+      <Row icon={busy === 'import' ? <Spinner /> : <Upload size={21} />} tint="#0ea5e9" label={t('profile.import')} onClick={() => file.current?.click()} />
       <input
         ref={file}
         type="file"
@@ -304,14 +304,14 @@ export function DataActions() {
         }}
       />
       <Row
-        icon={<LogOut size={26} />}
+        icon={<LogOut size={21} />}
         tint="#8e8e93"
         label={t('profile.logout')}
         onClick={() => logout.mutate(undefined, { onSettled: () => navigate('/login') })}
       />
       <Row
         danger
-        icon={<Trash2 size={26} />}
+        icon={<Trash2 size={21} />}
         tint="#e11d48"
         label={t('profile.deleteAccount')}
         onClick={async () => {

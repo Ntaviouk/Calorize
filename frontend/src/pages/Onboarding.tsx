@@ -15,20 +15,20 @@ function Frame({ step, title, sub, children, footer }: { step: number; title: st
   const { t } = useTranslation()
   return (
     <div className="page-bg min-h-dvh">
-      <div className="mx-auto w-full max-w-[480px] px-4" style={{ paddingTop: 'calc(env(safe-area-inset-top) + 20px)', paddingBottom: 'calc(env(safe-area-inset-bottom) + 120px)' }}>
+      <div className="mx-auto w-full max-w-[365px] px-4" style={{ paddingTop: 'calc(env(safe-area-inset-top) + 20px)', paddingBottom: 'calc(env(safe-area-inset-bottom) + 120px)' }}>
         <div className="mb-6 flex items-center gap-4">
-          <Logo size={40} />
+          <Logo size={32} />
           <div className="flex-1">
             <p className="mb-2 text-sm font-semibold text-muted">{t('onb.stepOf', { n: step, total: 4 })}</p>
             <ProgressBar pct={(step / 4) * 100} color="#f59e0b" height={6} />
           </div>
         </div>
-        <h1 className="px-1 text-[32px] font-extrabold leading-tight tracking-tight">{title}</h1>
-        <p className="mb-6 mt-2 px-1 text-[17px] text-muted">{sub}</p>
+        <h1 className="px-1 text-[24.5px] font-extrabold leading-tight tracking-tight">{title}</h1>
+        <p className="mb-6 mt-2 px-1 text-[13px] text-muted">{sub}</p>
         {children}
       </div>
       <div className="fixed inset-x-0 bottom-0 z-10 flex justify-center" style={{ background: 'linear-gradient(to top, var(--bg) 60%, transparent)' }}>
-        <div className="w-full max-w-[480px] px-4 pt-6" style={{ paddingBottom: 'calc(env(safe-area-inset-bottom) + 16px)' }}>
+        <div className="w-full max-w-[365px] px-4 pt-6" style={{ paddingBottom: 'calc(env(safe-area-inset-bottom) + 16px)' }}>
           {footer}
         </div>
       </div>
@@ -67,7 +67,7 @@ export function OnboardingKey() {
     >
       <Card className="mb-5 p-5">
         <p className="mb-3 font-bold">{t('onb.keyHow')}</p>
-        <ol className="space-y-3 text-[16px] text-muted">
+        <ol className="space-y-3 text-[12px] text-muted">
           {['onb.keyStep1', 'onb.keyStep2', 'onb.keyStep3'].map((k, i) => (
             <li key={k} className="flex gap-3">
               <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-card2 text-sm font-bold text-fg">{i + 1}</span>
@@ -76,7 +76,7 @@ export function OnboardingKey() {
           ))}
         </ol>
         <a href="https://console.anthropic.com/settings/keys" target="_blank" rel="noreferrer" className="mt-4 inline-flex items-center gap-2 font-bold text-accent">
-          {t('onb.keyOpen')} <ExternalLink size={16} />
+          {t('onb.keyOpen')} <ExternalLink size={13} />
         </a>
       </Card>
       <Field label={t('onb.keyLabel')}>
