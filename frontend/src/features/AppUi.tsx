@@ -1,0 +1,90 @@
+import { createContext, useCallback, useContext, useMemo, useRef, useState, type ReactNode } from 'react'
+import { useQueryClient } from '@tanstack/react-query'
+import { useTranslation } from 'react-i18next'
+import { applyChanged, sendChat } from '../api/hooks'
+import type { ChatMessage } from '../api/types'
+import { useFeedback } from '../lib/feedback'
+import { guessMeal, todayISO } from '../lib/date'
+import { shrinkImage } from '../lib/image'
+
+export interface Pending {
+  text: string
+  imageUrl: string | null
+}
+interface Ctx {
+  sheetOpen: boolean
+  openMira: () => void
+  closeMira: () => void
+  scannerOpen: boolean
+  openScanner: () => void
+  closeScanner: () => void
+  pending: Pending | null
+  sending: boolean
+  /** Sends a message to Mira. Optionally opens the bottom sheet. */
+  send: (p: { text: string; image?: Blob | null; date?: string; openSheet?: boolean }) => Promise<void>
+}
+const AppUi = createContext<Ctx>(null as unknown as Ctx)
+export const useAppUi = () => useContext(AppUi)
+
+export function AppUiProvider({ children, isChatPage }: { children: ReactNode; isChatPage: boolean }) {
+  const qc = useQueryClient()
+  const fb = useFeedback()
+  const { t } = useTranslation()
+  const [sheetOpen, setSheetOpen] = useState(false)
+  const [scannerOpen, setScannerOpen] = useState(false)
+  const [pending, setPending] = useState<Pending | null>(null)
+  const [sending, setSending] = useState(false)
+  const busy = useRef(false)
+
+  const send: Ctx['send'] = useCallback(
+    async ({ text, image, date, openSheet = true }) => {
+      if (busy.current) return
+      if (!text.trim() && !image) return
+      if (openSheet && !isChatPage) setSheetOpen(true)
+      busy.current = true
+      setSending(true)
+      let url: string | null = null
+      let file: File | null = null
+      if (image) {
+        file = await shrinkImage(image)
+        url = URL.createObjectURL(file)
+      }
+      setPending({ text, imageUrl: url })
+      try {
+        const res = await sendChat({ text, image: file, date: date ?? todayISO(), meal: guessMeal() })
+        qc.setQueryData<ChatMessage[]>(['chat'], (old) => {
+          const base = old ?? []
+          const ids = new Set(base.map((m) => m.id))
+          return [...base, ...res.messages.filter((m) => !ids.has(m.id))]
+        })
+        applyChanged(qc, res.changed ?? [])
+      } catch (e) {
+        fb.error(e)
+        void qc.invalidateQueries({ queryKey: ['chat'] })
+        if (!(e instanceof Error) || !e.message) fb.err(t('chat.failed'))
+      } finally {
+        setPending(null)
+        setSending(false)
+        busy.current = false
+        if (url) setTimeout(() => URL.revokeObjectURL(url!), 60_000)
+      }
+    },
+    [qc, fb, isChatPage, t],
+  )
+
+  const value = useMemo<Ctx>(
+    () => ({
+      sheetOpen,
+      openMira: () => setSheetOpen(true),
+      closeMira: () => setSheetOpen(false),
+      scannerOpen,
+      openScanner: () => setScannerOpen(true),
+      closeScanner: () => setScannerOpen(false),
+      pending,
+      sending,
+      send,
+    }),
+    [sheetOpen, scannerOpen, pending, sending, send],
+  )
+  return <AppUi.Provider value={value}>{children}</AppUi.Provider>
+}
