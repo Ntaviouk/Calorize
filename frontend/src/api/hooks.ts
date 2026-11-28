@@ -289,7 +289,8 @@ export function useDeleteMemory() {
 }
 
 /* ---------- chat ---------- */
-export const useChatMessages = () => useQuery({ queryKey: ['chat'], queryFn: () => api.get<ChatMessage[]>('/chat/messages?limit=50') })
+// kept fresh through setQueryData after every send, so there is no need to refetch the history (with images) on each open
+export const useChatMessages = () => useQuery({ queryKey: ['chat'], queryFn: () => api.get<ChatMessage[]>('/chat/messages?limit=50'), staleTime: 5 * 60_000, refetchOnWindowFocus: false })
 export function useClearChat() {
   const qc = useQueryClient()
   return useMutation({ mutationFn: () => api.del('/chat/messages'), onSuccess: () => qc.setQueryData(['chat'], []) })
