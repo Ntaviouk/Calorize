@@ -31,7 +31,6 @@ Backend (from `backend/`):
 ```bash
 .venv/Scripts/python.exe -m pytest -q                 # all tests (908); needs TEST_DATABASE_URL
 .venv/Scripts/python.exe -m pytest -q --cov=app --cov-fail-under=95   # CI gate; coverage is ~99%
-.venv/Scripts/python.exe -m pytest -q --cov=app       # with coverage (CI floor 95%)
 .venv/Scripts/python.exe -m alembic upgrade head      # apply migrations
 .venv/Scripts/python.exe -m alembic revision --autogenerate -m "short message"
 .venv/Scripts/python.exe -m alembic check             # must print "No new upgrade operations detected"
@@ -57,12 +56,6 @@ E2E (from the repo root, PowerShell; needs `TEST_DATABASE_URL`):
 `e2e/run.sh` does the same on Linux, macOS and CI. Results go to `e2e/results/` (git-ignored); CI uploads them as the
 `e2e-results` artifact. CI has four jobs (`backend`, `frontend`, `e2e`, `docker`) and the Deploy workflow runs all of them
 first.
-
-E2E (from the repo root, needs `TEST_DATABASE_URL`; `e2e/run.sh` on Linux and in CI):
-
-```powershell
-./e2e/run.ps1 -SkipBuild        # Robot Framework suite, results in e2e/results/ (git-ignored)
-```
 
 ## Rules and gotchas
 
@@ -114,25 +107,18 @@ E2E (from the repo root, needs `TEST_DATABASE_URL`; `e2e/run.sh` on Linux and in
 - iOS PWA: keep `apple-mobile-web-app-status-bar-style=black-translucent` and the `safe-area-inset-*` paddings.
 
 ### Tests
-- Backend: new behaviour needs pytest tests (use `tests/factories.py` and `tests/fakes.py`). CI runs `--cov-fail-under=95`
-  (currently 99%) and `alembic check`. Never use the network in tests: Open Food Facts is blocked by an autouse fixture.
-- E2E lives in `e2e/` (Robot Framework + Browser Library, mobile Chromium). **Every Robot test name must contain the word
-  "should"**; `e2e/scripts/check_test_names.py` enforces it locally and in CI.
-- Select elements in Robot tests with `data-testid` (add one to the component when it is missing; it must not change the
-  visuals). Keep page-object keywords in `e2e/resources/*.resource` and the scenarios in `e2e/tests/*.robot`.
-- The AI is never real in E2E: the fake server in `e2e/mock_ai/server.py` is reached through `ANTHROPIC_BASE_URL` and
-  `GOOGLE_GEMINI_BASE_URL`, so no production code has test hooks. Extend its keyword scenarios instead.
-- E2E runs against `TEST_DATABASE_URL` only, each test creates its own user and deletes it (`DELETE /api/me`). Reports go to
-  `e2e/results/` (`log.html`, `report.html`, screenshots), uploaded by CI as the `e2e-results` artifact.
-
-### Tests
-- **Backend (pytest, 908 tests, ~99% coverage, CI floor 95%).** Real PostgreSQL, no network, AI always faked (`tests/fakes.py`).
-  Fake Gemini model lists must use 3.x ids (2.x ids are hidden by the app).
-- **E2E (Robot Framework, 50 tests).** Every test name must contain "should" (`e2e/scripts/check_test_names.py` runs in
-  `run.ps1`, `run.sh` and CI). The SDKs are redirected with `ANTHROPIC_BASE_URL` and `GOOGLE_GEMINI_BASE_URL` to the mock,
-  Open Food Facts is blocked with a dead `HTTPS_PROXY`, and each test creates and deletes its own user. Extend the mock's
-  keyword rules instead of calling real providers. A change to a user-visible behaviour needs its Robot test updated in the
-  same commit.
+- **Backend (pytest, 908 tests, ~99% coverage, CI floor 95%).** New behaviour needs tests (use `tests/factories.py` and
+  `tests/fakes.py`). Real PostgreSQL, no network (Open Food Facts is blocked by an autouse fixture), AI always faked. Fake
+  Gemini model lists must use 3.x ids (2.x ids are hidden by the app). CI also runs `alembic check`.
+- **E2E (Robot Framework + Browser Library, mobile Chromium, 50 tests).** **Every Robot test name must contain the word
+  "should"**; `e2e/scripts/check_test_names.py` enforces it in `run.ps1`, `run.sh` and CI.
+- Select elements in Robot tests with `data-testid` (add one when it is missing; it must not change the visuals). Keep
+  page-object keywords in `e2e/resources/*.resource` and the scenarios in `e2e/tests/*.robot`.
+- The AI is never real in E2E: the SDKs are redirected with `ANTHROPIC_BASE_URL` and `GOOGLE_GEMINI_BASE_URL` to
+  `e2e/mock_ai/server.py`, so no production code has test hooks. Extend the mock's keyword rules instead. Open Food Facts
+  is blocked with a dead `HTTPS_PROXY`.
+- E2E runs against `TEST_DATABASE_URL` only; each test creates its own user and deletes it (`DELETE /api/me`). A change to
+  user-visible behaviour needs its Robot test updated in the same commit.
 
 ### Secrets and the repo
 - A secret scanner watches this public repo. **No key-shaped strings anywhere**, including tests and fixtures: no
