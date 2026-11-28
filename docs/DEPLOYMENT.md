@@ -26,7 +26,7 @@ VAPID keys), `caddy_data` (certificates).
 3. Open the VM's **Public IP address** resource: set the assignment to **Static**, and under **Configuration** set a
    **DNS name label**. Your hostname becomes `<label>.<region>.cloudapp.azure.com`. This is the `DOMAIN`.
 4. Optional: the Student Pack includes a free custom domain (for example Namecheap `.me` or Name.com). Create an A
-   record pointing to the static IP and use that name as `DOMAIN`.
+   record pointing to the static IP (or a CNAME to the Azure DNS name; in DNS panels that append the zone, end the target with a dot) and use that name as `DOMAIN`. Put the old Azure name into `REDIRECT_DOMAINS` so it redirects. Also update the `DOMAIN` variable in GitHub, because the deploy health check uses it.
 
 Port 80 must stay open: Caddy needs it to obtain the Let's Encrypt certificate.
 
@@ -156,6 +156,7 @@ Variables read from `.env` (the app and `docker-compose.yml` share them):
 | `VAPID_SUBJECT`, `VAPID_PRIVATE_KEY`, `VAPID_PUBLIC_KEY` | Web Push. Keys are generated into `data/vapid.json` when empty |
 | `FORWARDED_ALLOW_IPS` | Proxies whose `X-Forwarded-*` headers uvicorn trusts. `*` is acceptable in production because the app port is not published, only Caddy reaches it |
 | `DOMAIN` | Production only: hostname Caddy serves and requests a certificate for |
+| `REDIRECT_DOMAINS` | Production only, optional: other hostnames (space separated) that permanently redirect to `DOMAIN`, e.g. the Azure `*.cloudapp.azure.com` name after moving to a custom domain |
 | `IMAGE_TAG` | Production only: managed by `release.sh` |
 
 ## Local or self-hosted use

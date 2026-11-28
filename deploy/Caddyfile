@@ -12,3 +12,9 @@
 	# Caddy sets X-Forwarded-For/Proto/Host itself; uvicorn trusts them via --proxy-headers.
 	reverse_proxy app:8000
 }
+
+# Optional: old/alternative hostnames (space or comma separated) that permanently redirect to {$DOMAIN}.
+# When unset, the placeholder below is a plain-HTTP site on an unroutable name, so it never requests a certificate.
+{$REDIRECT_DOMAINS:http://redirect.invalid} {
+	redir https://{$DOMAIN}{uri} permanent
+}

@@ -69,6 +69,7 @@ services:
       - app
     environment:
       DOMAIN: ${DOMAIN:?set DOMAIN in .env}
+      REDIRECT_DOMAINS: ${REDIRECT_DOMAINS:-http://redirect.invalid}
     ports:
       - "80:80"
       - "443:443"
