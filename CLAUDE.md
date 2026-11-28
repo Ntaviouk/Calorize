@@ -72,7 +72,8 @@ npm run build     # tsc -b + vite build, must have zero TypeScript errors
 ### Frontend
 - Every UI string goes into **both** `src/i18n/uk.ts` and `src/i18n/en.ts`. A missing key renders as a raw key such as
   `onb.keyLabel` on screen.
-- Follow the dark design tokens in ARCHITECTURE.md. Text inputs show focus on their rounded container (`field-focus`
+- Follow the design tokens in ARCHITECTURE.md (dark green palette, brass highlights, Cormorant Garamond display type). Never
+  hard-code colours in components: use the CSS variables / Tailwind token classes from `src/index.css`. Text inputs show focus on their rounded container (`field-focus`
   classes in `index.css`), not with a rectangular outline.
 - iOS PWA: keep `apple-mobile-web-app-status-bar-style=black-translucent` and the `safe-area-inset-*` paddings.
 

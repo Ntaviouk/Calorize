@@ -60,7 +60,7 @@ Ukrainian 🇺🇦 · English 🇬🇧
 
 ### App
 - **Installable PWA.** Add it to the home screen on iPhone or Android and it runs full screen like a native app.
-- **Ukrainian and English** interface. Dark theme by default, light theme available.
+- **Ukrainian and English** interface. Dark green theme by default (ivory text, brass details, serif display type), light "cream paper" theme available.
 - **Sign in** with email and password or with Google.
 - **Export and import** of all your data as `calorize-data.json`.
 

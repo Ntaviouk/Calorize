@@ -218,16 +218,34 @@ Routes: `/login`, `/register`, `/onboarding/key`, `/onboarding/profile`, `/onboa
 `/profile/memory`, `/profile/notifications`, `/profile/api-key` (AI assistant: provider keys + model), `/profile/data` (export/import/delete), `/chat`
 (full-screen Mira on mobile; also available as a bottom sheet from every page).
 
-Shell (from the screenshots): floating top bar with rounded-square glass buttons — back (on sub-pages), orange citrus
+Shell (from the screenshots): floating top bar with rounded-square glass buttons — back (on sub-pages), brass sprig
 logo (→ Diary), gear (→ Profile) on the left, hamburger on the right opening a side drawer (sections ВИГЛЯД: Тема;
 ТРЕКІНГ: Щоденник, ШІ аналіз, Статистика; КАТАЛОГ: Продукти, GLP-1/пептиди; plus Профіль, Вийти). Fixed bottom
 composer on main pages: camera button (left) → barcode scanner / food photo; pill input with rotating example
-prompts ("Додай мій протеїновий …", "проаналізуй мій сьогодні…", "Я тренуюсь достатньо?"); orange mic button
+prompts ("Додай мій протеїновий …", "проаналізуй мій сьогодні…", "Я тренуюсь достатньо?"); green mic button
 (Web Speech API, `uk-UA`/`en-US`). Submitting opens the Mira bottom sheet ("MI" avatar, "Mira AI", trash = clear,
 "Згорнути").
 
-Design tokens: background `#0a0a0a`, card `#1c1c1e`, card-2 `#232326`, border `rgba(255,255,255,.06)`, text `#f5f5f5`,
-muted `#8e8e93`, accent orange `#f59e0b` / gradient `#d97706→#b45309` (primary buttons), selection outline
-`#eab308`, macro colors (diary): protein `#38bdf8`, fat `#facc15`, carbs `#34d399`; workouts red `#e11d48`;
-success green `#10b981`. Radius 24–28 px cards, 16 px inputs. Font: Manrope (Cyrillic), monospace JetBrains Mono for
-formulas. Light theme = same layout with inverted neutrals.
+Design tokens ("old money" dark green; all of them are CSS variables in `frontend/src/index.css`, theme-aware, and mapped to
+Tailwind colors in `@theme inline`, so components never hard-code a colour):
+
+| Token | Dark (default) | Light ("cream paper") |
+| --- | --- | --- |
+| `--bg` / `--card` / `--card2` / `--field` | `#0b1411` / `#111d19` / `#172621` / `#0e1915` | `#f3efe4` / `#fbf9f3` / `#ebe5d6` / `#efeadd` |
+| `--line` (hairline) / `--line-strong` | ivory at 8% / 16% | forest at 10% / 20% |
+| `--fg` / `--muted` | `#ece6d6` ivory / `#8c978f` | `#14211c` / `#5c655f` |
+| `--accent` (text, icons, rings) | `#5c9a7b` sage-emerald | `#1f5c43` |
+| `--accent-d` / `--accent-dd` (primary button gradient) | `#2f6b52` / `#1d4636` | `#1f5c43` / `#163f30` |
+| `--sel` (focus, selected, highlights) | `#c9a96b` brass | `#85682e` |
+| `--protein` / `--fat` / `--carb` | `#8fb3d1` / `#d1b06e` / `#c99079` | `#3f6f96` / `#8a6a22` / `#a35a43` |
+| `--workout` / `--ok` | `#b5545c` oxblood / `#6fae8a` | `#9b3640` / `#2f7a55` |
+| `--water` / `--plum` | `#7fa9c4` / `#9a86b4` | `#3e7396` / `#6f5a92` |
+
+Light-theme values are darkened where the dark palette would fall below 4.5:1 for text (muted, brass, macro colours).
+Primary buttons (`.btn-primary`, `.btn-fab`) are a deep-green gradient with ivory text, a 1 px inset top highlight and a
+hairline brass border; selectable option cards use `.choice` (hairline, brass edge when selected). Cards use 22 px radius
+(`rounded-card`), controls 16 px (`rounded-input`), hairline `--line` borders instead of shadows. Typography:
+Manrope (Cyrillic + Latin) for body and controls, Cormorant Garamond 500/600/700 (`font-display`) for page titles, section
+headings and the big kcal/macro numbers (lining, tabular numerals), JetBrains Mono for formulas; small uppercase labels use
+`.eyebrow` (0.08em tracking). Logo: brass sprig inside a ring (`public/favicon.svg`, `components/Logo.tsx`, PNG icons via
+`scripts/make-icons.mjs`); app/theme colour `#0c1d18`.
