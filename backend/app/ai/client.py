@@ -32,13 +32,23 @@ def create_message(client, **params):
     return client.beta.messages.create(betas=[FALLBACK_BETA], fallbacks="default", **params)
 
 
+def _api_message(e: anthropic.APIStatusError) -> str:
+    """The API's own error message when the body has one, not the SDK's "Error code: 503 - {...}" wrapper."""
+    body = getattr(e, "body", None)
+    if isinstance(body, dict):
+        inner = body.get("error") if isinstance(body.get("error"), dict) else body
+        if isinstance(inner.get("message"), str) and inner["message"].strip():
+            return inner["message"].strip()
+    return str(getattr(e, "message", None) or e)
+
+
 def map_error(e: Exception) -> HTTPException:
     if isinstance(e, anthropic.AuthenticationError):
         return HTTPException(400, "ai_error: invalid API key")
     if isinstance(e, anthropic.RateLimitError):
         return HTTPException(400, "ai_error: rate limit reached, try again in a minute")
     if isinstance(e, anthropic.APIStatusError):
-        return HTTPException(400, f"ai_error: {getattr(e, 'message', str(e))}")
+        return HTTPException(400, f"ai_error: {_api_message(e)[:300]}")
     if isinstance(e, anthropic.APIConnectionError):
         return HTTPException(400, "ai_error: could not reach the Anthropic API")
     return HTTPException(400, f"ai_error: {e}")

@@ -105,13 +105,14 @@ same shapes as the reference export: `exported_at`, `account{id,name,email,local
 `subscription` (object with the reference keys; all null/0 — no paid plans in this app),
 `notification_preferences` [], `food_intake` [{date, meal, product, category, approximate, is_drink, grams, calories,
 proteins, fats, carbohydrates, fiber, sugar, added_sugar, sodium, saturated_fat}], `weight_logs` [{date, kg, source}],
-`water_logs` [{logged_at, ml}], `daily_water` [{date, water_ml, drinks_ml, total_ml}], `body_measurements` [],
-`activity_logs` [{logged_at, activity_type, duration_minutes, kcal_burned, source, notes}], `health_daily_metrics` [],
+`water_logs` [{logged_at, ml, date}], `daily_water` [{date, water_ml, drinks_ml, total_ml}], `body_measurements` [],
+`activity_logs` [{logged_at, activity_type, duration_minutes, kcal_burned, source, notes, date}], `health_daily_metrics` [],
 `peptide_logs` [], `memory_facts` [{fact, created_at}], `products_created` [{title, calories, proteins, fats,
 carbohydrates, created_at}], `reviews` []. Datetimes ISO 8601 (`…T…+00:00` / `.000000Z` style as in the reference).
 `POST /api/import` accepts the same file (multipart field `file`, or a raw JSON body) and merges it (idempotent-ish:
 skips exact duplicates; profile fields are only filled when empty) → `{imported: {section: n}, skipped: n}`.
 The export `profile` additionally carries `goal`, `pace`, `theme` (after `updated_at`) so a restore keeps the plan.
+Rows of `water_logs` and `activity_logs` additionally carry `date` (the local day they were logged for, our own addition to the reference shape) so a backdated log keeps its day after a restore; importing a file without it falls back to the day of `logged_at` in the user's timezone. A restore sets `theme` to `light` only when the target profile still has the default `dark`.
 `products.search_text` (normalized lowercase title/title_en/brand) is an internal column for case-insensitive
 Cyrillic search (matched with `LIKE`, backed by a `pg_trgm` GIN index created by the initial migration).
 
@@ -178,7 +179,7 @@ Cyrillic search (matched with `LIKE`, backed by a `pg_trgm` GIN index created by
 - `DELETE /api/chat/messages` → 204 (clear history)
 - `GET /api/chat/images/{name}` → stored image (owner only)
 - `Action = {type: "food_added"|"food_updated"|"food_deleted"|"water_added"|"weight_logged"|"activity_added"|"product_created"|"memory_saved"|"profile_updated", label, date?, meal?, count?}` — rendered as green confirmation cards ("Вечеря +1 · Показати в щоденнику").
-- 402 `{"detail":"no_api_key"}` if the active provider has no key, 402 `{"detail":"no_model"}` if no model is chosen; 400 `{"detail":"ai_error: …"}` on provider errors (invalid key, rate limit/quota, safety block).
+- 402 `{"detail":"no_api_key"}` if the active provider has no key, 402 `{"detail":"no_model"}` if no model is chosen; 400 `{"detail":"ai_error: …"}` on provider errors (invalid key, rate limit/quota, safety block). For Anthropic the text after `ai_error:` is the API's own error message (not the SDK's `Error code: 503 - {...}` wrapper), capped at 300 characters.
 
 #### Antonia implementation (backend `app/ai/`)
 - Provider = `user.ai_provider`, model = `user.ai_model` (both chosen by the user, no default). Same system prompt, tools,

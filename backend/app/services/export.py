@@ -116,7 +116,9 @@ def build_export(db: Session, user: User) -> dict:
             {"date": w.date.isoformat(), "kg": _num(w.kg), "source": w.source}
             for w in db.scalars(select(WeightLog).where(WeightLog.user_id == user.id).order_by(WeightLog.date))
         ],
-        "water_logs": [{"logged_at": _z(w.logged_at), "ml": w.ml} for w in water],
+        # `date` is our own addition (the reference export only has logged_at): without it a backdated log
+        # would land on the day it was entered after a restore
+        "water_logs": [{"logged_at": _z(w.logged_at), "ml": w.ml, "date": w.date.isoformat()} for w in water],
         "daily_water": daily,
         "body_measurements": [
             {"date": m.date.isoformat(), **{f: _num(getattr(m, f)) for f in MEASUREMENT_FIELDS}}
@@ -126,7 +128,7 @@ def build_export(db: Session, user: User) -> dict:
             {
                 "logged_at": _z(a.logged_at), "activity_type": a.activity_type,
                 "duration_minutes": a.duration_minutes, "kcal_burned": a.kcal_burned, "source": a.source,
-                "notes": a.notes,
+                "notes": a.notes, "date": a.date.isoformat(),
             }
             for a in db.scalars(select(ActivityLog).where(ActivityLog.user_id == user.id).order_by(ActivityLog.id))
         ],
@@ -193,6 +195,8 @@ def import_data(db: Session, user: User, data: dict) -> dict:
                   "custom_carb_g", "water_goal_ml", "food_noise_index", "goal", "pace", "theme"):
             if getattr(p, k) is None and prof.get(k) is not None:
                 setattr(p, k, prof[k])
+        if p.theme == "dark" and prof.get("theme") == "light":  # "dark" is the default, so it never counts as a choice
+            p.theme = "light"
         if p.birthday_date is None and _d(prof.get("birthday_date")):
             p.birthday_date = _d(prof["birthday_date"])
         if not p.onboarded_at and _dt(prof.get("onboarded_at")):
@@ -239,7 +243,7 @@ def import_data(db: Session, user: User, data: dict) -> dict:
             skipped += 1
             continue
         have_water.add((at, ml))
-        db.add(WaterLog(user_id=user.id, date=_local_date(user, at), logged_at=at, ml=ml))
+        db.add(WaterLog(user_id=user.id, date=_d(row.get("date")) or _local_date(user, at), logged_at=at, ml=ml))
         counts["water_logs"] += 1
 
     have_m = {m.date for m in db.scalars(select(BodyMeasurement).where(BodyMeasurement.user_id == user.id))}
@@ -261,7 +265,7 @@ def import_data(db: Session, user: User, data: dict) -> dict:
         have_a.add((at, typ))
         db.add(
             ActivityLog(
-                user_id=user.id, date=_local_date(user, at), logged_at=at, activity_type=typ,
+                user_id=user.id, date=_d(row.get("date")) or _local_date(user, at), logged_at=at, activity_type=typ,
                 duration_minutes=int(_f(row.get("duration_minutes"))), kcal_burned=int(_f(row.get("kcal_burned"))),
                 source=row.get("source") if row.get("source") in ("calculated", "manual", "ai") else "manual",
                 notes=row.get("notes"),

@@ -55,7 +55,7 @@ def test_export_shape(client, user):
     ]
     assert food["grams"] == 45 and food["calories"] == 89 and food["sodium"] == 427.5
     assert data["weight_logs"][0] == {"date": "2026-11-26", "kg": 94, "source": "manual"}
-    assert list(data["activity_logs"][0].keys()) == ["logged_at", "activity_type", "duration_minutes", "kcal_burned", "source", "notes"]
+    assert list(data["activity_logs"][0].keys()) == ["logged_at", "activity_type", "duration_minutes", "kcal_burned", "source", "notes", "date"]
     assert data["activity_logs"][0]["kcal_burned"] == 494 and data["activity_logs"][0]["logged_at"].endswith(".000000Z")
     assert data["daily_water"] == [{"date": "2026-11-26", "water_ml": 300, "drinks_ml": 230, "total_ml": 530}]
     assert list(data["products_created"][0].keys()) == ["title", "calories", "proteins", "fats", "carbohydrates", "created_at"]

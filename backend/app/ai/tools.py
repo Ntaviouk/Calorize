@@ -206,7 +206,7 @@ def t_search_products(c: Ctx, a: dict):
     if not q:
         raise ToolError("empty query")
     if q.isdigit() and 6 <= len(q) <= 14:
-        p = catalog.by_barcode(c.db, c.user, q)
+        p = catalog.by_barcode_local(c.db, c.user, q)
         return [_product_brief(p)] if p else []
     return [_product_brief(p) for p in catalog.search(c.db, c.user, q, 8)]
 
