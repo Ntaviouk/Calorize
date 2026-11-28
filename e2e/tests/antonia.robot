@@ -159,3 +159,24 @@ The Chat Page Should Keep The Conversation Across Navigation
     Go To Drawer Section    /stats
     Go To Drawer Section    /chat
     Antonia Should Have Replied    Це тестова відповідь Антонії
+
+The Antonia Sheet Should Expand To The Full Chat Page
+    Send Message To Antonia    привіт
+    Antonia Sheet Should Be Open
+    Antonia Should Have Replied    Це тестова відповідь Антонії
+    Click Tid    antonia-expand
+    Antonia Sheet Should Be Closed
+    Path Should Be    /chat
+    Tid Should Be Visible    chat-page-title
+    Antonia Should Have Replied    Це тестова відповідь Антонії
+    Body Scroll Should Be Unlocked
+
+The Composer Expand Button Should Open The Full Chat
+    Diary Should Be Open
+    Click Tid    composer-expand
+    Path Should Be    /chat
+    Tid Should Be Visible    chat-page-title
+    Tid Should Be Gone    composer-expand
+    Click Tid    nav-back
+    Path Should Be    /
+    Diary Should Be Open

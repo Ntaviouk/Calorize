@@ -1,7 +1,7 @@
 import { memo, useEffect, useMemo, useRef, type RefObject } from 'react'
 import { useNavigate } from 'react-router'
 import { useTranslation } from 'react-i18next'
-import { Check, ChevronDown, ChevronRight, Trash2 } from 'lucide-react'
+import { Check, ChevronDown, ChevronRight, Maximize2, Trash2 } from 'lucide-react'
 import { useChatMessages, useClearChat } from '../../api/hooks'
 import type { ChatAction, ChatMessage } from '../../api/types'
 import { useAppUi } from '../AppUi'
@@ -168,6 +168,8 @@ export function AntoniaSheet() {
 function AntoniaSheetView({ onClose }: { onClose: () => void }) {
   const { t } = useTranslation()
   const { sheetRef, overlayRef, bodyRef, handleProps } = useDragToClose(onClose)
+  const navigate = useNavigate()
+  const { attachment } = useAppUi()
   return (
     <div data-testid="antonia-sheet" className="fixed inset-0 z-[50] flex items-end justify-center" role="dialog" aria-modal="true" aria-label="Antonia AI">
       <div ref={overlayRef} className="anim-fade absolute inset-0 bg-overlay" onClick={onClose} />
@@ -176,17 +178,19 @@ function AntoniaSheetView({ onClose }: { onClose: () => void }) {
           <div className="flex justify-center py-3">
             <div className="h-1 w-10 rounded-full bg-fg/20" />
           </div>
-          <div className="flex items-center gap-3 px-5 pb-3">
+          <div className="flex items-center gap-2 px-5 pb-3">
             <AntoniaAvatar size={42} />
             <h2 className="font-display flex-1 text-[24px] font-semibold leading-tight">{t('chat.title')}</h2>
             <ClearButton />
-            <button data-testid="antonia-collapse" onClick={onClose} className="flex h-10 items-center gap-1.5 rounded-full border border-line2 px-3.5 text-[13px] font-semibold transition-colors active:bg-card2">
-              <ChevronDown size={14} />
-              {t('chat.collapse')}
+            <button data-testid="antonia-expand" aria-label={t('chat.expand')} onClick={() => closeOverlaysThen(() => navigate('/chat'))} className="flex h-10 w-10 items-center justify-center rounded-full text-muted transition-colors active:text-fg">
+              <Maximize2 size={18} />
+            </button>
+            <button data-testid="antonia-collapse" aria-label={t('chat.collapse')} onClick={onClose} className="flex h-10 w-10 items-center justify-center rounded-full border border-line2 transition-colors active:bg-card2">
+              <ChevronDown size={18} />
             </button>
           </div>
         </div>
-        <div data-testid="antonia-body" ref={bodyRef} className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-5 pb-[110px] pt-2">
+        <div data-testid="antonia-body" ref={bodyRef} className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-5 pt-2" style={{ paddingBottom: attachment ? 180 : 110 }}>
           <ChatList onNavigate={onClose} scrollRef={bodyRef} />
         </div>
       </div>

@@ -226,7 +226,14 @@ logo (→ Diary), gear (→ Profile) on the left, hamburger on the right opening
 composer on main pages: camera button (left) → barcode scanner / food photo; pill input with rotating example
 prompts ("Додай мій протеїновий …", "проаналізуй мій сьогодні…", "Я тренуюсь достатньо?"); green mic button
 (Web Speech API, `uk-UA`/`en-US`). Submitting opens the Antonia bottom sheet ("AN" avatar, "Antonia AI", trash = clear,
-"Згорнути").
+expand icon, collapse chevron). A small expand icon at the right end of the input pill (`composer-expand`, hidden on `/chat`)
+and the sheet's expand icon (`antonia-expand`) both open the full-screen chat page `/chat`.
+
+Photos for Antonia (the scanner's shutter, or a gallery picture without a barcode) are not sent at once: they are shrunk
+(`shrinkImage`) and attached to the composer as a draft (`AppUi` context: `attachment`, `attachImage`, `clearAttachment`),
+shown as a 56 px thumbnail with an x (`composer-attachment`, `composer-attachment-remove`). The input is focused with a
+hint ("Add details: ate 1/3 of the portion…"); the send button is active with text or a photo, and one `POST /api/chat`
+carries both. The draft survives closing the sheet and route changes. The backend accepts one image per message.
 
 Overlays (Antonia sheet, `Sheet`, `Modal`, drawer, scanner, confirm dialog) share `src/lib/overlay.ts`: a ref-counted body
 scroll lock, one history entry per open overlay (browser/iOS/Android Back closes the topmost one), Escape closes the
