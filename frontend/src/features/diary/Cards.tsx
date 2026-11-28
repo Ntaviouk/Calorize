@@ -92,12 +92,12 @@ export function WaterCard({ diary, date, open, onToggle }: { diary: Diary; date:
               <li key={l.id} data-testid="water-log" className="flex items-center gap-3 py-2.5">
                 <span className="w-14 text-[13px] tabular-nums text-muted">{fmtTime(l.logged_at)}</span>
                 <span className="flex-1 text-[13.5px] font-semibold">+{l.ml} {t('common.ml')}</span>
-                {i === 0 && (
+                {i === logs.length - 1 && (
                   <button data-testid="water-undo" className="flex items-center gap-1 rounded-full border border-line bg-field px-3 py-1.5 text-[13px] font-semibold text-muted transition-colors active:text-fg" onClick={() => del.mutate(l.id, { onError: fb.error })}>
                     <Undo2 size={12} /> {t('water.undo')}
                   </button>
                 )}
-                {i !== 0 && (
+                {i !== logs.length - 1 && (
                   <button data-testid="water-delete" aria-label={t('common.delete')} className="p-1 text-muted transition-colors active:text-workout" onClick={() => del.mutate(l.id, { onError: fb.error })}>
                     <X size={14} />
                   </button>

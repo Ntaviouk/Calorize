@@ -171,6 +171,8 @@ def test_water_weight_activities(client, user):
     client.post("/api/water", json={"date": TODAY, "ml": 250})
     day = client.get(f"/api/water/{TODAY}").json()
     assert day["water_ml"] == 750 and day["total_ml"] == 750 and len(day["logs"]) == 2 and day["goal_ml"] == 2800
+    # logs come oldest first: the diary's Undo button acts on the last one
+    assert [x["ml"] for x in day["logs"]] == [500, 250]
     assert client.post("/api/water", json={"date": TODAY, "ml": 0}).status_code == 422
     assert client.delete(f"/api/water/{w['id']}").status_code == 204
     assert client.get(f"/api/water/{TODAY}").json()["water_ml"] == 250

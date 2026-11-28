@@ -69,13 +69,13 @@ Water Should Be Added And Removed
     Click Tid    water-custom-add
     Water Total Should Be    580
     Count Of Tid Should Be    water-log    2
-    # the undo button sits on the first (oldest) log
+    # the undo button sits on the newest log (the last row), so undoing removes the 330 ml log
     Click Tid    water-undo
-    Water Total Should Be    330
+    Water Total Should Be    250
     Count Of Tid Should Be    water-log    1
     ${today}=    Kyiv Today
     ${water}=    Api Get    /api/water/${today}
-    Should Be Equal As Integers    ${water}[water_ml]    330
+    Should Be Equal As Integers    ${water}[water_ml]    250
 
 Weight And Measurements Should Be Saved
     Diary Should Be Open
