@@ -27,7 +27,7 @@ export function MemoryPage() {
       {mem.data?.length === 0 && <p className="px-1 text-muted">{t('memory.empty')}</p>}
       <ul className="space-y-3">
         {mem.data?.map((f) => (
-          <li key={f.id} className="flex items-start gap-4 rounded-card border border-line bg-card p-4">
+          <li key={f.id} data-testid="memory-item" className="flex items-start gap-4 rounded-card border border-line bg-card p-4">
             <span className="mt-0.5 flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-plum/15 text-plum">
               <Lightbulb size={16} />
             </span>
@@ -205,7 +205,7 @@ function ProviderCard({ provider }: { provider: AiProvider }) {
   const info = m?.providers[provider]
   const isActive = m?.ai_provider === provider
   return (
-    <Card className={`mb-4 p-5 ${isActive ? '!border-sel' : ''}`}>
+    <Card data-testid={`provider-card-${provider}`} className={`mb-4 p-5 ${isActive ? '!border-sel' : ''}`}>
       <div className="flex items-center gap-2">
         <p className="flex-1 font-bold">{providerName(t, provider)}</p>
         {isActive && <span className="rounded-full border border-accent/40 px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-[0.06em] text-accent">{t('ai.active')}</span>}
@@ -214,6 +214,7 @@ function ProviderCard({ provider }: { provider: AiProvider }) {
       <div className="mt-3 flex flex-wrap gap-x-5 gap-y-2">
         {info?.has_key && !isActive && (
           <button
+            data-testid={`provider-use-${provider}`}
             className="font-bold text-accent"
             disabled={patch.isPending}
             onClick={() => patch.mutate({ ai_provider: provider }, { onSuccess: () => fb.ok(t('ai.switched')), onError: fb.error })}
@@ -221,7 +222,7 @@ function ProviderCard({ provider }: { provider: AiProvider }) {
             {t('ai.use')}
           </button>
         )}
-        <button className="font-bold text-accent" onClick={() => { setOpen((v) => !v); setErr('') }}>
+        <button data-testid={`provider-key-toggle-${provider}`} className="font-bold text-accent" onClick={() => { setOpen((v) => !v); setErr('') }}>
           {info?.has_key ? t('key.replace') : t('key.addKey')}
         </button>
         {info?.has_key && (
@@ -239,6 +240,7 @@ function ProviderCard({ provider }: { provider: AiProvider }) {
         <div className="mt-4">
           <KeyFields provider={provider} value={key} onChange={setKeyText} error={err} />
           <button
+            data-testid="provider-key-save"
             className="btn-primary mt-4 flex w-full items-center justify-center gap-2"
             disabled={!key.trim() || setKey.isPending}
             onClick={() => {
@@ -270,9 +272,9 @@ export function ApiKeyPage() {
       <PageTitle>{t('ai.title')}</PageTitle>
       <Card className="mb-5 p-5">
         <p className="eyebrow">{t('ai.activeProvider').toUpperCase()}</p>
-        <p className="mt-1 text-[16px] font-bold">{active ? providerName(t, active) : t('ai.notChosen')}</p>
+        <p data-testid="ai-active-provider" className="mt-1 text-[16px] font-bold">{active ? providerName(t, active) : t('ai.notChosen')}</p>
         <p className="eyebrow mt-4">{t('ai.activeModel').toUpperCase()}</p>
-        <p className="mt-1 font-mono text-[13.5px]">{active && m?.ai_model ? m.ai_model : t('ai.notChosen')}</p>
+        <p data-testid="ai-active-model" className="mt-1 font-mono text-[13.5px]">{active && m?.ai_model ? m.ai_model : t('ai.notChosen')}</p>
         {active && !m?.ai_model && <p className="mt-3 text-[12px] font-semibold text-workout">{t('ai.needModel')}</p>}
       </Card>
       <SectionHead title={t('ai.providers')} />
@@ -337,9 +339,10 @@ export function DataActions() {
   }
   return (
     <>
-      <Row icon={busy === 'export' ? <Spinner /> : <Download size={21} />} tint="var(--accent)" label={t('profile.export')} onClick={doExport} />
-      <Row icon={busy === 'import' ? <Spinner /> : <Upload size={21} />} tint="var(--water)" label={t('profile.import')} onClick={() => file.current?.click()} />
+      <Row testId="profile-export" icon={busy === 'export' ? <Spinner /> : <Download size={21} />} tint="var(--accent)" label={t('profile.export')} onClick={doExport} />
+      <Row testId="profile-import" icon={busy === 'import' ? <Spinner /> : <Upload size={21} />} tint="var(--water)" label={t('profile.import')} onClick={() => file.current?.click()} />
       <input
+        data-testid="profile-import-input"
         ref={file}
         type="file"
         accept="application/json,.json"
@@ -351,12 +354,14 @@ export function DataActions() {
         }}
       />
       <Row
+        testId="profile-logout"
         icon={<LogOut size={21} />}
         tint="var(--muted)"
         label={t('profile.logout')}
         onClick={() => logout.mutate(undefined, { onSettled: () => navigate('/login') })}
       />
       <Row
+        testId="profile-delete"
         danger
         icon={<Trash2 size={21} />}
         tint="var(--workout)"
@@ -367,7 +372,8 @@ export function DataActions() {
           delMe.mutate(undefined, {
             onSuccess: () => {
               qc.clear()
-              navigate('/login')
+              // a full navigation: the confirm dialogs' pending history.back() must not undo an in-app one
+              window.location.assign('/login')
             },
             onError: fb.error,
           })

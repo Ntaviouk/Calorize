@@ -22,6 +22,9 @@ void i18n.use(initReactI18next).init({
   returnObjects: false,
 })
 
+// the static index.html says lang="uk"; keep <html lang> in step with the stored locale from the first paint
+document.documentElement.lang = storedLocale()
+
 export function setLocale(l: Locale) {
   try {
     localStorage.setItem('calorize.locale', l)

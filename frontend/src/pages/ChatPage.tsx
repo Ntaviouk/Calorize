@@ -7,7 +7,7 @@ export default function ChatPage() {
     <div>
       <div className="mb-5 flex items-center gap-3 px-1">
         <AntoniaAvatar size={42} />
-        <h1 className="font-display flex-1 text-[30px] font-semibold leading-tight">{t('chat.pageTitle')}</h1>
+        <h1 data-testid="chat-page-title" className="font-display flex-1 text-[30px] font-semibold leading-tight">{t('chat.pageTitle')}</h1>
         <ClearButton />
       </div>
       <ChatList onNavigate={() => undefined} />

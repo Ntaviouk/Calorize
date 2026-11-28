@@ -80,7 +80,7 @@ export function ScannerHost({ date }: Props) {
       {scannerOpen && <Scanner onCode={onCode} onPhoto={onPhoto} onClose={dismiss} busy={looking || missing !== null} status={looking ? (slow ? t('scan.lookingWeb') : t('scan.looking')) : null} />}
       {scannerOpen && missing && (
         <div className="anim-fade fixed inset-0 z-[90] flex items-end justify-center bg-overlay p-4">
-          <div className="anim-sheet mb-4 w-full max-w-[460px] rounded-card border border-line2 bg-card p-6">
+          <div data-testid="scan-missing" className="anim-sheet mb-4 w-full max-w-[460px] rounded-card border border-line2 bg-card p-6">
             <p className="font-display mb-1 text-[24px] font-semibold leading-tight">{t('scan.notFound', { code: missing })}</p>
             {hint?.title && <p className="mb-5 text-muted">{[hint.title, hint.brand].filter(Boolean).join(' · ')}</p>}
             {!hint?.title && <div className="mb-4" />}
@@ -90,10 +90,11 @@ export function ScannerHost({ date }: Props) {
               </p>
             ) : (
               <div className="space-y-3">
-                <button className="btn-primary w-full" onClick={() => labelInput.current?.click()}>
+                <button data-testid="scan-photo-label" className="btn-primary w-full" onClick={() => labelInput.current?.click()}>
                   {t('scan.photoLabel')}
                 </button>
                 <button
+                  data-testid="scan-create-manual"
                   className="btn-ghost w-full"
                   onClick={() => {
                     setCreating(missing)
@@ -103,12 +104,13 @@ export function ScannerHost({ date }: Props) {
                 >
                   {t('scan.createManual')}
                 </button>
-                <button className="w-full py-2 font-semibold text-muted" onClick={() => setMissing(null)}>
+                <button data-testid="scan-cancel" className="w-full py-2 font-semibold text-muted" onClick={() => setMissing(null)}>
                   {t('common.cancel')}
                 </button>
               </div>
             )}
             <input
+              data-testid="scan-label-input"
               ref={labelInput}
               type="file"
               accept="image/*"
@@ -226,11 +228,11 @@ function Scanner({ onCode, onPhoto, onClose, busy, status }: { onCode: (c: strin
   }
 
   return (
-    <div className="anim-fade fixed inset-0 z-[80] bg-black text-white" role="dialog" aria-modal="true" aria-label={t('scan.hint')}>
+    <div data-testid="scanner" className="anim-fade fixed inset-0 z-[80] bg-black text-white" role="dialog" aria-modal="true" aria-label={t('scan.hint')}>
       <video ref={video} className="absolute inset-0 h-full w-full object-cover" playsInline muted autoPlay />
       <div className="absolute inset-0 bg-black/30" />
       <div className="absolute inset-x-0 top-0 flex items-start justify-between px-5" style={{ paddingTop: 'calc(env(safe-area-inset-top) + 16px)' }}>
-        <button aria-label={t('scan.close')} onClick={onClose} className="flex h-11 w-11 items-center justify-center">
+        <button data-testid="scanner-close" aria-label={t('scan.close')} onClick={onClose} className="flex h-11 w-11 items-center justify-center">
           <X size={30} />
         </button>
         <p className="max-w-[60%] pt-1 text-center text-[17px] leading-snug text-white/90">{camErr ? t('scan.noCamera') : t('scan.hint')}</p>
@@ -254,18 +256,19 @@ function Scanner({ onCode, onPhoto, onClose, busy, status }: { onCode: (c: strin
         ))}
         <span className="absolute left-3 right-3 h-[2px] rounded-full bg-sel/80" style={{ animation: 'scan 2.4s ease-in-out infinite' }} />
         {busy && (
-          <div className="absolute inset-0 flex flex-col items-center justify-center gap-3 rounded-[22px] bg-black/55" role="status" aria-live="polite">
+          <div data-testid="scanner-busy" className="absolute inset-0 flex flex-col items-center justify-center gap-3 rounded-[22px] bg-black/55" role="status" aria-live="polite">
             <Spinner size={30} />
             {status && <p className="px-4 text-center text-[16px] font-semibold">{status}</p>}
           </div>
         )}
       </div>
       <div className="absolute inset-x-0 bottom-0 flex items-center justify-center" style={{ paddingBottom: 'calc(env(safe-area-inset-bottom) + 40px)' }}>
-        <button aria-label={t('scan.gallery')} onClick={() => gallery.current?.click()} className="absolute left-12 flex h-12 w-12 items-center justify-center">
+        <button data-testid="scanner-gallery" aria-label={t('scan.gallery')} onClick={() => gallery.current?.click()} className="absolute left-12 flex h-12 w-12 items-center justify-center">
           <ImageIcon size={32} />
         </button>
-        <button aria-label={t('scan.shutter')} onClick={shutter} className="h-[84px] w-[84px] rounded-full border-[5px] border-white/70 bg-white transition-transform active:scale-95" />
+        <button data-testid="scanner-shutter" aria-label={t('scan.shutter')} onClick={shutter} className="h-[84px] w-[84px] rounded-full border-[5px] border-white/70 bg-white transition-transform active:scale-95" />
         <input
+          data-testid="scanner-gallery-input"
           ref={gallery}
           type="file"
           accept="image/*"

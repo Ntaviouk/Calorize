@@ -35,10 +35,10 @@ export default function ProfilePage() {
             {initials}
           </div>
           <div className="min-w-0 flex-1">
-            <p className="truncate text-[17px] font-bold">{m?.name}</p>
-            <p className="truncate text-[13px] text-muted">{m?.email}</p>
+            <p data-testid="profile-name" className="truncate text-[17px] font-bold">{m?.name}</p>
+            <p data-testid="profile-email" className="truncate text-[13px] text-muted">{m?.email}</p>
           </div>
-          <button aria-expanded={open} aria-label={t('profile.info')} onClick={() => setOpen(!open)} className="flex h-12 w-12 shrink-0 items-center justify-center rounded-input border border-line bg-card2 transition-transform active:scale-95">
+          <button data-testid="profile-info-toggle" aria-expanded={open} aria-label={t('profile.info')} onClick={() => setOpen(!open)} className="flex h-12 w-12 shrink-0 items-center justify-center rounded-input border border-line bg-card2 transition-transform active:scale-95">
             <ChevronDown size={19} className={`transition-transform ${open ? 'rotate-180' : ''}`} />
           </button>
         </div>
@@ -48,12 +48,13 @@ export default function ProfilePage() {
             <p className="mb-6 mt-2 text-[13px] leading-snug text-muted">{t('profile.infoSub')}</p>
             <div className="space-y-5">
               <Field label={t('profile.name')}>
-                <TextInput value={name ?? m.name} onChange={(e) => setName(e.target.value)} />
+                <TextInput data-testid="profile-name-input" value={name ?? m.name} onChange={(e) => setName(e.target.value)} />
               </Field>
               <Field label={t('profile.email')}>
-                <TextInput type="email" value={email ?? m.email} onChange={(e) => setEmail(e.target.value)} />
+                <TextInput data-testid="profile-email-input" type="email" value={email ?? m.email} onChange={(e) => setEmail(e.target.value)} />
               </Field>
               <button
+                data-testid="profile-save"
                 className="btn-primary flex items-center gap-2"
                 disabled={patch.isPending}
                 onClick={() => patch.mutate({ name: (name ?? m.name).trim(), email: (email ?? m.email).trim() }, { onSuccess: () => { fb.ok(t('common.saved')); setName(null); setEmail(null) }, onError: fb.error })}
@@ -67,10 +68,11 @@ export default function ProfilePage() {
       </div>
 
       <Group title={t('profile.personal')}>
-        <Row icon={<User size={21} />} tint="var(--accent)" label={t('profile.goals')} onClick={() => navigate('/profile/goals')} />
-        <Row icon={<Lightbulb size={21} />} tint="var(--plum)" label={t('profile.memory')} onClick={() => navigate('/profile/memory')} />
-        <Row icon={<Bell size={21} />} tint="var(--workout)" label={t('profile.notifications')} onClick={() => navigate('/profile/notifications')} />
+        <Row testId="profile-goals" icon={<User size={21} />} tint="var(--accent)" label={t('profile.goals')} onClick={() => navigate('/profile/goals')} />
+        <Row testId="profile-memory" icon={<Lightbulb size={21} />} tint="var(--plum)" label={t('profile.memory')} onClick={() => navigate('/profile/memory')} />
+        <Row testId="profile-notifications" icon={<Bell size={21} />} tint="var(--workout)" label={t('profile.notifications')} onClick={() => navigate('/profile/notifications')} />
         <Row
+          testId="profile-apikey"
           icon={<Key size={21} />}
           tint="var(--ok)"
           label={t('profile.apiKey')}
@@ -78,6 +80,7 @@ export default function ProfilePage() {
           onClick={() => navigate('/profile/api-key')}
         />
         <Row
+          testId="profile-language"
           icon={<Globe size={21} />}
           tint="var(--water)"
           label={t('profile.language')}

@@ -1,9 +1,9 @@
 import type { ReactNode } from 'react'
 import { ChevronRight } from 'lucide-react'
 
-export function Row({ icon, tint, label, right, onClick, danger, disabled }: { icon: ReactNode; tint: string; label: string; right?: ReactNode; onClick?: () => void; danger?: boolean; disabled?: boolean }) {
+export function Row({ icon, tint, label, right, onClick, danger, disabled, testId }: { icon: ReactNode; tint: string; label: string; right?: ReactNode; onClick?: () => void; danger?: boolean; disabled?: boolean; testId?: string }) {
   return (
-    <button onClick={onClick} disabled={disabled} className="flex w-full items-center gap-4 px-5 py-3.5 text-left transition-colors active:bg-card2 disabled:opacity-60">
+    <button data-testid={testId} onClick={onClick} disabled={disabled} className="flex w-full items-center gap-4 px-5 py-3.5 text-left transition-colors active:bg-card2 disabled:opacity-60">
       <span className="flex h-[44px] w-[44px] shrink-0 items-center justify-center rounded-full" style={{ background: `color-mix(in srgb, ${tint} 16%, transparent)`, color: tint }}>
         {icon}
       </span>

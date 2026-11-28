@@ -54,6 +54,8 @@ export async function request<T>(
     throw err
   }
   if (res.status === 204) return undefined as T
+  // file downloads (the JSON export is an attachment) must stay a Blob, not be parsed
+  if ((res.headers.get('content-disposition') || '').includes('attachment')) return (await res.blob()) as T
   const ct = res.headers.get('content-type') || ''
   if (!ct.includes('json')) return (await res.blob()) as T
   return (await res.json()) as T

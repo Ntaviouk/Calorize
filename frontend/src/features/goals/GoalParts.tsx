@@ -59,6 +59,7 @@ export function GoalTiles({ autosave }: { autosave: (p: Partial<Profile>, d?: nu
         return (
           <button
             key={key}
+            data-testid={`goal-${key}`}
             role="radio"
             aria-checked={on}
             onClick={() => {
@@ -89,11 +90,11 @@ export function WeightSteppers({ autosave }: { autosave: (p: Partial<Profile>, d
     <>
       <Card className="mb-3 p-5">
         <p className="mb-3 px-1 text-[13px] text-muted">{t('goals.now')}</p>
-        <Stepper label={t('goals.now')} value={curKg != null ? u.w(curKg) : null} unit={u.wLabel} step={0.1} min={20} max={400} onChange={(v) => setCur(u.toKg(v))} onCommit={(v) => autosave({ current_weight_kg: u.toKg(v) })} />
+        <Stepper testId="current-weight" label={t('goals.now')} value={curKg != null ? u.w(curKg) : null} unit={u.wLabel} step={0.1} min={20} max={400} onChange={(v) => setCur(u.toKg(v))} onCommit={(v) => autosave({ current_weight_kg: u.toKg(v) })} />
       </Card>
       <Card className="p-5">
         <p className="mb-3 px-1 text-[13px] text-muted">{t('goals.target')}</p>
-        <Stepper label={t('goals.target')} value={tgtKg != null ? u.w(tgtKg) : null} unit={u.wLabel} step={0.5} min={20} max={400} onChange={(v) => setTgt(u.toKg(v))} onCommit={(v) => autosave({ target_kg: u.toKg(v) })} />
+        <Stepper testId="target-weight" label={t('goals.target')} value={tgtKg != null ? u.w(tgtKg) : null} unit={u.wLabel} step={0.5} min={20} max={400} onChange={(v) => setTgt(u.toKg(v))} onCommit={(v) => autosave({ target_kg: u.toKg(v) })} />
       </Card>
       {diff != null && (
         <p className="mt-4 px-1 text-[13px] font-semibold text-sel">{diff > 0 ? t('goals.diffLess', { n: fmtNum(u.w(Math.abs(diff))) }) : diff < 0 ? t('goals.diffMore', { n: fmtNum(u.w(Math.abs(diff))) }) : t('goals.diffSame')}</p>
@@ -133,6 +134,7 @@ export function PaceCards({ autosave }: { autosave: (p: Partial<Profile>, d?: nu
           return (
             <button
               key={o.key}
+              data-testid={`pace-${o.key}`}
               role="radio"
               aria-checked={on}
               onClick={() => {
@@ -186,7 +188,7 @@ export function BasicsCard({ autosave }: { autosave: (p: Partial<Profile>, d?: n
           <div className="grid grid-cols-2 gap-4">
             <label>
               <span className="mb-2 block px-1 text-[13px] text-muted">{t('goals.height')}</span>
-              <TextInput inputMode="numeric" value={h ?? (p?.growth_cm != null ? String(p.growth_cm) : '')} suffix={t('common.cm')} onChange={(e) => {
+              <TextInput data-testid="profile-height" inputMode="numeric" value={h ?? (p?.growth_cm != null ? String(p.growth_cm) : '')} suffix={t('common.cm')} onChange={(e) => {
                 setH(e.target.value)
                 const v = parseFloat(e.target.value)
                 if (v >= 80 && v <= 260) autosave({ growth_cm: v })
@@ -194,7 +196,7 @@ export function BasicsCard({ autosave }: { autosave: (p: Partial<Profile>, d?: n
             </label>
             <label>
               <span className="mb-2 block px-1 text-[13px] text-muted">{t('goals.sex')}</span>
-              <Select value={p?.sex ?? ''} onChange={(e) => autosave({ sex: e.target.value as 'male' | 'female' }, 0)}>
+              <Select data-testid="profile-sex" value={p?.sex ?? ''} onChange={(e) => autosave({ sex: e.target.value as 'male' | 'female' }, 0)}>
                 <option value="" disabled>
                   —
                 </option>
@@ -206,7 +208,7 @@ export function BasicsCard({ autosave }: { autosave: (p: Partial<Profile>, d?: n
           <div>
             <span className="mb-2 block px-1 text-[13px] text-muted">{t('goals.birthday')}</span>
             <div className="grid grid-cols-[1fr_1.4fr_0.9fr] gap-2">
-              <Select aria-label="year" value={by || ''} onChange={(e) => setBirthday(+e.target.value, bm || 1, bd || 1)}>
+              <Select data-testid="birth-year" aria-label="year" value={by || ''} onChange={(e) => setBirthday(+e.target.value, bm || 1, bd || 1)}>
                 <option value="" disabled>
                   —
                 </option>
@@ -214,7 +216,7 @@ export function BasicsCard({ autosave }: { autosave: (p: Partial<Profile>, d?: n
                   <option key={y}>{y}</option>
                 ))}
               </Select>
-              <Select aria-label="month" value={bm || ''} onChange={(e) => setBirthday(by || yr - 25, +e.target.value, bd || 1)}>
+              <Select data-testid="birth-month" aria-label="month" value={bm || ''} onChange={(e) => setBirthday(by || yr - 25, +e.target.value, bd || 1)}>
                 <option value="" disabled>
                   —
                 </option>
@@ -224,7 +226,7 @@ export function BasicsCard({ autosave }: { autosave: (p: Partial<Profile>, d?: n
                   </option>
                 ))}
               </Select>
-              <Select aria-label="day" value={bd || ''} onChange={(e) => setBirthday(by || yr - 25, bm || 1, +e.target.value)}>
+              <Select data-testid="birth-day" aria-label="day" value={bd || ''} onChange={(e) => setBirthday(by || yr - 25, bm || 1, +e.target.value)}>
                 <option value="" disabled>
                   —
                 </option>
@@ -304,7 +306,7 @@ export function ActivityCards({ autosave }: { autosave: (p: Partial<Profile>, d?
         {ACTS.map(({ v, icon: Icon, k }) => {
           const on = cur != null && Math.abs(cur - v) < 0.001
           return (
-            <button key={v} role="radio" aria-checked={on} onClick={() => {
+            <button key={v} data-testid={`activity-${k}`} role="radio" aria-checked={on} onClick={() => {
               setLocal(v)
               autosave({ activity_coefficient: v }, 0)
             }} className="choice flex w-full items-center gap-4 rounded-card px-5 py-4 text-left">
@@ -433,9 +435,9 @@ export function PlanCard({ autosave, compact }: { autosave: (p: Partial<Profile>
   if (!plan) return <Skeleton className="h-64" />
   const kcal = plan.kcal_per_day
   const macros = [
-    { l: t('goals.protein'), v: plan.protein_g, c: 'text-protein' },
-    { l: t('goals.fat'), v: plan.fat_g, c: 'text-fat' },
-    { l: t('goals.carbs'), v: plan.carb_g, c: 'text-carb' },
+    { k: 'protein', l: t('goals.protein'), v: plan.protein_g, c: 'text-protein' },
+    { k: 'fat', l: t('goals.fat'), v: plan.fat_g, c: 'text-fat' },
+    { k: 'carbs', l: t('goals.carbs'), v: plan.carb_g, c: 'text-carb' },
   ]
   const line = plan.goal === 'maintain' || plan.target_kg == null ? t('goals.maintainLine') : t('goals.toReach', { kg: fmtNum(u.w(plan.target_kg)).replace(',0', '') })
   return (
@@ -448,7 +450,7 @@ export function PlanCard({ autosave, compact }: { autosave: (p: Partial<Profile>
         {edit ? (
           <input autoFocus inputMode="numeric" aria-label={t('goals.customKcal')} value={val} onChange={(e) => setVal(e.target.value)} className="font-display w-[167px] bg-transparent text-[60px] font-semibold leading-none outline-none" />
         ) : (
-          <span className="font-display text-[72px] font-semibold leading-[1]">{kcal != null ? u.e(kcal) : '—'}</span>
+          <span data-testid="plan-kcal" className="font-display text-[72px] font-semibold leading-[1]">{kcal != null ? u.e(kcal) : '—'}</span>
         )}
         <span className="mb-3 flex items-center gap-2 text-[15px] font-semibold text-muted">
           <button aria-label={t('goals.customKcal')} className="transition-colors active:text-sel" onClick={() => { setVal(String(kcal ?? '')); setEdit(true) }}>
@@ -475,7 +477,7 @@ export function PlanCard({ autosave, compact }: { autosave: (p: Partial<Profile>
         {macros.map((m) => (
           <div key={m.l} className="flex flex-col items-center rounded-card border border-line bg-card py-5">
             <span className={`text-[11px] font-bold uppercase tracking-[0.08em] ${m.c}`}>{m.l}</span>
-            <span className={`font-display mt-2 text-[36px] font-semibold leading-none ${m.c}`}>
+            <span data-testid={`plan-${m.k}`} className={`font-display mt-2 text-[36px] font-semibold leading-none ${m.c}`}>
               {m.v ?? '—'}
               <span className="ml-1 font-sans text-[14px] font-semibold">{t('common.g')}</span>
             </span>

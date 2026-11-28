@@ -38,6 +38,7 @@ export function ProviderCards({ value, onChange }: { value: AiProvider | null; o
         return (
           <button
             key={p}
+            data-testid={`provider-${p}`}
             role="radio"
             aria-checked={on}
             onClick={() => onChange(p)}
@@ -87,6 +88,7 @@ export function KeyFields({
       {savedHint && <p className="mb-3 px-1 text-[12px] text-muted">{t('ai.keySaved', { hint: savedHint })}</p>}
       <Field label={t('onb.keyLabel')}>
         <TextInput
+          data-testid="api-key-input"
           value={value}
           onChange={(e) => onChange(e.target.value)}
           placeholder={t(provider === 'anthropic' ? 'ai.keyPlaceholderAnthropic' : 'ai.keyPlaceholderGemini')}
@@ -129,6 +131,7 @@ export function ModelPicker({ provider, value, onSelect, disabled }: { provider:
         return (
           <button
             key={m.id}
+            data-testid={`model-${m.id}`}
             role="radio"
             aria-checked={on}
             disabled={disabled}
@@ -137,7 +140,7 @@ export function ModelPicker({ provider, value, onSelect, disabled }: { provider:
           >
             <div className="flex items-start gap-2">
               <p className="flex-1 text-[15px] font-bold leading-tight">{m.label}</p>
-              {m.recommended && <span className="shrink-0 rounded-full border border-accent/40 px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-[0.06em] text-accent">{t('ai.recommended')}</span>}
+              {m.recommended && <span data-testid="model-recommended" className="shrink-0 rounded-full border border-accent/40 px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-[0.06em] text-accent">{t('ai.recommended')}</span>}
             </div>
             {m.description && <p className="mt-1.5 line-clamp-3 text-[12.5px] leading-snug text-muted">{m.description}</p>}
             <p className="mt-2 text-[11.5px] font-semibold text-fg/80">{m.price_hint}</p>

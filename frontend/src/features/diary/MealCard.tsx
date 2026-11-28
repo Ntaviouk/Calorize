@@ -14,7 +14,7 @@ export function Collapsible({ icon, title, sub, right, open, onToggle, children,
   const ref = useRef<HTMLDivElement>(null)
   return (
     <div ref={ref} id={id} className={`mb-3 overflow-hidden rounded-card border border-line bg-card ${className}`}>
-      <button aria-expanded={open} onClick={onToggle} className={`flex w-full items-center gap-4 px-[18px] py-4 text-left transition-colors ${open ? tint : ''}`}>
+      <button data-testid={id ? `${id}-toggle` : undefined} aria-expanded={open} onClick={onToggle} className={`flex w-full items-center gap-4 px-[18px] py-4 text-left transition-colors ${open ? tint : ''}`}>
         <span className={`flex h-[42px] w-[42px] shrink-0 items-center justify-center rounded-full border border-line ${open ? 'bg-card2 text-sel' : 'bg-field text-muted'}`}>{icon}</span>
         <span className="min-w-0 flex-1">
           <span className="block truncate text-[16px] font-bold leading-tight">{title}</span>
@@ -42,9 +42,9 @@ function EntryRow({ e }: { e: Entry }) {
     if (g > 0 && g !== e.grams) patch.mutate({ id: e.id, grams: g }, { onError: fb.error })
   }
   return (
-    <div className="flex items-center gap-2 py-3.5">
+    <div data-testid="entry-row" className="flex items-center gap-2 py-3.5">
       <div className="min-w-0 flex-1">
-        <p className="truncate text-[16px] font-medium leading-tight">
+        <p data-testid="entry-product" className="truncate text-[16px] font-medium leading-tight">
           {e.approximate && <span className="mr-1 text-muted">≈</span>}
           {e.product}
         </p>
@@ -53,14 +53,14 @@ function EntryRow({ e }: { e: Entry }) {
         </p>
       </div>
       {edit ? (
-        <input autoFocus inputMode="decimal" aria-label={t('diary.entryEdit')} value={val} onChange={(x) => setVal(x.target.value)} onBlur={commit} onKeyDown={(x) => x.key === 'Enter' && commit()} className="field-focus-self w-[58px] rounded-xl border border-line bg-field px-2 py-1.5 text-right text-[16px] outline-none" />
+        <input data-testid="entry-grams-input" autoFocus inputMode="decimal" aria-label={t('diary.entryEdit')} value={val} onChange={(x) => setVal(x.target.value)} onBlur={commit} onKeyDown={(x) => x.key === 'Enter' && commit()} className="field-focus-self w-[58px] rounded-xl border border-line bg-field px-2 py-1.5 text-right text-[16px] outline-none" />
       ) : (
-        <button className="w-[64px] shrink-0 text-right text-[16px] tabular-nums transition-colors active:text-sel" aria-label={`${t('diary.entryEdit')}: ${e.grams}`} onClick={() => { setVal(String(e.grams)); setEdit(true) }}>
+        <button data-testid="entry-grams" className="w-[64px] shrink-0 text-right text-[16px] tabular-nums transition-colors active:text-sel" aria-label={`${t('diary.entryEdit')}: ${e.grams}`} onClick={() => { setVal(String(e.grams)); setEdit(true) }}>
           {fmtNum(e.grams, 0)} <span className="text-[12px] text-muted">{e.is_drink ? t('common.ml') : t('common.g')}</span>
         </button>
       )}
-      <span className="w-[44px] shrink-0 text-right text-[16px] font-medium tabular-nums">{u.e(e.calories)}</span>
-      <button aria-label={t('common.delete')} disabled={del.isPending} className="flex h-9 w-9 shrink-0 items-center justify-center text-muted transition-colors active:text-workout disabled:opacity-40" onClick={() => del.mutate(e.id, { onSuccess: () => fb.ok(t('diary.entryDeleted')), onError: fb.error })}>
+      <span data-testid="entry-kcal" className="w-[44px] shrink-0 text-right text-[16px] font-medium tabular-nums">{u.e(e.calories)}</span>
+      <button data-testid="entry-delete" aria-label={t('common.delete')} disabled={del.isPending} className="flex h-9 w-9 shrink-0 items-center justify-center text-muted transition-colors active:text-workout disabled:opacity-40" onClick={() => del.mutate(e.id, { onSuccess: () => fb.ok(t('diary.entryDeleted')), onError: fb.error })}>
         <X size={16} />
       </button>
     </div>
@@ -83,19 +83,19 @@ function InlineSearch({ date, meal }: { date: string; meal: number }) {
       <div className="flex gap-3">
         <label className="field-focus flex h-[48px] min-w-0 flex-1 items-center gap-3 rounded-input border border-line bg-field px-4">
           <Search size={19} className="shrink-0 text-muted" />
-          <input value={q} onChange={(e) => setQ(e.target.value)} placeholder={t('diary.findProduct')} aria-label={t('diary.findProduct')} className="min-w-0 flex-1 bg-transparent text-[16px] outline-none" />
+          <input data-testid="meal-search" value={q} onChange={(e) => setQ(e.target.value)} placeholder={t('diary.findProduct')} aria-label={t('diary.findProduct')} className="min-w-0 flex-1 bg-transparent text-[16px] outline-none" />
           {res.isFetching && <Spinner size={13} />}
         </label>
-        <button className="h-[48px] shrink-0 rounded-input border border-line bg-field px-5 text-[14px] font-semibold transition-transform active:scale-95" onClick={() => setCreating(true)}>
+        <button data-testid="meal-create-product" className="h-[48px] shrink-0 rounded-input border border-line bg-field px-5 text-[14px] font-semibold transition-transform active:scale-95" onClick={() => setCreating(true)}>
           {t('diary.create')}
         </button>
       </div>
       {dq && (
-        <ul className="mt-3 max-h-[258px] divide-y divide-line overflow-y-auto rounded-input border border-line bg-field" aria-label={t('common.search')}>
+        <ul data-testid="search-results" className="mt-3 max-h-[258px] divide-y divide-line overflow-y-auto rounded-input border border-line bg-field" aria-label={t('common.search')}>
           {res.data?.length === 0 && !res.isFetching && <li className="p-4 text-[14px] text-muted">{t('diary.noResults')}</li>}
           {res.data?.map((p) => (
             <li key={p.id}>
-              <button className="flex w-full items-center gap-3 px-4 py-3 text-left transition-colors active:bg-card2" onClick={() => setPick(p)}>
+              <button data-testid="search-result" className="flex w-full items-center gap-3 px-4 py-3 text-left transition-colors active:bg-card2" onClick={() => setPick(p)}>
                 <span className="min-w-0 flex-1">
                   <span className="block truncate text-[13.5px] font-semibold">
                     {p.title}
@@ -131,7 +131,7 @@ export function MealCard({ meal, entries, date, open, onToggle }: { meal: 1 | 2 
       icon={<Icon size={21} />}
       title={t(MEAL_KEYS[meal])}
       sub={names || t('common.empty')}
-      right={kcal > 0 ? <span className="shrink-0 rounded-full border border-sel/40 px-3.5 py-1.5 text-[14px] font-bold tabular-nums text-sel">{u.e(kcal)} {u.eLabel}</span> : <span className="shrink-0 pr-1 text-[14px] font-semibold tabular-nums text-muted">0 {u.eLabel}</span>}
+      right={kcal > 0 ? <span data-testid={`meal-${meal}-kcal`} className="shrink-0 rounded-full border border-sel/40 px-3.5 py-1.5 text-[14px] font-bold tabular-nums text-sel">{u.e(kcal)} {u.eLabel}</span> : <span data-testid={`meal-${meal}-kcal`} className="shrink-0 pr-1 text-[14px] font-semibold tabular-nums text-muted">0 {u.eLabel}</span>}
     >
       <div className="px-[18px]">
         {entries.length > 0 && (

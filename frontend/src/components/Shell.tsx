@@ -15,11 +15,12 @@ import { closeOverlaysThen, closeTopOverlay, useOverlay } from '../lib/overlay'
 
 const COMPOSER_PATHS = ['/', '/stats', '/products', '/peptides', '/profile', '/chat']
 
-function GlassBtn({ children, label, onClick, to, active }: { children: React.ReactNode; label: string; onClick?: () => void; to?: string; active?: boolean }) {
+function GlassBtn({ children, label, onClick, to, active, testId }: { children: React.ReactNode; label: string; onClick?: () => void; to?: string; active?: boolean; testId?: string }) {
   const navigate = useNavigate()
   return (
     <button
       aria-label={label}
+      data-testid={testId}
       onClick={() => (to ? closeOverlaysThen(() => navigate(to)) : onClick?.())}
       className={`pointer-events-auto flex h-[48px] w-[48px] items-center justify-center rounded-input border bg-glass backdrop-blur-md transition-[transform,border-color] active:scale-95 ${active ? 'border-sel/60 text-sel' : 'border-line'}`}
     >
@@ -38,6 +39,7 @@ function TopBar({ drawerOpen, toggleDrawer }: { drawerOpen: boolean; toggleDrawe
       <div className="flex w-full max-w-[480px] items-center gap-2.5 px-3.5" style={{ paddingTop: 'calc(env(safe-area-inset-top) + 10px)' }}>
         {!isHome && (
           <GlassBtn
+            testId="nav-back"
             label={t('common.back')}
             onClick={() => {
               // with a sheet open, Back dismisses the sheet (like the browser Back button)
@@ -49,14 +51,14 @@ function TopBar({ drawerOpen, toggleDrawer }: { drawerOpen: boolean; toggleDrawe
             <ArrowLeft size={22} />
           </GlassBtn>
         )}
-        <GlassBtn label={t('common.home')} to="/">
+        <GlassBtn testId="nav-home" label={t('common.home')} to="/">
           <Logo size={30} />
         </GlassBtn>
-        <GlassBtn label={t('common.settings')} to="/profile" active={loc.pathname.startsWith('/profile')}>
+        <GlassBtn testId="nav-settings" label={t('common.settings')} to="/profile" active={loc.pathname.startsWith('/profile')}>
           <Settings size={22} />
         </GlassBtn>
         <div className="flex-1" />
-        <GlassBtn label={t('common.menu')} onClick={toggleDrawer}>
+        <GlassBtn testId="nav-menu" label={t('common.menu')} onClick={toggleDrawer}>
           {drawerOpen ? <X size={22} /> : <Menu size={22} />}
         </GlassBtn>
       </div>
@@ -77,6 +79,7 @@ function Drawer({ open, onClose }: { open: boolean; onClose: () => void }) {
     <NavLink
       key={to}
       to={to}
+      data-testid={`drawer-link-${to}`}
       end={to === '/'}
       onClick={(e) => {
         e.preventDefault()
@@ -98,9 +101,10 @@ function Drawer({ open, onClose }: { open: boolean; onClose: () => void }) {
     <div className="fixed inset-0 z-[55] flex justify-center">
       <div className="anim-fade absolute inset-0 bg-overlay" onClick={onClose} />
       <div className="pointer-events-none relative h-full w-full max-w-[480px]">
-        <nav aria-label={t('common.menu')} className="anim-drawer pointer-events-auto absolute bottom-0 right-0 top-0 w-[76%] overflow-y-auto overscroll-contain rounded-bl-[28px] border-l border-line bg-card px-4 pb-10" style={{ paddingTop: 'calc(env(safe-area-inset-top) + 76px)' }}>
+        <nav data-testid="drawer" aria-label={t('common.menu')} className="anim-drawer pointer-events-auto absolute bottom-0 right-0 top-0 w-[76%] overflow-y-auto overscroll-contain rounded-bl-[28px] border-l border-line bg-card px-4 pb-10" style={{ paddingTop: 'calc(env(safe-area-inset-top) + 76px)' }}>
           {head(t('nav.appearance'))}
           <button
+            data-testid="drawer-theme"
             className="flex w-full items-center gap-4 rounded-input px-3 py-3.5 text-[18px] active:bg-card2"
             onClick={() => {
               changeTheme(theme === 'dark' ? 'light' : 'dark')
@@ -121,6 +125,7 @@ function Drawer({ open, onClose }: { open: boolean; onClose: () => void }) {
           <div className="my-5 h-px bg-line" />
           {link('/profile', <User size={22} />, t('nav.profile'))}
           <button
+            data-testid="drawer-logout"
             className="flex w-full items-center gap-4 rounded-input px-3 py-3.5 text-[18px] text-fg/90 active:bg-card2"
             onClick={() =>
               logout.mutate(undefined, {

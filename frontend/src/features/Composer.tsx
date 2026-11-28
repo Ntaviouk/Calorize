@@ -81,7 +81,7 @@ export function Composer({ date }: { date?: string }) {
           submit()
         }}
       >
-        <button type="button" aria-label={t('composer.camera')} onClick={openScanner} className="flex h-[52px] w-[52px] shrink-0 items-center justify-center rounded-full border border-line2 bg-card text-fg/90 transition-transform active:scale-95">
+        <button type="button" data-testid="composer-camera" aria-label={t('composer.camera')} onClick={openScanner} className="flex h-[52px] w-[52px] shrink-0 items-center justify-center rounded-full border border-line2 bg-card text-fg/90 transition-transform active:scale-95">
           <Camera size={21} />
         </button>
         <div className="flex h-[52px] min-w-0 flex-1 items-center gap-3 rounded-full border border-line2 bg-card px-4 transition-[border-color,box-shadow] focus-within:border-sel/70 focus-within:shadow-[0_0_0_3px_color-mix(in_srgb,var(--sel)_14%,transparent)]">
@@ -90,17 +90,18 @@ export function Composer({ date }: { date?: string }) {
             value={listening && !text ? t('composer.listening') : text}
             onChange={(e) => setText(e.target.value)}
             placeholder={placeholders[idx % placeholders.length]}
+            data-testid="composer-input"
             aria-label="Antonia"
             enterKeyHint="send"
             className="min-w-0 flex-1 bg-transparent text-[16px] outline-none"
           />
         </div>
         {hasText ? (
-          <button type="submit" aria-label={t('composer.send')} disabled={sending} className="btn-fab">
+          <button type="submit" data-testid="composer-send" aria-label={t('composer.send')} disabled={sending} className="btn-fab">
             <ArrowUp size={22} strokeWidth={2.4} />
           </button>
         ) : (
-          <button type="button" aria-label={t('composer.mic')} aria-pressed={listening} onClick={toggleMic} className={`btn-fab ${listening ? 'animate-pulse ring-4 ring-sel/30' : ''}`}>
+          <button type="button" data-testid="composer-mic" aria-label={t('composer.mic')} aria-pressed={listening} onClick={toggleMic} className={`btn-fab ${listening ? 'animate-pulse ring-4 ring-sel/30' : ''}`}>
             <Mic size={22} />
           </button>
         )}

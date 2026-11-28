@@ -82,7 +82,7 @@ function AuthFrame({ title, sub, children, footer }: { title: string; sub: strin
           </div>
           <div className="flex rounded-full border border-line bg-card p-1 text-[13px] font-bold" role="group" aria-label="Language">
             {(['uk', 'en'] as const).map((l) => (
-              <button key={l} aria-pressed={i18n.language === l} onClick={() => setLocale(l)} className={`rounded-full px-3 py-1.5 transition-colors ${i18n.language === l ? 'bg-card2 text-sel shadow-[inset_0_0_0_1px_var(--line-strong)]' : 'text-muted'}`}>
+              <button key={l} data-testid={`lang-${l}`} aria-pressed={i18n.language === l} onClick={() => setLocale(l)} className={`rounded-full px-3 py-1.5 transition-colors ${i18n.language === l ? 'bg-card2 text-sel shadow-[inset_0_0_0_1px_var(--line-strong)]' : 'text-muted'}`}>
                 {l.toUpperCase()}
               </button>
             ))}
@@ -122,7 +122,7 @@ export default function LoginPage() {
       footer={
         <>
           {t('auth.noAccount')}{' '}
-          <Link to="/register" className="font-bold text-accent">
+          <Link to="/register" data-testid="auth-switch" className="font-bold text-accent">
             {t('auth.register')}
           </Link>
         </>
@@ -130,17 +130,17 @@ export default function LoginPage() {
     >
       <form onSubmit={submit} className="space-y-4">
         <Field label={t('auth.email')}>
-          <TextInput type="email" autoComplete="email" required value={email} onChange={(e) => setEmail(e.target.value)} />
+          <TextInput data-testid="auth-email" type="email" autoComplete="email" required value={email} onChange={(e) => setEmail(e.target.value)} />
         </Field>
         <Field label={t('auth.password')}>
-          <TextInput type="password" autoComplete="current-password" required value={password} onChange={(e) => setPassword(e.target.value)} />
+          <TextInput data-testid="auth-password" type="password" autoComplete="current-password" required value={password} onChange={(e) => setPassword(e.target.value)} />
         </Field>
         {err && (
           <p className="px-1 text-sm font-semibold text-workout" role="alert">
             {err}
           </p>
         )}
-        <button className="btn-primary flex w-full items-center justify-center gap-2" disabled={login.isPending}>
+        <button data-testid="auth-submit" className="btn-primary flex w-full items-center justify-center gap-2" disabled={login.isPending}>
           {login.isPending && <Spinner />}
           {t('auth.login')}
         </button>
@@ -177,7 +177,7 @@ export function RegisterPage() {
       footer={
         <>
           {t('auth.haveAccount')}{' '}
-          <Link to="/login" className="font-bold text-accent">
+          <Link to="/login" data-testid="auth-switch" className="font-bold text-accent">
             {t('auth.login')}
           </Link>
         </>
@@ -185,20 +185,20 @@ export function RegisterPage() {
     >
       <form onSubmit={submit} className="space-y-4">
         <Field label={t('auth.name')}>
-          <TextInput autoComplete="name" required value={name} onChange={(e) => setName(e.target.value)} />
+          <TextInput data-testid="auth-name" autoComplete="name" required value={name} onChange={(e) => setName(e.target.value)} />
         </Field>
         <Field label={t('auth.email')}>
-          <TextInput type="email" autoComplete="email" required value={email} onChange={(e) => setEmail(e.target.value)} />
+          <TextInput data-testid="auth-email" type="email" autoComplete="email" required value={email} onChange={(e) => setEmail(e.target.value)} />
         </Field>
         <Field label={t('auth.password')}>
-          <TextInput type="password" autoComplete="new-password" required minLength={8} value={password} onChange={(e) => setPassword(e.target.value)} />
+          <TextInput data-testid="auth-password" type="password" autoComplete="new-password" required minLength={8} value={password} onChange={(e) => setPassword(e.target.value)} />
         </Field>
         {err && (
           <p className="px-1 text-sm font-semibold text-workout" role="alert">
             {err}
           </p>
         )}
-        <button className="btn-primary flex w-full items-center justify-center gap-2" disabled={register.isPending}>
+        <button data-testid="auth-submit" className="btn-primary flex w-full items-center justify-center gap-2" disabled={register.isPending}>
           {register.isPending && <Spinner />}
           {t('auth.register')}
         </button>

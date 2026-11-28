@@ -68,7 +68,7 @@ export function Select({ className = '', children, ...p }: SelectHTMLAttributes<
   )
 }
 
-export function Stepper({ value, onChange, step = 0.1, min = 0, max = 999, unit, decimals = 1, label, onCommit }: { value: number | null; onChange: (v: number) => void; step?: number; min?: number; max?: number; unit?: string; decimals?: number; label?: string; onCommit?: (v: number) => void }) {
+export function Stepper({ value, onChange, step = 0.1, min = 0, max = 999, unit, decimals = 1, label, onCommit, testId }: { value: number | null; onChange: (v: number) => void; step?: number; min?: number; max?: number; unit?: string; decimals?: number; label?: string; onCommit?: (v: number) => void; testId?: string }) {
   const { t } = useTranslation()
   const [text, setText] = useState<string | null>(null)
   const clamp = (v: number) => Math.min(max, Math.max(min, Math.round(v * 10 ** decimals) / 10 ** decimals))
@@ -80,12 +80,13 @@ export function Stepper({ value, onChange, step = 0.1, min = 0, max = 999, unit,
   const shown = text ?? (value == null ? '' : String(value))
   return (
     <div className="flex items-center gap-2">
-      <button type="button" aria-label={label ? `${label} ${t('common.minus')}` : t('common.minus')} className="flex h-[52px] w-[52px] shrink-0 items-center justify-center rounded-input border border-line bg-field text-muted transition-transform active:scale-95" onClick={() => bump(-step)}>
+      <button type="button" data-testid={testId && `${testId}-minus`} aria-label={label ? `${label} ${t('common.minus')}` : t('common.minus')} className="flex h-[52px] w-[52px] shrink-0 items-center justify-center rounded-input border border-line bg-field text-muted transition-transform active:scale-95" onClick={() => bump(-step)}>
         <Minus size={16} />
       </button>
       <div className="field-focus flex h-[52px] min-w-0 flex-1 items-center justify-center rounded-input border border-line bg-field px-3">
         <input
           inputMode="decimal"
+          data-testid={testId}
           aria-label={label}
           value={shown}
           className="w-full min-w-0 bg-transparent font-display text-center text-[28px] font-semibold outline-none"
@@ -106,7 +107,7 @@ export function Stepper({ value, onChange, step = 0.1, min = 0, max = 999, unit,
         />
         {unit && <span className="ml-2 text-[11.5px] font-semibold text-muted">{unit}</span>}
       </div>
-      <button type="button" aria-label={label ? `${label} ${t('common.plus')}` : t('common.plus')} className="flex h-[52px] w-[52px] shrink-0 items-center justify-center rounded-input border border-line bg-field text-muted transition-transform active:scale-95" onClick={() => bump(step)}>
+      <button type="button" data-testid={testId && `${testId}-plus`} aria-label={label ? `${label} ${t('common.plus')}` : t('common.plus')} className="flex h-[52px] w-[52px] shrink-0 items-center justify-center rounded-input border border-line bg-field text-muted transition-transform active:scale-95" onClick={() => bump(step)}>
         <Plus size={16} />
       </button>
     </div>
@@ -125,31 +126,31 @@ export function Segmented<T extends string>({ value, onChange, options }: { valu
   )
 }
 
-export function Toggle({ checked, onChange, label }: { checked: boolean; onChange: (v: boolean) => void; label: string }) {
+export function Toggle({ checked, onChange, label, testId }: { checked: boolean; onChange: (v: boolean) => void; label: string; testId?: string }) {
   return (
-    <button type="button" role="switch" aria-checked={checked} aria-label={label} onClick={() => onChange(!checked)} className={`relative h-8 w-14 shrink-0 rounded-full border transition-colors ${checked ? 'border-sel/40 bg-accent-d' : 'border-line bg-card2'}`}>
+    <button type="button" data-testid={testId} role="switch" aria-checked={checked} aria-label={label} onClick={() => onChange(!checked)} className={`relative h-8 w-14 shrink-0 rounded-full border transition-colors ${checked ? 'border-sel/40 bg-accent-d' : 'border-line bg-card2'}`}>
       <span className={`absolute top-[3px] h-6 w-6 rounded-full transition-all ${checked ? 'left-[27px] bg-on-accent' : 'left-[3px] bg-muted'}`} />
     </button>
   )
 }
 
 /* ---------- overlays ---------- */
-export function Sheet({ open, onClose, children, title, tall, noPad }: { open: boolean; onClose: () => void; children: ReactNode; title?: string; tall?: boolean; noPad?: boolean }) {
+export function Sheet({ open, onClose, children, title, tall, noPad, testId }: { open: boolean; onClose: () => void; children: ReactNode; title?: string; tall?: boolean; noPad?: boolean; testId?: string }) {
   useOverlay(open, onClose)
   if (!open) return null
   return createPortal(
-    <SheetView onClose={onClose} title={title} tall={tall} noPad={noPad}>
+    <SheetView onClose={onClose} title={title} tall={tall} noPad={noPad} testId={testId}>
       {children}
     </SheetView>,
     document.body,
   )
 }
 
-function SheetView({ onClose, children, title, tall, noPad }: { onClose: () => void; children: ReactNode; title?: string; tall?: boolean; noPad?: boolean }) {
+function SheetView({ onClose, children, title, tall, noPad, testId }: { onClose: () => void; children: ReactNode; title?: string; tall?: boolean; noPad?: boolean; testId?: string }) {
   const id = useId()
   const { sheetRef, overlayRef, bodyRef, handleProps } = useDragToClose(onClose)
   return (
-    <div className="fixed inset-0 z-[60] flex items-end justify-center" role="dialog" aria-modal="true" aria-labelledby={title ? id : undefined}>
+    <div className="fixed inset-0 z-[60] flex items-end justify-center" data-testid={testId} role="dialog" aria-modal="true" aria-labelledby={title ? id : undefined}>
       <div ref={overlayRef} className="anim-fade absolute inset-0 bg-overlay" onClick={onClose} />
       <div ref={sheetRef} className={`anim-sheet relative flex w-full max-w-[365px] flex-col rounded-t-[28px] border border-b-0 border-line bg-card ${tall ? 'h-[92dvh]' : 'max-h-[92dvh]'}`}>
         <div className="shrink-0 touch-none select-none" {...handleProps}>
@@ -170,12 +171,12 @@ function SheetView({ onClose, children, title, tall, noPad }: { onClose: () => v
   )
 }
 
-export function Modal({ open, onClose, title, children }: { open: boolean; onClose: () => void; title: string; children: ReactNode }) {
+export function Modal({ open, onClose, title, children, testId }: { open: boolean; onClose: () => void; title: string; children: ReactNode; testId?: string }) {
   const { t } = useTranslation()
   useOverlay(open, onClose)
   if (!open) return null
   return createPortal(
-    <div className="anim-fade fixed inset-0 z-[60] flex items-center justify-center bg-overlay p-4" role="dialog" aria-modal="true" aria-label={title} onClick={onClose}>
+    <div className="anim-fade fixed inset-0 z-[60] flex items-center justify-center bg-overlay p-4" data-testid={testId} role="dialog" aria-modal="true" aria-label={title} onClick={onClose}>
       <div className="max-h-[90dvh] w-full max-w-[350px] overflow-y-auto overscroll-contain rounded-card border border-line bg-card p-6" onClick={(e) => e.stopPropagation()}>
         <div className="mb-4 flex items-center">
           <h2 className="font-display flex-1 text-[24px] font-semibold leading-tight">{title}</h2>

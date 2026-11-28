@@ -54,7 +54,7 @@ export function WaterCard({ diary, date, open, onToggle }: { diary: Diary; date:
       icon={<Droplet size={21} />}
       title={t('diary.water')}
       sub={t('diary.waterPct', { n: pct })}
-      right={<span className="shrink-0 rounded-full border border-line bg-field px-3.5 py-1.5 text-[14px] font-bold tabular-nums">{w.total_ml} {t('common.ml')}</span>}
+      right={<span data-testid="water-total" className="shrink-0 rounded-full border border-line bg-field px-3.5 py-1.5 text-[14px] font-bold tabular-nums">{w.total_ml} {t('common.ml')}</span>}
     >
       <div className="px-[18px] pb-5 pt-3">
         <ProgressBar pct={pct} color="linear-gradient(90deg, color-mix(in srgb, var(--water) 55%, var(--bg)), var(--water))" height={10} />
@@ -65,7 +65,7 @@ export function WaterCard({ diary, date, open, onToggle }: { diary: Diary; date:
           {portions.slice(0, 3).map((ml, i) => {
             const Icon = PORTION_ICONS[i % 3]
             return (
-              <button key={ml} aria-label={`+${ml} ${t('common.ml')}`} disabled={add.isPending} onClick={() => addMl(ml)} className="flex h-[56px] items-center justify-center gap-2 rounded-input border border-line bg-field text-[16px] text-muted transition-transform active:scale-95 disabled:opacity-50">
+              <button key={ml} data-testid={`water-add-${ml}`} aria-label={`+${ml} ${t('common.ml')}`} disabled={add.isPending} onClick={() => addMl(ml)} className="flex h-[56px] items-center justify-center gap-2 rounded-input border border-line bg-field text-[16px] text-muted transition-transform active:scale-95 disabled:opacity-50">
                 <Icon size={16} />
                 <span className="text-fg/70">{ml}</span>
                 <span className="text-[11px]">{t('common.ml')}</span>
@@ -81,24 +81,24 @@ export function WaterCard({ diary, date, open, onToggle }: { diary: Diary; date:
             setCustom('')
           }}
         >
-          <TextInput className="min-w-0 flex-1" inputMode="numeric" placeholder={t('diary.waterCustom')} aria-label={t('diary.waterCustom')} value={custom} suffix={t('common.ml')} onChange={(e) => setCustom(e.target.value)} />
-          <button className="btn-ghost shrink-0 !px-5" disabled={!parseInt(custom)}>
+          <TextInput data-testid="water-custom" className="min-w-0 flex-1" inputMode="numeric" placeholder={t('diary.waterCustom')} aria-label={t('diary.waterCustom')} value={custom} suffix={t('common.ml')} onChange={(e) => setCustom(e.target.value)} />
+          <button data-testid="water-custom-add" className="btn-ghost shrink-0 !px-5" disabled={!parseInt(custom)}>
             {t('common.add')}
           </button>
         </form>
         {logs.length > 0 && (
           <ul className="mt-4 divide-y divide-line" aria-label={t('diary.water')}>
             {logs.map((l, i) => (
-              <li key={l.id} className="flex items-center gap-3 py-2.5">
+              <li key={l.id} data-testid="water-log" className="flex items-center gap-3 py-2.5">
                 <span className="w-14 text-[13px] tabular-nums text-muted">{fmtTime(l.logged_at)}</span>
                 <span className="flex-1 text-[13.5px] font-semibold">+{l.ml} {t('common.ml')}</span>
                 {i === 0 && (
-                  <button className="flex items-center gap-1 rounded-full border border-line bg-field px-3 py-1.5 text-[13px] font-semibold text-muted transition-colors active:text-fg" onClick={() => del.mutate(l.id, { onError: fb.error })}>
+                  <button data-testid="water-undo" className="flex items-center gap-1 rounded-full border border-line bg-field px-3 py-1.5 text-[13px] font-semibold text-muted transition-colors active:text-fg" onClick={() => del.mutate(l.id, { onError: fb.error })}>
                     <Undo2 size={12} /> {t('water.undo')}
                   </button>
                 )}
                 {i !== 0 && (
-                  <button aria-label={t('common.delete')} className="p-1 text-muted transition-colors active:text-workout" onClick={() => del.mutate(l.id, { onError: fb.error })}>
+                  <button data-testid="water-delete" aria-label={t('common.delete')} className="p-1 text-muted transition-colors active:text-workout" onClick={() => del.mutate(l.id, { onError: fb.error })}>
                     <X size={14} />
                   </button>
                 )}
@@ -110,6 +110,7 @@ export function WaterCard({ diary, date, open, onToggle }: { diary: Diary; date:
           <Bell size={16} className="text-sel" />
           <span className="flex-1 text-[14px] font-semibold">{t('diary.waterReminder')}</span>
           <Toggle
+            testId="water-reminder-toggle"
             label={t('diary.waterReminder')}
             checked={!!prefs.data?.water_enabled}
             onChange={(v) => {
@@ -152,16 +153,16 @@ export function MeasurementsCard({ diary, date, open, onToggle }: { diary: Diary
         <div className="grid grid-cols-2 gap-x-4 gap-y-4">
           <label>
             <span className="mb-2 block px-1 text-[12px] font-semibold text-muted">{t('measure.weight')}</span>
-            <TextInput inputMode="decimal" value={weight} onChange={(e) => setWeight(e.target.value)} suffix={t('common.kg')} placeholder="0" />
+            <TextInput data-testid="measure-weight" inputMode="decimal" value={weight} onChange={(e) => setWeight(e.target.value)} suffix={t('common.kg')} placeholder="0" />
           </label>
           {MEASURE_FIELDS.map((f) => (
             <label key={f}>
               <span className="mb-2 block px-1 text-[12px] font-semibold text-muted">{t(`measure.${f}`)}</span>
-              <TextInput inputMode="decimal" value={vals[f] ?? ''} onChange={(e) => setVals((s) => ({ ...s, [f]: e.target.value }))} suffix={t('common.cm')} placeholder="0" />
+              <TextInput data-testid={`measure-${f}`} inputMode="decimal" value={vals[f] ?? ''} onChange={(e) => setVals((s) => ({ ...s, [f]: e.target.value }))} suffix={t('common.cm')} placeholder="0" />
             </label>
           ))}
         </div>
-        <button className="btn-ghost mt-6 flex w-full items-center justify-center gap-2" disabled={save.isPending} onClick={submit}>
+        <button data-testid="measure-save" className="btn-ghost mt-6 flex w-full items-center justify-center gap-2" disabled={save.isPending} onClick={submit}>
           {save.isPending && <Spinner />}
           {t('common.save')}
         </button>
@@ -239,7 +240,7 @@ export function WorkoutsCard({ diary, date, open, onToggle }: { diary: Diary; da
             {diary.activities.map((a) => {
               const Icon = ICONS[a.activity_type] ?? ActivityIcon
               return (
-                <li key={a.id} className="flex items-center gap-4 py-3">
+                <li key={a.id} data-testid="workout-row" className="flex items-center gap-4 py-3">
                   <span className="flex h-[40px] w-[40px] items-center justify-center rounded-full bg-workout/15 text-workout">
                     <Icon size={18} />
                   </span>
@@ -249,7 +250,7 @@ export function WorkoutsCard({ diary, date, open, onToggle }: { diary: Diary; da
                       {a.duration_minutes} {t('common.min')} · {Math.round(a.kcal_burned)} {t('common.kcal')}
                     </span>
                   </span>
-                  <button aria-label={t('common.delete')} className="p-2 text-muted transition-colors active:text-workout" onClick={() => del.mutate(a.id, { onError: fb.error })}>
+                  <button data-testid="workout-delete" aria-label={t('common.delete')} className="p-2 text-muted transition-colors active:text-workout" onClick={() => del.mutate(a.id, { onError: fb.error })}>
                     <X size={16} />
                   </button>
                 </li>
@@ -264,7 +265,7 @@ export function WorkoutsCard({ diary, date, open, onToggle }: { diary: Diary; da
               const Icon = ICONS[x.key] ?? ActivityIcon
               const on = sel === x.key
               return (
-                <button key={x.key} role="radio" aria-checked={on} onClick={() => setSel(x.key)} className={`flex min-h-[70px] flex-col items-center justify-center gap-2.5 rounded-input border px-1 py-3 text-center text-[12px] font-semibold leading-tight transition-colors ${on ? 'border-workout/60 bg-workout/15 text-fg' : 'border-transparent text-muted active:bg-field'}`}>
+                <button key={x.key} data-testid={`workout-type-${x.key}`} role="radio" aria-checked={on} onClick={() => setSel(x.key)} className={`flex min-h-[70px] flex-col items-center justify-center gap-2.5 rounded-input border px-1 py-3 text-center text-[12px] font-semibold leading-tight transition-colors ${on ? 'border-workout/60 bg-workout/15 text-fg' : 'border-transparent text-muted active:bg-field'}`}>
                   <Icon size={21} className={on ? 'text-workout' : ''} />
                   {i18n.language === 'en' ? x.label_en : x.label_uk}
                 </button>
@@ -280,14 +281,14 @@ export function WorkoutsCard({ diary, date, open, onToggle }: { diary: Diary; da
         <div className="mt-5 flex items-center gap-3 px-1">
           <span className="flex-1 text-[14.5px] text-muted">{t('workout.duration')}</span>
           <div className="w-[220px]">
-            <Stepper value={dur} unit={t('common.min')} min={1} max={600} step={5} decimals={0} onChange={setDur} label={t('workout.duration')} />
+            <Stepper testId="workout-duration" value={dur} unit={t('common.min')} min={1} max={600} step={5} decimals={0} onChange={setDur} label={t('workout.duration')} />
           </div>
         </div>
         {tab === 'type' && ty && (
           <>
             <div className="mt-4 flex items-center gap-3 rounded-input border border-workout/30 bg-workout/10 px-4 py-4">
               <Flame size={18} className="text-workout" />
-              <span className="font-display flex-1 text-[22px] font-semibold">{t('workout.kcalEstimate', { n: est })}</span>
+              <span data-testid="workout-estimate" className="font-display flex-1 text-[22px] font-semibold">{t('workout.kcalEstimate', { n: est })}</span>
               <button aria-expanded={info} onClick={() => setInfo(!info)} className="flex items-center gap-1.5 text-[12px] font-semibold text-workout">
                 <Info size={14} /> {info ? t('common.hide') : t('common.show')}
               </button>
@@ -309,7 +310,7 @@ export function WorkoutsCard({ diary, date, open, onToggle }: { diary: Diary; da
           </>
         )}
         <TextInput className="mt-4" placeholder={t('common.notes')} aria-label={t('common.notes')} value={notes} onChange={(e) => setNotes(e.target.value)} />
-        <button className="btn-danger mt-4 flex w-full items-center justify-center gap-2 text-[15px] disabled:opacity-50" disabled={!canSave || add.isPending} onClick={submit}>
+        <button data-testid="workout-save" className="btn-danger mt-4 flex w-full items-center justify-center gap-2 text-[15px] disabled:opacity-50" disabled={!canSave || add.isPending} onClick={submit}>
           {add.isPending && <Spinner />}
           {t('workout.save')}
         </button>

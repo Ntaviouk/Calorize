@@ -15,13 +15,13 @@ export function WeekStrip({ date, onChange }: { date: string; onChange: (d: stri
   const touch = useRef<number | null>(null)
   const has = new Map((data ?? []).map((d) => [d.date, d.has_entries]))
   return (
-    <div className="mb-3 flex items-center gap-1" onTouchStart={(e) => (touch.current = e.touches[0].clientX)} onTouchEnd={(e) => {
+    <div data-testid="week-strip" className="mb-3 flex items-center gap-1" onTouchStart={(e) => (touch.current = e.touches[0].clientX)} onTouchEnd={(e) => {
       if (touch.current == null) return
       const dx = e.changedTouches[0].clientX - touch.current
       touch.current = null
       if (Math.abs(dx) > 50) onChange(addDays(date, dx < 0 ? 7 : -7))
     }}>
-      <button aria-label={t('diary.prevWeek')} className="flex h-10 w-5 shrink-0 items-center justify-center text-muted active:text-fg" onClick={() => onChange(addDays(date, -7))}>
+      <button data-testid="week-prev" aria-label={t('diary.prevWeek')} className="flex h-10 w-5 shrink-0 items-center justify-center text-muted active:text-fg" onClick={() => onChange(addDays(date, -7))}>
         <ChevronLeft size={14} />
       </button>
       <div className="flex min-w-0 flex-1 justify-between" role="tablist">
@@ -29,7 +29,7 @@ export function WeekStrip({ date, onChange }: { date: string; onChange: (d: stri
           const sel = d === date
           const num = parseISO(d).getDate()
           return (
-            <button key={d} role="tab" aria-selected={sel} aria-label={d} onClick={() => onChange(d)} className={`flex min-w-0 flex-1 flex-col items-center rounded-input py-2.5 transition-colors ${sel ? 'bg-card2 shadow-[inset_0_0_0_1px_var(--line-strong)]' : 'active:bg-card'}`}>
+            <button key={d} data-testid={`week-day-${d}`} role="tab" aria-selected={sel} aria-label={d} onClick={() => onChange(d)} className={`flex min-w-0 flex-1 flex-col items-center rounded-input py-2.5 transition-colors ${sel ? 'bg-card2 shadow-[inset_0_0_0_1px_var(--line-strong)]' : 'active:bg-card'}`}>
               <span className={`text-[10px] font-semibold uppercase tracking-[0.08em] ${sel ? 'text-sel' : 'text-muted'}`}>{weekdayShort(d, i18n.language)}</span>
               <span className={`font-display mt-1 text-[22px] font-semibold leading-none ${d > today ? 'text-muted' : ''}`}>{num}</span>
               <span className={`mt-1.5 h-[2.5px] w-5 rounded-full ${has.get(d) ? 'bg-ok' : 'bg-transparent'}`} />
@@ -37,10 +37,10 @@ export function WeekStrip({ date, onChange }: { date: string; onChange: (d: stri
           )
         })}
       </div>
-      <button aria-label={t('diary.nextWeek')} className="flex h-10 w-5 shrink-0 items-center justify-center text-muted active:text-fg" onClick={() => onChange(addDays(date, 7))}>
+      <button data-testid="week-next" aria-label={t('diary.nextWeek')} className="flex h-10 w-5 shrink-0 items-center justify-center text-muted active:text-fg" onClick={() => onChange(addDays(date, 7))}>
         <ChevronRight size={14} />
       </button>
-      <button aria-label={t('diary.today')} className={`ml-1 flex h-[42px] w-[40px] shrink-0 items-center justify-center rounded-input border border-line bg-card2 ${date === today ? 'text-muted' : 'text-sel'}`} onClick={() => onChange(today)}>
+      <button data-testid="week-today" aria-label={t('diary.today')} className={`ml-1 flex h-[42px] w-[40px] shrink-0 items-center justify-center rounded-input border border-line bg-card2 ${date === today ? 'text-muted' : 'text-sel'}`} onClick={() => onChange(today)}>
         <Check size={18} />
       </button>
     </div>
@@ -57,11 +57,11 @@ export function EatenCard({ d }: { d: Diary }) {
     <div className="mb-3 rounded-card border border-line bg-card px-6 pb-5 pt-5">
       <div className="flex items-end justify-between">
         <div>
-          <span className="font-display text-[52px] font-semibold leading-none">{u.e(eaten)}</span>
+          <span data-testid="eaten-kcal" className="font-display text-[52px] font-semibold leading-none">{u.e(eaten)}</span>
           <span className="eyebrow ml-2">{t('diary.eaten')}</span>
         </div>
         <div className="text-right">
-          <span className={`font-display text-[40px] font-semibold leading-none ${left < 0 ? 'text-workout' : ''}`}>{u.e(Math.abs(left))}</span>
+          <span data-testid="left-kcal" className={`font-display text-[40px] font-semibold leading-none ${left < 0 ? 'text-workout' : ''}`}>{u.e(Math.abs(left))}</span>
           <span className="eyebrow ml-2">{left < 0 ? t('diary.over') : t('diary.left')}</span>
         </div>
       </div>

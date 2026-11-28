@@ -82,13 +82,13 @@ export function OnboardingKey() {
   }
   const busy = setKey.isPending || patch.isPending
   const footerBtn = (label: string, onClick: () => void, disabled: boolean) => (
-    <button className="btn-primary flex w-full items-center justify-center gap-2" disabled={disabled || busy} onClick={onClick}>
+    <button data-testid="onb-next" className="btn-primary flex w-full items-center justify-center gap-2" disabled={disabled || busy} onClick={onClick}>
       {busy && <Spinner />}
       {label}
     </button>
   )
   const back = (to: 0 | 1) => (
-    <button className="mb-4 px-1 text-sm font-semibold text-muted" onClick={() => { setErr(''); setSub(to) }}>
+    <button data-testid="onb-back" className="mb-4 px-1 text-sm font-semibold text-muted" onClick={() => { setErr(''); setSub(to) }}>
       ← {t('ai.back')}
     </button>
   )
@@ -159,7 +159,7 @@ export function OnboardingProfile() {
       title={t('onb.profileTitle')}
       sub={t('onb.profileSub')}
       footer={
-        <button className="btn-primary flex w-full items-center justify-center gap-2" disabled={busy || !p} onClick={next}>
+        <button data-testid="onb-next" className="btn-primary flex w-full items-center justify-center gap-2" disabled={busy || !p} onClick={next}>
           {busy && <Spinner />}
           {t('common.continue')}
         </button>
@@ -168,7 +168,7 @@ export function OnboardingProfile() {
       <BasicsCard autosave={autosave} />
       <SectionHead title={t('goals.now')} />
       <Card className="p-5">
-        <Stepper label={t('goals.now')} value={w != null ? u.w(w) : null} unit={u.wLabel} min={20} max={400} onChange={(v) => setW(u.toKg(v))} onCommit={(v) => autosave({ current_weight_kg: u.toKg(v) })} />
+        <Stepper testId="current-weight" label={t('goals.now')} value={w != null ? u.w(w) : null} unit={u.wLabel} min={20} max={400} onChange={(v) => setW(u.toKg(v))} onCommit={(v) => autosave({ current_weight_kg: u.toKg(v) })} />
       </Card>
       <ActivityCards autosave={autosave} />
     </Frame>
@@ -216,7 +216,7 @@ export function OnboardingGoal() {
       title={t('onb.goalTitle')}
       sub={t('onb.goalSub')}
       footer={
-        <button className="btn-primary flex w-full items-center justify-center gap-2" disabled={busy || !p?.goal} onClick={next}>
+        <button data-testid="onb-next" className="btn-primary flex w-full items-center justify-center gap-2" disabled={busy || !p?.goal} onClick={next}>
           {busy && <Spinner />}
           {t('common.continue')}
         </button>
@@ -240,6 +240,7 @@ export function OnboardingPlan() {
       sub=""
       footer={
         <button
+          data-testid="onb-finish"
           className="btn-primary flex w-full items-center justify-center gap-2"
           disabled={done.isPending}
           onClick={() => done.mutate(undefined, { onSuccess: () => navigate('/', { replace: true }), onError: fb.error })}

@@ -39,9 +39,11 @@ function ActionCard({ a, onNavigate }: { a: ChatAction; onNavigate: () => void }
     </>
   )
   const cls = 'flex w-full items-center gap-3.5 rounded-card border border-ok/30 bg-accent-dd/40 px-4 py-3 transition-colors active:bg-accent-dd/60'
-  if (!canShow) return <div className={cls}>{body}</div>
+  if (!canShow) return <div data-testid="chat-action" data-action-type={a.type} className={cls}>{body}</div>
   return (
     <button
+      data-testid="chat-action"
+      data-action-type={a.type}
       className={cls}
       onClick={() => {
         // drop the sheet's history entry first so Back from the diary doesn't land on a dead entry
@@ -60,7 +62,7 @@ const Bubble = memo(function Bubble({ m, onNavigate }: { m: ChatMessage; onNavig
   if (m.role === 'user') {
     return (
       <div className="flex justify-end">
-        <div className="max-w-[82%] rounded-card rounded-br-md border border-line bg-card2 p-2">
+        <div data-testid="chat-user-msg" className="max-w-[82%] rounded-card rounded-br-md border border-line bg-card2 p-2">
           {m.image_url && <img src={m.image_url} alt="" loading="lazy" decoding="async" className="mb-1 aspect-[4/3] w-full rounded-input bg-field object-cover" />}
           {m.text && <p className="whitespace-pre-wrap px-3 py-2 text-[14px] leading-snug">{m.text}</p>}
         </div>
@@ -70,7 +72,7 @@ const Bubble = memo(function Bubble({ m, onNavigate }: { m: ChatMessage; onNavig
   return (
     <div className="flex items-end gap-3">
       <AntoniaAvatar size={29} />
-      <div className="min-w-0 max-w-[85%] space-y-3">
+      <div data-testid="chat-assistant-msg" className="min-w-0 max-w-[85%] space-y-3">
         {m.text && <div className="whitespace-pre-wrap rounded-card rounded-bl-md border border-line bg-field px-5 py-4 text-[14px] leading-relaxed">{m.text}</div>}
         {m.actions?.map((a, i) => (
           <ActionCard key={i} a={a} onNavigate={onNavigate} />
@@ -82,7 +84,7 @@ const Bubble = memo(function Bubble({ m, onNavigate }: { m: ChatMessage; onNavig
 
 function Typing() {
   return (
-    <div className="flex items-end gap-3" aria-live="polite">
+    <div data-testid="chat-typing" className="flex items-end gap-3" aria-live="polite">
       <AntoniaAvatar size={29} />
       <div className="flex gap-1.5 rounded-card rounded-bl-md border border-line bg-field px-5 py-5">
         {[0, 1, 2].map((i) => (
@@ -142,6 +144,7 @@ export function ClearButton() {
   const fb = useFeedback()
   return (
     <button
+      data-testid="chat-clear"
       aria-label={t('chat.clear')}
       className="flex h-10 w-10 items-center justify-center rounded-full text-muted transition-colors active:text-workout"
       onClick={async () => {
@@ -166,10 +169,10 @@ function AntoniaSheetView({ onClose }: { onClose: () => void }) {
   const { t } = useTranslation()
   const { sheetRef, overlayRef, bodyRef, handleProps } = useDragToClose(onClose)
   return (
-    <div className="fixed inset-0 z-[50] flex items-end justify-center" role="dialog" aria-modal="true" aria-label="Antonia AI">
+    <div data-testid="antonia-sheet" className="fixed inset-0 z-[50] flex items-end justify-center" role="dialog" aria-modal="true" aria-label="Antonia AI">
       <div ref={overlayRef} className="anim-fade absolute inset-0 bg-overlay" onClick={onClose} />
       <div ref={sheetRef} className="anim-sheet relative flex w-full max-w-[365px] flex-col rounded-t-[28px] border border-b-0 border-line bg-card" style={{ height: 'calc(100dvh - env(safe-area-inset-top) - 64px)' }}>
-        <div className="shrink-0 touch-none select-none" {...handleProps}>
+        <div data-testid="antonia-handle" className="shrink-0 touch-none select-none" {...handleProps}>
           <div className="flex justify-center py-3">
             <div className="h-1 w-10 rounded-full bg-fg/20" />
           </div>
@@ -177,13 +180,13 @@ function AntoniaSheetView({ onClose }: { onClose: () => void }) {
             <AntoniaAvatar size={42} />
             <h2 className="font-display flex-1 text-[24px] font-semibold leading-tight">{t('chat.title')}</h2>
             <ClearButton />
-            <button onClick={onClose} className="flex h-10 items-center gap-1.5 rounded-full border border-line2 px-3.5 text-[13px] font-semibold transition-colors active:bg-card2">
+            <button data-testid="antonia-collapse" onClick={onClose} className="flex h-10 items-center gap-1.5 rounded-full border border-line2 px-3.5 text-[13px] font-semibold transition-colors active:bg-card2">
               <ChevronDown size={14} />
               {t('chat.collapse')}
             </button>
           </div>
         </div>
-        <div ref={bodyRef} className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-5 pb-[110px] pt-2">
+        <div data-testid="antonia-body" ref={bodyRef} className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-5 pb-[110px] pt-2">
           <ChatList onNavigate={onClose} scrollRef={bodyRef} />
         </div>
       </div>
