@@ -1,0 +1,4 @@
+robotframework==7.5.1
+robotframework-browser==21.1.0
+robotframework-requests==0.9.7
+tzdata==2026.6
