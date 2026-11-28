@@ -172,7 +172,7 @@ cd backend
 pytest -q
 ```
 
-The backend suite has **52 tests**. They cover the calorie math, auth (including Google sign-in), the diary, barcode lookup, export and import, the AI tool loop for both Claude and Gemini (with fake clients, so no API calls and no cost), and the time-zone rules. Tests run against the real PostgreSQL database in `TEST_DATABASE_URL` and wipe it before each test.
+The backend suite has **65 tests**. They cover the calorie math, auth (including Google sign-in), the diary, the barcode lookup chain (Open Food Facts and AI web search), export and import, the AI tool loop for both Claude and Gemini (with fake clients, so no API calls and no cost), and the time-zone rules. Tests run against the real PostgreSQL database in `TEST_DATABASE_URL` and wipe it before each test.
 
 Frontend checks:
 
