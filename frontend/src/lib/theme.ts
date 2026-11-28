@@ -11,7 +11,7 @@ export function applyTheme(t: Theme) {
   } catch {
     /* ignore */
   }
-  document.querySelector('meta[name="theme-color"]')?.setAttribute('content', t === 'dark' ? '#0a0a0a' : '#f4f4f6')
+  document.querySelector('meta[name="theme-color"]')?.setAttribute('content', t === 'dark' ? '#0c1d18' : '#f3efe4')
 }
 export function currentTheme(): Theme {
   return document.documentElement.getAttribute('data-theme') === 'light' ? 'light' : 'dark'
