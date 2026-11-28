@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Cookie, Moon, Sun, Utensils } from 'lucide-react'
 import { useAddEntry, useCreateProduct, useUpdateProduct } from '../../api/hooks'
-import type { Nutrients, Product } from '../../api/types'
+import type { BarcodeHint, Nutrients, Product } from '../../api/types'
 import { Field, Modal, Sheet, Spinner, TextInput, Toggle } from '../../components/ui'
 import { guessMeal } from '../../lib/date'
 import { useFeedback } from '../../lib/feedback'
@@ -30,6 +30,19 @@ export function ProductSheet({ product, date, meal, onClose, onAdded }: { produc
   return (
     <Sheet open onClose={onClose} title={product.title}>
       {product.brand && <p className="-mt-2 mb-3 text-muted">{product.brand}</p>}
+      {product.estimated && (
+        <p className="mb-3 rounded-2xl bg-field px-3 py-2 text-sm text-accent">
+          {t('scan.estimatedNote')}
+          {product.source_url && /^https?:\/\//.test(product.source_url) && (
+            <>
+              {' · '}
+              <a href={product.source_url} target="_blank" rel="noopener noreferrer" className="underline">
+                {t('scan.estimatedSource')}
+              </a>
+            </>
+          )}
+        </p>
+      )}
       <div className="mb-4 grid grid-cols-4 gap-2 text-center text-sm">
         {[
           [t('common.kcal'), n.calories, 'text-fg'],
@@ -98,19 +111,19 @@ const NUM_FIELDS: { k: keyof Nutrients; label: string; main?: boolean }[] = [
   { k: 'saturated_fat', label: 'product.satFat' },
 ]
 
-export function ProductFormModal({ open, onClose, initial, barcode, onSaved }: { open: boolean; onClose: () => void; initial?: Product | null; barcode?: string; onSaved?: (p: Product) => void }) {
+export function ProductFormModal({ open, onClose, initial, barcode, prefill, onSaved }: { open: boolean; onClose: () => void; initial?: Product | null; barcode?: string; prefill?: BarcodeHint | null; onSaved?: (p: Product) => void }) {
   const { t } = useTranslation()
   const create = useCreateProduct()
   const update = useUpdateProduct()
   const fb = useFeedback()
   const [f, setF] = useState<FormState>(() => ({
-    title: initial?.title ?? '',
-    brand: initial?.brand ?? '',
+    title: initial?.title ?? prefill?.title ?? '',
+    brand: initial?.brand ?? prefill?.brand ?? '',
     barcode: initial?.barcode ?? barcode ?? '',
     default_portion_g: initial?.default_portion_g ? String(initial.default_portion_g) : '',
     ...Object.fromEntries(NUM_FIELDS.map((x) => [x.k, initial ? String(initial.per100[x.k] ?? 0) : ''])),
   }))
-  const [drink, setDrink] = useState(initial?.is_drink ?? false)
+  const [drink, setDrink] = useState(initial?.is_drink ?? prefill?.is_drink ?? false)
   const [more, setMore] = useState(false)
   const set = (k: string, v: string) => setF((s) => ({ ...s, [k]: v }))
   const num = (v: string) => parseFloat((v || '0').replace(',', '.')) || 0

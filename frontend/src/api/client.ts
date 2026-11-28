@@ -1,10 +1,12 @@
 export class ApiError extends Error {
   status: number
   detail: string
-  constructor(status: number, detail: string) {
+  body: unknown
+  constructor(status: number, detail: string, body?: unknown) {
     super(detail)
     this.status = status
     this.detail = detail
+    this.body = body
   }
 }
 
@@ -18,21 +20,23 @@ export function setApiHandlers(h: { unauthorized?: Handler; noKey?: Handler }) {
 
 async function parseError(res: Response): Promise<ApiError> {
   let detail = res.statusText || 'error'
+  let body: unknown
   try {
     const j = await res.json()
+    body = j
     if (typeof j?.detail === 'string') detail = j.detail
     else if (Array.isArray(j?.detail)) detail = j.detail.map((d: { msg?: string }) => d.msg).join('; ')
   } catch {
     /* not json */
   }
-  return new ApiError(res.status, detail)
+  return new ApiError(res.status, detail, body)
 }
 
 export async function request<T>(
   method: string,
   path: string,
   body?: unknown,
-  opts: { silent401?: boolean } = {},
+  opts: { silent401?: boolean; timeoutMs?: number } = {},
 ): Promise<T> {
   const init: RequestInit = { method, credentials: 'include', headers: {} }
   if (body instanceof FormData) {
@@ -41,6 +45,7 @@ export async function request<T>(
     ;(init.headers as Record<string, string>)['Content-Type'] = 'application/json'
     init.body = JSON.stringify(body)
   }
+  if (opts.timeoutMs) init.signal = AbortSignal.timeout(opts.timeoutMs)
   const res = await fetch('/api' + path, init)
   if (!res.ok) {
     const err = await parseError(res)
@@ -55,7 +60,7 @@ export async function request<T>(
 }
 
 export const api = {
-  get: <T>(p: string, opts?: { silent401?: boolean }) => request<T>('GET', p, undefined, opts),
+  get: <T>(p: string, opts?: { silent401?: boolean; timeoutMs?: number }) => request<T>('GET', p, undefined, opts),
   post: <T>(p: string, b?: unknown) => request<T>('POST', p, b ?? {}),
   put: <T>(p: string, b?: unknown) => request<T>('PUT', p, b ?? {}),
   patch: <T>(p: string, b?: unknown) => request<T>('PATCH', p, b ?? {}),

@@ -179,14 +179,17 @@ export function useDeleteProduct() {
     onSuccess: () => void qc.invalidateQueries({ queryKey: ['products'] }),
   })
 }
-export const fetchBarcode = (code: string) => api.get<Product>(`/products/barcode/${encodeURIComponent(code)}`)
+// The backend may search the web with the user's AI key (up to ~40 s), so allow a long timeout.
+export const fetchBarcode = (code: string) =>
+  api.get<Product>(`/products/barcode/${encodeURIComponent(code)}`, { timeoutMs: 60_000 })
 export function useProductFromPhoto() {
   const qc = useQueryClient()
   return useMutation({
-    mutationFn: ({ image, barcode }: { image: Blob; barcode?: string }) => {
+    mutationFn: ({ image, barcode, hint }: { image: Blob; barcode?: string; hint?: string }) => {
       const fd = new FormData()
       fd.append('image', image, 'photo.jpg')
       if (barcode) fd.append('barcode', barcode)
+      if (hint) fd.append('hint', hint)
       return api.post<Product>('/products/from-photo', fd)
     },
     onSuccess: () => void qc.invalidateQueries({ queryKey: ['products'] }),

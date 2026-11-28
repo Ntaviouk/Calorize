@@ -156,8 +156,19 @@ export interface Product {
   is_drink: boolean
   default_portion_g: number | null
   source: string
+  estimated?: boolean
+  source_url?: string | null
   is_mine: boolean
   per100: Nutrients
+}
+
+/** What we know about an unknown barcode (from Open Food Facts) to prefill the create / label-photo flow. */
+export interface BarcodeHint {
+  title: string | null
+  brand: string | null
+  category: string | null
+  is_drink: boolean
+  quantity?: string | null
 }
 
 export interface ProductInput {

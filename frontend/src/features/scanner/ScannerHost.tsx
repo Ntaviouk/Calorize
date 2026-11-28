@@ -5,7 +5,7 @@ import { BarcodeFormat, DecodeHintType } from '@zxing/library'
 import { Image as ImageIcon, Lightbulb, LightbulbOff, X } from 'lucide-react'
 import { fetchBarcode, useProductFromPhoto } from '../../api/hooks'
 import { ApiError } from '../../api/client'
-import type { Product } from '../../api/types'
+import type { BarcodeHint, Product } from '../../api/types'
 import { Spinner } from '../../components/ui'
 import { useAppUi } from '../AppUi'
 import { useFeedback } from '../../lib/feedback'
@@ -25,18 +25,35 @@ export function ScannerHost({ date }: Props) {
   const [missing, setMissing] = useState<string | null>(null)
   const [creating, setCreating] = useState<string | null>(null)
   const [looking, setLooking] = useState(false)
+  const [slow, setSlow] = useState(false) // after a few seconds the backend is probably searching the web
+  const [hint, setHint] = useState<BarcodeHint | null>(null)
   const labelInput = useRef<HTMLInputElement>(null)
+
+  useEffect(() => {
+    if (!looking) return
+    const id = window.setTimeout(() => setSlow(true), 3000)
+    return () => {
+      window.clearTimeout(id)
+      setSlow(false)
+    }
+  }, [looking])
 
   const onCode = useCallback(
     async (code: string) => {
       setLooking(true)
+      setHint(null)
       try {
         const p = await fetchBarcode(code)
         closeScanner()
         setProduct(p)
       } catch (e) {
-        if (e instanceof ApiError && e.status === 404) setMissing(code)
-        else fb.error(e)
+        if (e instanceof ApiError && e.status === 404) {
+          const h = (e.body as { hint?: BarcodeHint | null } | undefined)?.hint
+          setHint(h ?? null)
+          setMissing(code)
+        } else if (e instanceof DOMException && (e.name === 'TimeoutError' || e.name === 'AbortError')) {
+          setMissing(code)
+        } else fb.error(e)
       } finally {
         setLooking(false)
       }
@@ -54,11 +71,13 @@ export function ScannerHost({ date }: Props) {
 
   return (
     <>
-      {scannerOpen && <Scanner onCode={onCode} onPhoto={onPhoto} onClose={closeScanner} busy={looking || missing !== null} />}
+      {scannerOpen && <Scanner onCode={onCode} onPhoto={onPhoto} onClose={closeScanner} busy={looking || missing !== null} status={looking ? (slow ? t('scan.lookingWeb') : t('scan.looking')) : null} />}
       {scannerOpen && missing && (
         <div className="anim-fade fixed inset-0 z-[90] flex items-end justify-center bg-black/70 p-4">
           <div className="anim-sheet mb-4 w-full max-w-[460px] rounded-[28px] border border-line bg-card p-6">
-            <p className="mb-5 text-[18px] font-bold">{t('scan.notFound', { code: missing })}</p>
+            <p className="mb-1 text-[18px] font-bold">{t('scan.notFound', { code: missing })}</p>
+            {hint?.title && <p className="mb-5 text-muted">{[hint.title, hint.brand].filter(Boolean).join(' · ')}</p>}
+            {!hint?.title && <div className="mb-4" />}
             {fromPhoto.isPending ? (
               <p className="flex items-center gap-3 text-muted">
                 <Spinner /> {t('scan.reading')}
@@ -95,7 +114,7 @@ export function ScannerHost({ date }: Props) {
                 if (!f) return
                 const img = await shrinkImage(f)
                 fromPhoto.mutate(
-                  { image: img, barcode: missing },
+                  { image: img, barcode: missing, hint: hint?.title ? [hint.title, hint.brand].filter(Boolean).join(', ') : undefined },
                   {
                     onSuccess: (p) => {
                       setMissing(null)
@@ -110,13 +129,13 @@ export function ScannerHost({ date }: Props) {
           </div>
         </div>
       )}
-      {creating && <ProductFormModal open barcode={creating} onClose={() => setCreating(null)} onSaved={(p) => setProduct(p)} />}
+      {creating && <ProductFormModal open barcode={creating} prefill={hint} onClose={() => setCreating(null)} onSaved={(p) => setProduct(p)} />}
       {product && <ProductSheet product={product} date={date} onClose={() => setProduct(null)} />}
     </>
   )
 }
 
-function Scanner({ onCode, onPhoto, onClose, busy }: { onCode: (c: string) => void; onPhoto: (b: Blob) => void; onClose: () => void; busy: boolean }) {
+function Scanner({ onCode, onPhoto, onClose, busy, status }: { onCode: (c: string) => void; onPhoto: (b: Blob) => void; onClose: () => void; busy: boolean; status: string | null }) {
   const { t } = useTranslation()
   const video = useRef<HTMLVideoElement>(null)
   const gallery = useRef<HTMLInputElement>(null)
@@ -234,8 +253,9 @@ function Scanner({ onCode, onPhoto, onClose, busy }: { onCode: (c: string) => vo
         ))}
         <span className="absolute left-3 right-3 h-[3px] rounded-full bg-accent/80" style={{ animation: 'scan 2.4s ease-in-out infinite' }} />
         {busy && (
-          <div className="absolute inset-0 flex items-center justify-center rounded-[28px] bg-black/40">
+          <div className="absolute inset-0 flex flex-col items-center justify-center gap-3 rounded-[28px] bg-black/50" role="status" aria-live="polite">
             <Spinner size={30} />
+            {status && <p className="px-4 text-center text-[16px] font-semibold">{status}</p>}
           </div>
         )}
       </div>
