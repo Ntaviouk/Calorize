@@ -54,7 +54,20 @@ jobs:
           cache: pip
           cache-dependency-path: backend/requirements.txt
       - run: pip install -r requirements.txt
-      - run: pytest -q
+      - name: Migrations build the schema on an empty database and match the models
+        run: |
+          alembic upgrade head
+          alembic check
+        env:
+          DATABASE_URL: ${{ env.TEST_DATABASE_URL }}
+      - name: Tests with coverage (fails below the floor)
+        run: pytest -q --cov=app --cov-report=term-missing:skip-covered --cov-report=xml --cov-fail-under=95
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: backend-coverage
+          path: backend/coverage.xml
+          if-no-files-found: ignore
 
   frontend:
     runs-on: ubuntu-latest

@@ -10,60 +10,10 @@ from google.genai import types as gt
 from app.ai import client as ai_client
 from app.ai import gemini, providers
 from tests.conftest import setup_profile
+from tests.fakes import GEMINI_LIST, FakeGeminiClient, call, gmodel, reply
 
 TODAY = datetime.now(ZoneInfo("Europe/Kyiv")).date().isoformat()  # the app's "today" is the user's local day
 KEY = "fake-placeholder-key-0000"
-
-
-def gmodel(name, display, actions=("generateContent",), desc="d"):
-    return SimpleNamespace(name=f"models/{name}", display_name=display, description=desc, supported_actions=list(actions))
-
-
-GEMINI_LIST = [
-    gmodel("gemini-2.5-pro", "Gemini 2.5 Pro"),
-    gmodel("gemini-2.5-flash", "Gemini 2.5 Flash"),
-    gmodel("gemini-3-flash-preview", "Gemini 3 Flash Preview"),
-    gmodel("gemini-3.1-flash", "Gemini 3.1 Flash"),
-    gmodel("gemini-2.5-flash-lite", "Gemini 2.5 Flash-Lite"),
-    gmodel("gemini-embedding-001", "Embedding", actions=("embedContent",)),
-    gmodel("gemini-2.5-flash-preview-tts", "TTS"),
-    gmodel("gemini-2.5-flash-image", "Image gen"),
-    gmodel("gemini-2.5-flash-live", "Live"),
-    gmodel("gemini-2.5-flash-native-audio", "Audio"),
-    gmodel("gemini-old-embed-only", "No generate", actions=("countTokens",)),
-    gmodel("gemma-3-27b", "Gemma"),
-    gmodel("imagen-4", "Imagen"),
-]
-
-
-class FakeGeminiClient:
-    """Scripted generate_content responses; records every request (contents snapshot)."""
-
-    def __init__(self, script=(), models=GEMINI_LIST):
-        self.script = list(script)
-        self.requests = []
-        self.models = self
-        self._models = models
-
-    def list(self, config=None):
-        return list(self._models)
-
-    def generate_content(self, *, model, contents, config=None):
-        self.requests.append({"model": model, "contents": list(contents), "config": config})
-        nxt = self.script.pop(0)
-        if isinstance(nxt, Exception):
-            raise nxt
-        return nxt
-
-
-def reply(*parts, finish="STOP"):
-    return gt.GenerateContentResponse(
-        candidates=[gt.Candidate(content=gt.Content(role="model", parts=list(parts)), finish_reason=finish)]
-    )
-
-
-def call(name, id_=None, **args):
-    return gt.Part(function_call=gt.FunctionCall(id=id_, name=name, args=args), thought_signature=b"sig-" + name.encode())
 
 
 @pytest.fixture()
@@ -268,7 +218,7 @@ def test_chat_gemini_image_safety_and_errors(client, gem):
 
 
 def test_history_crosses_providers_as_plain_text(client, gem, monkeypatch):
-    from tests.test_chat import FakeClient, Resp, text
+    from tests.fakes import FakeClient, Resp, text
 
     client.patch("/api/me", json={"ai_model": "gemini-2.5-flash"})
     fake_g = gem([reply(call("log_water", id_="c1", date=TODAY, ml=100)), reply(gt.Part(text="Готово, вода."))])

@@ -9,53 +9,11 @@ import pytest
 from app.ai import client as ai_client
 from app.ai.tools import TOOLS
 from tests.conftest import setup_profile
+from tests.fakes import FakeClient, Resp, text, tool_use
 
 TODAY = datetime.now(ZoneInfo("Europe/Kyiv")).date().isoformat()  # the app's "today" is the user's local day
 
 JPEG = b"\xff\xd8\xff\xe0" + b"\x00" * 32
-
-
-class Block:
-    def __init__(self, **kw):
-        self.__dict__.update(kw)
-        self._data = kw
-
-    def model_dump(self, mode="json", exclude_none=True):
-        return dict(self._data)
-
-
-class Resp:
-    def __init__(self, stop_reason, content):
-        self.stop_reason = stop_reason
-        self.content = content
-
-
-def text(t):
-    return Block(type="text", text=t)
-
-
-def tool_use(id_, name, **inp):
-    return Block(type="tool_use", id=id_, name=name, input=inp)
-
-
-class FakeClient:
-    """Scripted responses; records every request."""
-
-    def __init__(self, script):
-        self.script = list(script)
-        self.requests = []
-        self.beta = self
-        self.messages = self
-
-    def create(self, **kwargs):
-        # snapshot: the loop mutates the messages list afterwards
-        kwargs = dict(kwargs)
-        kwargs["messages"] = [dict(m) for m in kwargs["messages"]]
-        self.requests.append(kwargs)
-        nxt = self.script.pop(0)
-        if isinstance(nxt, Exception):
-            raise nxt
-        return nxt
 
 
 @pytest.fixture()

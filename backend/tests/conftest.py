@@ -36,12 +36,21 @@ os.environ["DISABLE_SCHEDULER"] = "true"
 os.environ["GOOGLE_CLIENT_ID"] = "test-client-id.apps.googleusercontent.com"
 os.environ["FRONTEND_DIST"] = (_tmp / "no-dist").as_posix()
 
+from datetime import date, datetime  # noqa: E402
+from zoneinfo import ZoneInfo  # noqa: E402
+
 import pytest  # noqa: E402
 from fastapi.testclient import TestClient  # noqa: E402
+from pwdlib import PasswordHash  # noqa: E402
+from pwdlib.hashers.argon2 import Argon2Hasher  # noqa: E402
 from sqlalchemy import text  # noqa: E402
 
+from app import security  # noqa: E402
 from app.db import Base, engine  # noqa: E402
 from app.main import app  # noqa: E402
+
+# Same algorithm (argon2id, so hashes still start with "$argon2id$") with the cheapest cost: every test registers a user.
+security._hasher = PasswordHash((Argon2Hasher(time_cost=1, memory_cost=8, parallelism=1),))
 
 
 @pytest.fixture(scope="session", autouse=True)
@@ -58,13 +67,61 @@ def _schema():
     yield
 
 
+def _reset_database():
+    """Empty every user-owned table (and non-seed products) but keep the seeded catalog, so tests stay fast.
+
+    Equivalent to TRUNCATE ... RESTART IDENTITY on all tables, minus re-inserting ~250 catalog rows per test.
+    """
+    with engine.begin() as conn:
+        conn.execute(text("DELETE FROM users"))  # every user-owned table is ON DELETE CASCADE (see test_migrations)
+        conn.execute(text("DELETE FROM products WHERE NOT (owner_user_id IS NULL AND source = 'seed')"))
+        for table in Base.metadata.sorted_tables:
+            if table.name == "products" or "id" not in table.c:
+                continue
+            seq = conn.scalar(text("SELECT pg_get_serial_sequence(:t, 'id')"), {"t": f'"{table.name}"'})
+            if seq:
+                conn.execute(text("SELECT setval(:s, 1, false)"), {"s": seq})
+
+
 @pytest.fixture()
 def client():
-    tables = ", ".join(f'"{t.name}"' for t in Base.metadata.sorted_tables)
-    with engine.begin() as conn:
-        conn.execute(text(f"TRUNCATE {tables} RESTART IDENTITY CASCADE"))
-    with TestClient(app) as c:  # lifespan seeds the catalog
+    _reset_database()
+    with TestClient(app) as c:  # lifespan seeds the catalog the first time
         yield c
+
+
+def kyiv_today() -> date:
+    """The app's "today" is the user's local day (Europe/Kyiv by default), never the runner's clock (CI is UTC)."""
+    return datetime.now(ZoneInfo("Europe/Kyiv")).date()
+
+
+@pytest.fixture(autouse=True)
+def _no_external_network(monkeypatch):
+    """Open Food Facts must never be reached from tests (it fails soft); tests that need it install their own fake."""
+    import requests
+
+    from app.services import off
+
+    def blocked(*args, **kwargs):
+        raise requests.ConnectionError("network access is disabled in tests")
+
+    monkeypatch.setattr(off.requests, "get", blocked)
+
+
+@pytest.fixture()
+def make_client(client):
+    """Factory for extra HTTP clients with their own cookie jar (a second browser / a second user)."""
+    clients = []
+
+    def factory() -> TestClient:
+        c = TestClient(app)
+        clients.append(c)
+        return c
+
+    yield factory
+    for c in clients:
+        c.close()
+
 
 def register(client, email="dmytro@example.com", name="Дмитро Тестовий", password="password123"):
     r = client.post("/api/auth/register", json={"name": name, "email": email, "password": password})
