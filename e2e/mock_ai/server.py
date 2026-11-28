@@ -42,9 +42,10 @@ RECORDED: list[dict] = []
 LOCK = threading.Lock()
 
 GEMINI_MODELS = [
-    ("gemini-2.5-pro", "Gemini 2.5 Pro", "Most capable Gemini model"),
-    ("gemini-2.5-flash", "Gemini 2.5 Flash", "Fast and cheap"),
-    ("gemini-2.5-flash-lite", "Gemini 2.5 Flash-Lite", "Cheapest"),
+    ("gemini-2.5-flash", "Gemini 2.5 Flash", "Retired generation (hidden by the app)"),
+    ("gemini-3.1-pro-preview", "Gemini 3.1 Pro Preview", "Most capable Gemini model"),
+    ("gemini-3.1-flash", "Gemini 3.1 Flash", "Fast and cheap"),
+    ("gemini-3.1-flash-lite", "Gemini 3.1 Flash-Lite", "Cheapest and fastest"),
 ]
 
 WEB_PRODUCT = {

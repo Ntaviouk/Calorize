@@ -185,7 +185,7 @@ def gresp(text, finish="STOP", chunks=None):
 
 def lookup_gemini(resp):
     fake = GeminiFake(resp)
-    return barcode_web.lookup("gemini", fake, "gemini-2.5-flash", "4820000000019", None), fake
+    return barcode_web.lookup("gemini", fake, "gemini-3.1-flash", "4820000000019", None), fake
 
 
 def test_gemini_grounding_url_is_used_when_the_answer_has_none():

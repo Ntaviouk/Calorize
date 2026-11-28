@@ -97,9 +97,11 @@ The Api Key Screen Should Switch Provider And Model
     Fill Tid    api-key-input    ${VALID_KEY}
     Click Tid    provider-key-save
     Wait Until Keyword Succeeds    10s    300ms    Active Provider Should Be    gemini
-    Tid Should Be Visible    model-gemini-2.5-flash
-    Click Tid    model-gemini-2.5-flash
-    Wait Until Keyword Succeeds    8s    300ms    Tid Text Should Contain    ai-active-model    gemini-2.5-flash
+    Tid Should Be Visible    model-gemini-3.1-flash-lite
+    # retired 2.x models are hidden even though the API still lists them
+    Wait For Elements State    css=[data-testid="model-gemini-2.5-flash"]    detached    timeout=3s
+    Click Tid    model-gemini-3.1-flash-lite
+    Wait Until Keyword Succeeds    8s    300ms    Tid Text Should Contain    ai-active-model    gemini-3.1-flash-lite
     # and back to Claude, which keeps its own key
     Click Tid    provider-use-anthropic
     Wait Until Keyword Succeeds    8s    300ms    Active Provider Should Be    anthropic
@@ -116,7 +118,7 @@ The Api Key Screen Should Reject An Invalid Key
 A Gemini User Should Be Able To Chat Through The Fake Gemini Api
     ${key}=    Create Dictionary    provider=gemini    api_key=${VALID_KEY}
     Api Put    /api/me/api-key    ${key}
-    ${model}=    Create Dictionary    ai_model=gemini-2.5-flash
+    ${model}=    Create Dictionary    ai_model=gemini-3.1-flash-lite
     Api Patch    /api/me    ${model}
     Open Diary
     Fill Tid    composer-input    привіт

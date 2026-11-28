@@ -56,11 +56,13 @@ def gmodel(name, display, actions=("generateContent",), desc="d"):
 
 
 GEMINI_LIST = [
-    gmodel("gemini-2.5-pro", "Gemini 2.5 Pro"),
+    gmodel("gemini-2.5-pro", "Gemini 2.5 Pro"),  # 2.x is retired for new users: must be hidden
     gmodel("gemini-2.5-flash", "Gemini 2.5 Flash"),
+    gmodel("gemini-2.5-flash-lite", "Gemini 2.5 Flash-Lite"),
     gmodel("gemini-3-flash-preview", "Gemini 3 Flash Preview"),
     gmodel("gemini-3.1-flash", "Gemini 3.1 Flash"),
-    gmodel("gemini-2.5-flash-lite", "Gemini 2.5 Flash-Lite"),
+    gmodel("gemini-3.1-flash-lite", "Gemini 3.1 Flash-Lite"),
+    gmodel("gemini-3.2-flash-lite-preview", "Gemini 3.2 Flash-Lite Preview"),
     gmodel("gemini-embedding-001", "Embedding", actions=("embedContent",)),
     gmodel("gemini-2.5-flash-preview-tts", "TTS"),
     gmodel("gemini-2.5-flash-image", "Image gen"),

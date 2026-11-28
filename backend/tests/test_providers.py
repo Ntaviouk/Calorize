@@ -62,7 +62,7 @@ def test_key_validation_and_provider_switching(client, user, fake_validators):
 
     with SessionLocal() as db:
         u = db.get(User, user["id"])
-        u.ai_model = "gemini-2.5-flash"
+        u.ai_model = "gemini-3.1-flash"
         assert u.gemini_key_enc and "fake-placeholder" not in u.gemini_key_enc  # encrypted at rest
         db.commit()
     me = put_key(client, "anthropic", "fake-placeholder-key-9999").json()
@@ -104,10 +104,11 @@ def test_models_gemini_live_filtered_and_cached(client, user, gem, monkeypatch):
     models = client.get("/api/ai/models", params={"provider": "gemini"}).json()
     ids = [m["id"] for m in models]
     assert ids == [
-        "gemini-3.1-flash", "gemini-3-flash-preview", "gemini-2.5-pro", "gemini-2.5-flash", "gemini-2.5-flash-lite",
-    ]  # no embedding/tts/image/live/audio, no non-generateContent, no gemma/imagen
-    assert [m["id"] for m in models if m["recommended"]] == ["gemini-3.1-flash"]
-    assert models[0]["label"] == "Gemini 3.1 Flash" and models[0]["price_hint"].startswith("Безкоштовний")
+        "gemini-3.2-flash-lite-preview", "gemini-3.1-flash", "gemini-3.1-flash-lite", "gemini-3-flash-preview",
+    ]  # no 2.x, no embedding/tts/image/live/audio, no non-generateContent, no gemma/imagen
+    # newest STABLE flash-lite (the 3.2 one is a preview)
+    assert [m["id"] for m in models if m["recommended"]] == ["gemini-3.1-flash-lite"]
+    assert models[1]["label"] == "Gemini 3.1 Flash" and models[1]["price_hint"].startswith("Безкоштовний")
     # cached: a second call does not hit the API again
     monkeypatch.setattr(gemini, "make_client", lambda key: (_ for _ in ()).throw(AssertionError("not cached")))
     assert client.get("/api/ai/models", params={"provider": "gemini"}).status_code == 200
@@ -115,11 +116,23 @@ def test_models_gemini_live_filtered_and_cached(client, user, gem, monkeypatch):
     assert client.get("/api/ai/models", params={"provider": "anthropic"}).status_code == 402
 
 
+def test_gemini_recommendation_falls_back_to_stable_flash(client, user, gem):
+    gem(models=[gmodel("gemini-3-flash-preview", "P"), gmodel("gemini-3.1-flash", "F"),
+                gmodel("gemini-3.2-flash-lite-preview", "L")])
+    providers._gemini_cache.clear()
+    models = client.get("/api/ai/models", params={"provider": "gemini"}).json()
+    assert [m["id"] for m in models if m["recommended"]] == ["gemini-3.1-flash"]
+
+
+def test_retired_gemini_2x_models_are_rejected(client, user, gem):
+    assert client.patch("/api/me", json={"ai_model": "gemini-2.5-flash"}).status_code == 422
+
+
 def test_patch_model_validation(client, user, gem):
     assert client.patch("/api/me", json={"ai_model": "gemini-nonexistent"}).status_code == 422
     assert client.patch("/api/me", json={"ai_model": "claude-opus-5-5"}).status_code == 422  # wrong provider
-    me = client.patch("/api/me", json={"ai_model": "gemini-2.5-flash"}).json()
-    assert me["ai_model"] == "gemini-2.5-flash" and me["onboarding"]["has_api_key"] is True
+    me = client.patch("/api/me", json={"ai_model": "gemini-3.1-flash"}).json()
+    assert me["ai_model"] == "gemini-3.1-flash" and me["onboarding"]["has_api_key"] is True
 
 
 def test_model_without_provider_rejected(client, user):
@@ -128,7 +141,7 @@ def test_model_without_provider_rejected(client, user):
 
 # ----------------------------------------------------------------- Gemini chat
 def test_chat_gemini_tool_loop(client, gem):
-    client.patch("/api/me", json={"ai_model": "gemini-2.5-flash"})
+    client.patch("/api/me", json={"ai_model": "gemini-3.1-flash"})
     buck = client.get("/api/products/search", params={"q": "гречка"}).json()[0]
     entry = {
         "date": TODAY, "meal": 3, "product_id": buck["id"], "grams": 200, "approximate": True,
@@ -151,7 +164,7 @@ def test_chat_gemini_tool_loop(client, gem):
 
     # request shape: chosen model, system prompt, function declarations, automatic calling disabled
     first = fake.requests[0]
-    assert first["model"] == "gemini-2.5-flash"
+    assert first["model"] == "gemini-3.1-flash"
     cfg = first["config"]
     assert cfg.automatic_function_calling.disable is True and cfg.system_instruction
     decls = cfg.tools[0].function_declarations
@@ -195,7 +208,7 @@ def test_chat_gemini_requires_model(client, user, fake_validators):
 
 
 def test_chat_gemini_image_safety_and_errors(client, gem):
-    client.patch("/api/me", json={"ai_model": "gemini-2.5-flash"})
+    client.patch("/api/me", json={"ai_model": "gemini-3.1-flash"})
     jpeg = b"\xff\xd8\xff\xe0" + b"\x00" * 32
     blocked = gt.GenerateContentResponse(
         candidates=[gt.Candidate(finish_reason="SAFETY")]
@@ -220,7 +233,7 @@ def test_chat_gemini_image_safety_and_errors(client, gem):
 def test_history_crosses_providers_as_plain_text(client, gem, monkeypatch):
     from tests.fakes import FakeClient, Resp, text
 
-    client.patch("/api/me", json={"ai_model": "gemini-2.5-flash"})
+    client.patch("/api/me", json={"ai_model": "gemini-3.1-flash"})
     fake_g = gem([reply(call("log_water", id_="c1", date=TODAY, ml=100)), reply(gt.Part(text="Готово, вода."))])
     client.post("/api/chat", data={"text": "100 мл води", "date": TODAY})
 
@@ -236,7 +249,7 @@ def test_history_crosses_providers_as_plain_text(client, gem, monkeypatch):
 
     # and back to Gemini: the Anthropic turn is plain text, earlier Gemini turns stay native
     client.patch("/api/me", json={"ai_provider": "gemini"})
-    client.patch("/api/me", json={"ai_model": "gemini-2.5-flash"})
+    client.patch("/api/me", json={"ai_model": "gemini-3.1-flash"})
     fake_g.script = [reply(gt.Part(text="Ага."))]
     client.post("/api/chat", data={"text": "ще", "date": TODAY})
     contents = fake_g.requests[-1]["contents"]
@@ -247,7 +260,7 @@ def test_history_crosses_providers_as_plain_text(client, gem, monkeypatch):
 
 # ----------------------------------------------------------------- photo -> product
 def test_from_photo_gemini(client, gem):
-    client.patch("/api/me", json={"ai_model": "gemini-2.5-flash"})
+    client.patch("/api/me", json={"ai_model": "gemini-3.1-flash"})
     payload = (
         '{"title":"Йогурт","brand":null,"category":"dairy","is_drink":false,"default_portion_g":125,'
         '"calories":60,"proteins":4,"fats":2,"carbohydrates":7,"fiber":0,"sugar":6,"sodium":50,"saturated_fat":1}'

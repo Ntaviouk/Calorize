@@ -32,7 +32,7 @@ def gem(client, user, monkeypatch):
 
     install()
     assert client.put("/api/me/api-key", json={"provider": "gemini", "api_key": KEY}).status_code == 200
-    assert client.patch("/api/me", json={"ai_model": "gemini-2.5-flash"}).status_code == 200
+    assert client.patch("/api/me", json={"ai_model": "gemini-3.1-flash"}).status_code == 200
     return install
 
 
@@ -147,7 +147,7 @@ def test_gemini_model_cache_is_invalidated_by_a_new_key(client, gem, monkeypatch
 
 def test_model_ids_belong_to_a_provider():
     assert providers.model_provider("claude-opus-5-5") == "anthropic"
-    assert providers.model_provider("gemini-2.5-flash") == "gemini"
+    assert providers.model_provider("gemini-3.1-flash") == "gemini"
     assert providers.model_provider("gpt-5") is None and providers.model_provider(None) is None
 
 

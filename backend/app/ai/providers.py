@@ -40,6 +40,7 @@ GEMINI_EXCLUDE = (
     "embedding", "tts", "image", "live", "audio", "imagen", "veo", "robotics", "computer-use", "aqa",
     "nano-banana", "omni",
 )
+GEMINI_MIN_VERSION = 3  # Google returns 404 "no longer available to new users" for older generations
 GEMINI_TTL = 3600
 _gemini_cache: dict[tuple[int, str], tuple[float, list[dict]]] = {}
 
@@ -122,15 +123,21 @@ def _gemini_models(user) -> list[dict]:
             continue
         if "generateContent" not in (m.supported_actions or []):
             continue
+        if _version(mid) < GEMINI_MIN_VERSION:  # 2.x is retired for new users but still listed
+            continue
         out.append({"id": mid, "label": m.display_name or mid, "description": (m.description or "").strip()})
     # newest first; within one generation: pro, flash, flash-lite, then the rest
     def tier(i: str) -> int:
         return 0 if "pro" in i else 1 if "lite" not in i and "flash" in i else 2 if "flash" in i else 3
 
     out.sort(key=lambda x: (-_version(x["id"]), tier(x["id"]), x["id"]))
-    flash = [x for x in out if "flash" in x["id"] and "lite" not in x["id"]]
-    stable = [x for x in flash if not re.search(r"preview|exp|latest", x["id"])] or flash
-    rec = max(stable, key=lambda x: _version(x["id"]), default=None)
+    # recommended: newest stable flash-lite (fast, rarely overloaded on the free tier), else newest stable flash
+    rec = None
+    for pool in ([x for x in out if "flash-lite" in x["id"]], [x for x in out if "flash" in x["id"] and "lite" not in x["id"]]):
+        stable = [x for x in pool if not re.search(r"preview|exp|latest", x["id"])]
+        rec = max(stable, key=lambda x: _version(x["id"]), default=None)
+        if rec:
+            break
     for x in out:
         x["recommended"] = x is rec
     _gemini_cache[ck] = (time.time(), out)
