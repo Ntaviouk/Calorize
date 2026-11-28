@@ -122,6 +122,7 @@ def spa(tmp_path, monkeypatch):
     (dist / "index.html").write_text("<!doctype html><title>Calorize</title><div id=root></div>", encoding="utf-8")
     (dist / "assets" / "app-123.js").write_text("console.log('ok')", encoding="utf-8")
     (dist / "favicon.svg").write_text("<svg/>", encoding="utf-8")
+    (dist / "sw.js").write_text("self.skipWaiting()", encoding="utf-8")
     (tmp_path / "secret.txt").write_text("outside the dist folder", encoding="utf-8")
     monkeypatch.setattr(settings, "frontend_dist", str(dist))
     spec = importlib.util.spec_from_file_location("calorize_spa_app", Path(main_mod.__file__))
@@ -142,6 +143,12 @@ def test_spa_serves_assets_and_root_files(spa):
     assert spa.get("/assets/app-123.js").text == "console.log('ok')"
     assert spa.get("/favicon.svg").text == "<svg/>"
     assert spa.get("/assets/missing.js").status_code == 404  # missing assets are not masked by index.html
+
+
+def test_spa_service_worker_is_revalidated_but_assets_are_not(spa):
+    r = spa.get("/sw.js")
+    assert r.text == "self.skipWaiting()" and r.headers["cache-control"] == "no-cache"
+    assert "cache-control" not in spa.get("/assets/app-123.js").headers
 
 
 def test_spa_never_swallows_api_routes(spa):

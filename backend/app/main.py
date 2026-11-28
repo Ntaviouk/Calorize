@@ -64,6 +64,7 @@ def health():
 
 # ---- SPA (built frontend) -------------------------------------------------
 _dist = Path(settings.frontend_dist).resolve()
+_REVALIDATE = {"sw.js", "registerSW.js", "manifest.webmanifest"}
 if (_dist / "index.html").is_file():
     if (_dist / "assets").is_dir():
         app.mount("/assets", StaticFiles(directory=_dist / "assets"), name="assets")
@@ -74,5 +75,8 @@ if (_dist / "index.html").is_file():
             raise HTTPException(404, "not_found")
         candidate = (_dist / full_path).resolve()
         if full_path and candidate.is_file() and _dist in candidate.parents:
+            # the service worker and its registration must be revalidated so a deploy reaches installed PWAs
+            if full_path in _REVALIDATE:
+                return FileResponse(candidate, headers={"Cache-Control": "no-cache"})
             return FileResponse(candidate)
         return FileResponse(_dist / "index.html", headers={"Cache-Control": "no-cache"})
