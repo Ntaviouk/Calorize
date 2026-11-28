@@ -5,7 +5,7 @@ import { ArrowLeft, BarChart3, Bookmark, FlaskConical, Box, Moon, Settings, Spar
 import { useState } from 'react'
 import { useLogout } from '../api/hooks'
 import { usePrefs, currentTheme } from '../lib/theme'
-import { AppUiProvider } from '../features/AppUi'
+import { AppUiProvider, useAppUi } from '../features/AppUi'
 import { Composer } from '../features/Composer'
 import { AntoniaSheet } from '../features/antonia/Chat'
 const ScannerHost = lazy(() => import('../features/scanner/ScannerHost').then((m) => ({ default: m.ScannerHost })))
@@ -151,10 +151,12 @@ function ShellInner() {
   useEffect(() => setDrawer(false), [loc.pathname])
   const date = loc.pathname === '/' ? sp.get('d') || todayISO() : todayISO()
   const showComposer = COMPOSER_PATHS.includes(loc.pathname)
+  const { attachment } = useAppUi()
+  const composerSpace = attachment ? 190 : 120
   return (
     <div className="page-bg min-h-dvh">
       <TopBar drawerOpen={drawer} toggleDrawer={() => setDrawer((d) => !d)} />
-      <main className="mx-auto w-full max-w-[480px] px-3.5" style={{ paddingTop: 'calc(env(safe-area-inset-top) + 84px)', paddingBottom: showComposer ? 'calc(env(safe-area-inset-bottom) + 120px)' : 'calc(env(safe-area-inset-bottom) + 40px)' }}>
+      <main className="mx-auto w-full max-w-[480px] px-3.5" style={{ paddingTop: 'calc(env(safe-area-inset-top) + 84px)', paddingBottom: showComposer ? `calc(env(safe-area-inset-bottom) + ${composerSpace}px)` : 'calc(env(safe-area-inset-bottom) + 40px)' }}>
         <Outlet />
       </main>
       <Drawer open={drawer} onClose={() => setDrawer(false)} />

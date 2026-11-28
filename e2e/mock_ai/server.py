@@ -154,7 +154,8 @@ def decide(turn: Turn) -> tuple[str, object]:
         return "text", "Запам'ятала."
 
     if turn.has_image:
-        return "text", "Бачу фото. Схоже на страву, приблизно 350 ккал."
+        note = f" Врахувала уточнення: «{turn.text[:80]}»." if turn.text else ""
+        return "text", "Бачу фото. Схоже на страву, приблизно 350 ккал." + note
     return "text", f"Це тестова відповідь Антонії: «{turn.text[:80]}»"
 
 
@@ -344,7 +345,7 @@ class Handler(BaseHTTPRequestHandler):
             return self._send(200, anthropic_reply(model, "text", json.dumps(PHOTO_PRODUCT, ensure_ascii=False)))
 
         turn = anthropic_turn(body)
-        self._record(kind="chat", provider="anthropic", model=model, text=turn.text, steps=len(turn.results),
+        self._record(kind="chat", provider="anthropic", model=model, text=turn.text, has_image=turn.has_image, steps=len(turn.results),
                      betas=self.headers.get("anthropic-beta"), tools=len(tools), key_hint=self._key()[-4:])
         if "__error_rate__" in turn.text:
             return self._anthropic_error(429, "rate_limit_error", "rate limited by the mock")

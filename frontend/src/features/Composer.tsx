@@ -1,8 +1,10 @@
 import { useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { ArrowUp, Camera, Mic, Utensils } from 'lucide-react'
+import { useLocation, useNavigate } from 'react-router'
+import { ArrowUp, Camera, Maximize2, Mic, Utensils, X } from 'lucide-react'
 import { useAppUi } from './AppUi'
 import { useFeedback } from '../lib/feedback'
+import { closeOverlaysThen } from '../lib/overlay'
 
 interface SpeechRec {
   lang: string
@@ -23,7 +25,10 @@ function getSpeech(): SpeechCtor | null {
 
 export function Composer({ date }: { date?: string }) {
   const { t, i18n } = useTranslation()
-  const { send, openScanner, sending } = useAppUi()
+  const { send, openScanner, sending, attachment, clearAttachment } = useAppUi()
+  const { pathname } = useLocation()
+  const navigate = useNavigate()
+  const inputRef = useRef<HTMLInputElement>(null)
   const fb = useFeedback()
   const [text, setText] = useState('')
   const [idx, setIdx] = useState(0)
@@ -36,11 +41,19 @@ export function Composer({ date }: { date?: string }) {
     return () => clearInterval(id)
   }, [])
 
+  // a freshly attached photo asks for a comment: put the cursor in the input
+  const attachedUrl = attachment?.url
+  useEffect(() => {
+    if (attachedUrl) inputRef.current?.focus()
+  }, [attachedUrl])
+
   const submit = () => {
     const v = text.trim()
-    if (!v || sending) return
+    if ((!v && !attachment) || sending) return
+    const image = attachment?.file ?? null
     setText('')
-    void send({ text: v, date })
+    clearAttachment()
+    void send({ text: v, image, date })
   }
 
   const toggleMic = () => {
@@ -70,41 +83,58 @@ export function Composer({ date }: { date?: string }) {
     }
   }
 
-  const hasText = text.trim().length > 0
+  const canSend = text.trim().length > 0 || !!attachment
+  const showExpand = pathname !== '/chat'
   return (
     <div className="pointer-events-none fixed inset-x-0 bottom-0 z-[54] flex justify-center">
       <form
-        className="pointer-events-auto flex w-full max-w-[480px] items-center gap-3 px-3.5 pt-6"
+        className="pointer-events-auto flex w-full max-w-[480px] flex-col gap-2.5 px-3.5 pt-6"
         style={{ paddingBottom: 'calc(env(safe-area-inset-bottom) + 14px)', background: 'linear-gradient(to top, var(--bg) 55%, transparent)' }}
         onSubmit={(e) => {
           e.preventDefault()
           submit()
         }}
       >
-        <button type="button" data-testid="composer-camera" aria-label={t('composer.camera')} onClick={openScanner} className="flex h-[52px] w-[52px] shrink-0 items-center justify-center rounded-full border border-line2 bg-card text-fg/90 transition-transform active:scale-95">
-          <Camera size={21} />
-        </button>
-        <div className="flex h-[52px] min-w-0 flex-1 items-center gap-3 rounded-full border border-line2 bg-card px-4 transition-[border-color,box-shadow] focus-within:border-sel/70 focus-within:shadow-[0_0_0_3px_color-mix(in_srgb,var(--sel)_14%,transparent)]">
-          <Utensils size={19} className="shrink-0 text-sel" aria-hidden />
-          <input
-            value={listening && !text ? t('composer.listening') : text}
-            onChange={(e) => setText(e.target.value)}
-            placeholder={placeholders[idx % placeholders.length]}
-            data-testid="composer-input"
-            aria-label="Antonia"
-            enterKeyHint="send"
-            className="min-w-0 flex-1 bg-transparent text-[16px] outline-none"
-          />
-        </div>
-        {hasText ? (
-          <button type="submit" data-testid="composer-send" aria-label={t('composer.send')} disabled={sending} className="btn-fab">
-            <ArrowUp size={22} strokeWidth={2.4} />
-          </button>
-        ) : (
-          <button type="button" data-testid="composer-mic" aria-label={t('composer.mic')} aria-pressed={listening} onClick={toggleMic} className={`btn-fab ${listening ? 'animate-pulse ring-4 ring-sel/30' : ''}`}>
-            <Mic size={22} />
-          </button>
+        {attachment && (
+          <div data-testid="composer-attachment" className="relative h-14 w-14 shrink-0">
+            <img src={attachment.url} alt={t('composer.attachment')} className="h-14 w-14 rounded-2xl border border-line2 bg-field object-cover" />
+            <button type="button" data-testid="composer-attachment-remove" aria-label={t('composer.removeAttachment')} onClick={clearAttachment} className="absolute -right-2 -top-2 flex h-6 w-6 items-center justify-center rounded-full border border-line2 bg-card text-fg">
+              <X size={14} strokeWidth={2.6} />
+            </button>
+          </div>
         )}
+        <div className="flex items-center gap-3">
+          <button type="button" data-testid="composer-camera" aria-label={t('composer.camera')} onClick={openScanner} className="flex h-[52px] w-[52px] shrink-0 items-center justify-center rounded-full border border-line2 bg-card text-fg/90 transition-transform active:scale-95">
+            <Camera size={21} />
+          </button>
+          <div className="flex h-[52px] min-w-0 flex-1 items-center gap-3 rounded-full border border-line2 bg-card pl-4 pr-2 transition-[border-color,box-shadow] focus-within:border-sel/70 focus-within:shadow-[0_0_0_3px_color-mix(in_srgb,var(--sel)_14%,transparent)]">
+            <Utensils size={19} className="shrink-0 text-sel" aria-hidden />
+            <input
+              ref={inputRef}
+              value={listening && !text ? t('composer.listening') : text}
+              onChange={(e) => setText(e.target.value)}
+              placeholder={attachment ? t('composer.attachPlaceholder') : placeholders[idx % placeholders.length]}
+              data-testid="composer-input"
+              aria-label="Antonia"
+              enterKeyHint="send"
+              className="min-w-0 flex-1 bg-transparent text-[16px] outline-none"
+            />
+            {showExpand && (
+              <button type="button" data-testid="composer-expand" aria-label={t('composer.expand')} onClick={() => closeOverlaysThen(() => navigate('/chat'))} className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-muted transition-colors active:bg-card2 active:text-fg">
+                <Maximize2 size={17} />
+              </button>
+            )}
+          </div>
+          {canSend ? (
+            <button type="submit" data-testid="composer-send" aria-label={t('composer.send')} disabled={sending} className="btn-fab">
+              <ArrowUp size={22} strokeWidth={2.4} />
+            </button>
+          ) : (
+            <button type="button" data-testid="composer-mic" aria-label={t('composer.mic')} aria-pressed={listening} onClick={toggleMic} className={`btn-fab ${listening ? 'animate-pulse ring-4 ring-sel/30' : ''}`}>
+              <Mic size={22} />
+            </button>
+          )}
+        </div>
       </form>
     </div>
   )

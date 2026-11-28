@@ -18,7 +18,7 @@ interface Props {
 }
 
 export function ScannerHost({ date }: Props) {
-  const { scannerOpen, closeScanner, send } = useAppUi()
+  const { scannerOpen, closeScanner, attachImage } = useAppUi()
   const { t } = useTranslation()
   const fb = useFeedback()
   const fromPhoto = useProductFromPhoto()
@@ -70,9 +70,9 @@ export function ScannerHost({ date }: Props) {
   const onPhoto = useCallback(
     (blob: Blob) => {
       closeScanner()
-      void send({ text: t('chat.photoQ'), image: blob })
+      void attachImage(blob)
     },
-    [closeScanner, send, t],
+    [closeScanner, attachImage],
   )
 
   return (

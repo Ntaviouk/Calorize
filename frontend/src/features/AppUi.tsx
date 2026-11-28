@@ -9,6 +9,10 @@ import { guessMeal, todayISO } from '../lib/date'
 import { shrinkImage } from '../lib/image'
 import { clearStaleOverlayMarker } from '../lib/overlay'
 
+export interface Attachment {
+  file: File
+  url: string
+}
 export interface Pending {
   text: string
   imageUrl: string | null
@@ -22,6 +26,11 @@ interface Ctx {
   closeScanner: () => void
   pending: Pending | null
   sending: boolean
+  /** Photo waiting in the composer; sent together with the next message. */
+  attachment: Attachment | null
+  /** Shrinks the picture and keeps it as the composer draft (replaces any earlier one). */
+  attachImage: (blob: Blob) => Promise<void>
+  clearAttachment: () => void
   /** Sends a message to Antonia. Optionally opens the bottom sheet. */
   send: (p: { text: string; image?: Blob | null; date?: string; openSheet?: boolean }) => Promise<void>
 }
@@ -36,6 +45,8 @@ export function AppUiProvider({ children, isChatPage }: { children: ReactNode; i
   const [scannerOpen, setScannerOpen] = useState(false)
   const [pending, setPending] = useState<Pending | null>(null)
   const [sending, setSending] = useState(false)
+  const [attachment, setAttachment] = useState<Attachment | null>(null)
+  const attachUrl = useRef<string | null>(null)
   const busy = useRef(false)
   const { pathname } = useLocation()
 
@@ -48,6 +59,27 @@ export function AppUiProvider({ children, isChatPage }: { children: ReactNode; i
     setSheetOpen(false)
     setScannerOpen(false)
   }
+
+  const setDraftUrl = useCallback((url: string | null) => {
+    if (attachUrl.current) URL.revokeObjectURL(attachUrl.current)
+    attachUrl.current = url
+  }, [])
+  // revoke the draft's object URL when the app shell goes away (logout)
+  useEffect(() => () => setDraftUrl(null), [setDraftUrl])
+
+  const attachImage = useCallback(
+    async (blob: Blob) => {
+      const file = await shrinkImage(blob)
+      const url = URL.createObjectURL(file)
+      setDraftUrl(url)
+      setAttachment({ file, url })
+    },
+    [setDraftUrl],
+  )
+  const clearAttachment = useCallback(() => {
+    setDraftUrl(null)
+    setAttachment(null)
+  }, [setDraftUrl])
 
   const openAntonia = useCallback(() => setSheetOpen(true), [])
   const closeAntonia = useCallback(() => setSheetOpen(false), [])
@@ -64,7 +96,7 @@ export function AppUiProvider({ children, isChatPage }: { children: ReactNode; i
       let url: string | null = null
       let file: File | null = null
       if (image) {
-        file = await shrinkImage(image)
+        file = image instanceof File ? image : await shrinkImage(image)
         url = URL.createObjectURL(file)
       }
       setPending({ text, imageUrl: url })
@@ -100,9 +132,12 @@ export function AppUiProvider({ children, isChatPage }: { children: ReactNode; i
       closeScanner,
       pending,
       sending,
+      attachment,
+      attachImage,
+      clearAttachment,
       send,
     }),
-    [sheetOpen, scannerOpen, pending, sending, send, openAntonia, closeAntonia, openScanner, closeScanner],
+    [sheetOpen, scannerOpen, pending, sending, attachment, attachImage, clearAttachment, send, openAntonia, closeAntonia, openScanner, closeScanner],
   )
   return <AppUi.Provider value={value}>{children}</AppUi.Provider>
 }

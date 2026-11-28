@@ -66,12 +66,49 @@ Scanner Should Close With The Browser Back Button
     Body Scroll Should Be Unlocked
     Path Should Be    /
 
-A Photo From The Scanner Should Be Sent To Antonia
+A Photo From The Scanner Should Be Attached And Sent With A Comment
     Diary Should Be Open
-    Open Scanner
-    Wait For Elements State    css=[data-testid="scanner"] video    attached    timeout=10s
-    Sleep    1500ms
-    Click Tid    scanner-shutter
+    ${before}=    Chat Call Count
+    Take Scanner Photo
+    Tid Should Be Visible    composer-attachment
+    Antonia Sheet Should Be Closed
+    ${now}=    Chat Call Count
+    Should Be Equal As Integers    ${now}    ${before}
+    Fill Tid    composer-input    з'їв 1/3 порції
+    Click Tid    composer-send
     Antonia Sheet Should Be Open
     Wait For Elements State    css=[data-testid="chat-user-msg"] img    visible    timeout=15s
+    Wait For Elements State    css=[data-testid="chat-user-msg"]:has-text("з'їв 1/3 порції")    visible    timeout=15s
+    Antonia Should Have Replied    Врахувала уточнення
+    Tid Should Be Gone    composer-attachment
+    ${calls}=    Mock Requests
+    ${chat}=    Evaluate    [c for c in $calls if c.get('kind') == 'chat']
+    Should Be True    ${chat}[-1][has_image]
+    Should Contain    ${chat}[-1][text]    з'їв 1/3 порції
+
+An Attached Photo Should Be Sendable Without A Comment
+    Diary Should Be Open
+    Take Scanner Photo
+    Click Tid    composer-send
+    Wait For Elements State    css=[data-testid="chat-user-msg"] img    visible    timeout=15s
     Antonia Should Have Replied    Бачу фото
+    Tid Should Be Gone    composer-attachment
+
+An Attached Photo Should Be Removable Before Sending
+    Diary Should Be Open
+    ${before}=    Chat Call Count
+    Take Scanner Photo
+    Tid Should Be Visible    composer-attachment
+    Click Tid    composer-attachment-remove
+    Tid Should Be Gone    composer-attachment
+    Tid Should Be Visible    composer-mic
+    ${now}=    Chat Call Count
+    Should Be Equal As Integers    ${now}    ${before}
+
+An Attached Photo Should Stay In The Composer When The Chat Is Opened
+    Diary Should Be Open
+    Take Scanner Photo
+    Tid Should Be Visible    composer-attachment
+    Click Tid    composer-expand
+    Path Should Be    /chat
+    Tid Should Be Visible    composer-attachment

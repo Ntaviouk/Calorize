@@ -17,3 +17,19 @@ Product Sheet Should Show
     [Arguments]    ${title}
     Tid Should Be Visible    product-sheet    20s
     Wait For Elements State    css=[data-testid="product-sheet"] >> text=${title}    visible    timeout=10s
+
+Take Scanner Photo
+    [Documentation]    Opens the scanner and presses the shutter; the picture is attached to the composer, not sent.
+    Open Scanner
+    Wait For Elements State    css=[data-testid="scanner"] video    attached    timeout=10s
+    Sleep    1500ms
+    Click Tid    scanner-shutter
+    Tid Should Be Gone    scanner
+    Tid Should Be Visible    composer-attachment    15s
+
+Chat Call Count
+    [Documentation]    How many chat requests the fake AI server has received so far.
+    ${calls}=    Mock Requests
+    ${chat}=    Evaluate    [c for c in $calls if c.get('kind') == 'chat']
+    ${n}=    Get Length    ${chat}
+    RETURN    ${n}

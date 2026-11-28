@@ -39,6 +39,8 @@ Ukrainian 🇺🇦 · English 🇬🇧
 ### Antonia, the AI assistant
 - **Log food in plain language.** Write "two eggs and a toast for breakfast" and Antonia finds the products in the catalog, works out the portions and adds them to the right meal.
 - **Photo recognition.** Send a picture of a dish and Antonia estimates what is on the plate and how much, and tells you that the portion is an estimate.
+- **Photo with a comment.** A photo is attached to the message box first, so you can add details ("ate a third", "fried in oil") before sending.
+- **Full-screen chat.** Expand the chat from the bottom sheet or the message box to read and write on the full screen.
 - **More than food.** Antonia also logs water, weight, workouts and body measurements, and answers questions about your own numbers ("why did my weight go up this week?").
 - **Bring your own key.** Each user connects their own **Anthropic Claude** or **Google Gemini** key and picks the model. Gemini has a free tier. Keys are stored encrypted and never shown in full again.
 - **Realistic nutrition values.** When a product is missing from the catalog, Antonia creates it with per-100 g (per-100 ml for drinks) values, sanity-checks the portion total, and states the assumption when an ingredient is ambiguous (for example syrup with or without sugar).
@@ -204,7 +206,7 @@ e2e/run.sh                         # Linux, macOS, Git Bash and CI
 SKIP_BUILD=1 e2e/run.sh --include smoke
 ```
 
-The suite has **50 tests** in `e2e/tests/` (auth, onboarding, diary, Antonia, scanner, products, profile). Every test name contains "should" (checked by `e2e/scripts/check_test_names.py`), and the app exposes `data-testid` hooks for the selectors. They run on an iPhone-like Chromium context (390x844, touch, uk-UA, Europe/Kyiv). The runner applies the migrations to `TEST_DATABASE_URL`, starts the backend with one uvicorn worker serving the built frontend, and starts a fake AI server (`e2e/mock_ai`). Each test creates its own user over the API and deletes it afterwards. Results (`log.html`, `report.html`, `output.xml`, screenshots) go to `e2e/results/`, which is git-ignored. On Windows the first run creates `e2e/.venv` (Python 3.13, because some Windows policies block the gRPC binaries of newer Pythons) and downloads Chromium.
+The suite has **55 tests** in `e2e/tests/` (auth, onboarding, diary, Antonia, scanner, products, profile). Every test name contains "should" (checked by `e2e/scripts/check_test_names.py`), and the app exposes `data-testid` hooks for the selectors. They run on an iPhone-like Chromium context (390x844, touch, uk-UA, Europe/Kyiv). The runner applies the migrations to `TEST_DATABASE_URL`, starts the backend with one uvicorn worker serving the built frontend, and starts a fake AI server (`e2e/mock_ai`). Each test creates its own user over the API and deletes it afterwards. Results (`log.html`, `report.html`, `output.xml`, screenshots) go to `e2e/results/`, which is git-ignored. On Windows the first run creates `e2e/.venv` (Python 3.13, because some Windows policies block the gRPC binaries of newer Pythons) and downloads Chromium.
 
 The Anthropic and Gemini SDKs honour `ANTHROPIC_BASE_URL` and `GOOGLE_GEMINI_BASE_URL`, so the mock needs no production code. Open Food Facts is made unreachable with a dead `HTTPS_PROXY`, and the scanner is driven with barcode PNGs picked from the gallery.
 
