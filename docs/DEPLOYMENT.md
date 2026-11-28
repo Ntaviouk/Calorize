@@ -76,7 +76,7 @@ No registry secret is needed: the workflow uses the built-in `GITHUB_TOKEN` for 
 
 **Actions > Deploy > Run workflow** (optionally enter another branch, tag or commit in `ref`; default `main`).
 
-1. `tests` runs the whole CI workflow (backend tests, frontend lint and build, Docker build).
+1. `tests` runs the whole CI workflow (backend tests with the coverage gate, frontend lint and build, the Robot Framework E2E suite, Docker build). All four jobs must pass.
 2. `build` pushes `ghcr.io/ntaviouk/calorize:<sha>` and `:latest`.
 3. `deploy` (waits for approval if configured) copies `docker-compose.prod.yml`, `Caddyfile`, `release.sh` and
    `backup.sh` to `/opt/calorize`, logs the server into GHCR with the job token, records the running tag, writes the

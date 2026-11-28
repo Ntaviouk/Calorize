@@ -4,12 +4,13 @@ Guidance for AI coding agents working in this repository. Read this first, then 
 
 ## Project
 
-Calorize is a calorie tracker for Ukraine (UI in Ukrainian and English) with an AI assistant, Antonia, that runs on each
-user's own Claude or Gemini API key.
+Calorize is a calorie tracker for Ukraine (UI in Ukrainian and English) with an AI assistant, **Antonia** (Antonia AI), that runs on each
+user's own Claude or Gemini API key. The assistant used to be called Mira; don't reintroduce that name (the one exception is the export key below).
 
 - **Backend:** FastAPI + SQLAlchemy 2 + Alembic + PostgreSQL, in `backend/`.
 - **Frontend:** React 19 + TypeScript + Vite + Tailwind v4 PWA, in `frontend/`.
-- **Production:** one Docker image (FastAPI serves the built SPA) behind Caddy on an Azure VM. See `docs/DEPLOYMENT.md`.
+- **E2E:** Robot Framework + Browser Library in `e2e/`, with a fake Anthropic/Gemini server (`e2e/mock_ai/server.py`).
+- **Production:** one Docker image (FastAPI serves the built SPA) behind Caddy on an Azure VM, served at `calorize.ntaviouk.xyz`. See `docs/DEPLOYMENT.md`.
 
 ## Sources of truth
 
@@ -18,7 +19,8 @@ user's own Claude or Gemini API key.
 - All plan math (BMR, TDEE, kcal target, macros, BMI, body fat, MET) lives in `backend/app/services/calc.py`. The frontend
   never re-implements it; it reads `GET /api/plan`. The only exception is the live MET preview on the workout form.
 - The export file `calorize-data.json` must keep exactly the top-level keys listed in ARCHITECTURE.md. Its shape mirrors
-  a third-party app's export, so don't rename keys.
+  a third-party app's export, so don't rename keys. This includes `mira_intro_seen_at` in the profile: it is a key of
+  that third-party format, not the assistant's name, so it stays.
 - The design reference is the owner's Figma screenshots in `design/screens/`. The folder is git-ignored because it
   contains personal data. Never commit it.
 
@@ -27,7 +29,8 @@ user's own Claude or Gemini API key.
 Backend (from `backend/`):
 
 ```bash
-.venv/Scripts/python.exe -m pytest -q                 # all tests; needs TEST_DATABASE_URL
+.venv/Scripts/python.exe -m pytest -q                 # all tests (908); needs TEST_DATABASE_URL
+.venv/Scripts/python.exe -m pytest -q --cov=app --cov-fail-under=95   # CI gate; coverage is ~99%
 .venv/Scripts/python.exe -m pytest -q --cov=app       # with coverage (CI floor 95%)
 .venv/Scripts/python.exe -m alembic upgrade head      # apply migrations
 .venv/Scripts/python.exe -m alembic revision --autogenerate -m "short message"
@@ -42,6 +45,18 @@ npm run dev       # http://localhost:5173, proxies /api to :8000 (override with 
 npm run lint      # oxlint, must exit 0
 npm run build     # tsc -b + vite build, must have zero TypeScript errors
 ```
+
+E2E (from the repo root, PowerShell; needs `TEST_DATABASE_URL`):
+
+```powershell
+./e2e/run.ps1                       # builds the frontend, starts mock AI + app (one worker), runs all 50 Robot tests
+./e2e/run.ps1 -SkipBuild -Headed    # reuse frontend/dist and watch the browser
+./e2e/run.ps1 -RobotArgs "--test","*Water*"
+```
+
+`e2e/run.sh` does the same on Linux, macOS and CI. Results go to `e2e/results/` (git-ignored); CI uploads them as the
+`e2e-results` artifact. CI has four jobs (`backend`, `frontend`, `e2e`, `docker`) and the Deploy workflow runs all of them
+first.
 
 E2E (from the repo root, needs `TEST_DATABASE_URL`; `e2e/run.sh` on Linux and in CI):
 
@@ -69,7 +84,12 @@ E2E (from the repo root, needs `TEST_DATABASE_URL`; `e2e/run.sh` on Linux and in
   handling). For Gemini, check signatures in the installed package source instead of guessing them.
 - **Keep a reference to `genai.Client` for the whole request.** A temporary `make_client(key).models.list()` is
   garbage-collected mid-request and fails with "client has been closed".
-- Users pick the provider and model themselves; there is no default model. `ai_error: …` is the error-detail prefix
+- Users pick the provider and model themselves; there is no default model. The Gemini list (`providers._gemini_models`)
+  hides generation 2.x (Google answers 404 "no longer available to new users" although `models.list` still returns them)
+  and recommends the newest **stable flash-lite** (free tier: 5-10x faster, not overloaded), else the newest stable flash.
+- `SYSTEM_PROMPT` in `app/ai/prompt.py` is shared by both providers. `create_product` values are per 100 g (per 100 ml for
+  drinks), never per portion; keep that rule and the portion sanity check when editing the prompt.
+- `ai_error: …` is the error-detail prefix
   the frontend understands, together with `no_api_key` and `no_model`.
 - Tools are defined once in `app/ai/tools.py` (`TOOL_DEFS`) and converted per provider. Every tool execution must add
   an `Action` (shown as a card in the chat) and a `changed` tag (the frontend uses it to refetch).
@@ -77,11 +97,20 @@ E2E (from the repo root, needs `TEST_DATABASE_URL`; `e2e/run.sh` on Linux and in
 - The app's own API keys are never in the repo: user keys are Fernet-encrypted in the database.
 
 ### Frontend
+- Every interactive element or result the E2E suite touches needs a stable `data-testid` (see existing ones, for example
+  `water-add-250`, `model-<id>`). Don't rely on text or CSS classes in Robot tests.
 - Every UI string goes into **both** `src/i18n/uk.ts` and `src/i18n/en.ts`. A missing key renders as a raw key such as
   `onb.keyLabel` on screen.
 - Follow the design tokens in ARCHITECTURE.md (dark green palette, brass highlights, Cormorant Garamond display type). Never
   hard-code colours in components: use the CSS variables / Tailwind token classes from `src/index.css`. Text inputs show focus on their rounded container (`field-focus`
   classes in `index.css`), not with a rectangular outline.
+- New sheets, modals and full-screen layers must use the shared overlay helpers: `Sheet` / `Modal` in
+  `src/components/ui.tsx`, or `useOverlay` / `useBackClose` / `useLockScroll` from `src/lib/overlay.ts` (shared body scroll
+  lock, Back button and Escape close the topmost overlay), and `useDragToClose` from `src/lib/dragToClose.ts` for swipe-down
+  bottom sheets. To navigate from inside or over an overlay, call `closeOverlaysThen(fn)`. Never set `body.style.overflow`
+  yourself.
+- Brand: dark green "old money" palette with brass accents, Cormorant Garamond display and Manrope body type, wheat-sprig
+  logo (`src/components/Logo.tsx`, `public/favicon.svg`); the light theme is "cream paper".
 - iOS PWA: keep `apple-mobile-web-app-status-bar-style=black-translucent` and the `safe-area-inset-*` paddings.
 
 ### Tests
@@ -96,6 +125,15 @@ E2E (from the repo root, needs `TEST_DATABASE_URL`; `e2e/run.sh` on Linux and in
 - E2E runs against `TEST_DATABASE_URL` only, each test creates its own user and deletes it (`DELETE /api/me`). Reports go to
   `e2e/results/` (`log.html`, `report.html`, screenshots), uploaded by CI as the `e2e-results` artifact.
 
+### Tests
+- **Backend (pytest, 908 tests, ~99% coverage, CI floor 95%).** Real PostgreSQL, no network, AI always faked (`tests/fakes.py`).
+  Fake Gemini model lists must use 3.x ids (2.x ids are hidden by the app).
+- **E2E (Robot Framework, 50 tests).** Every test name must contain "should" (`e2e/scripts/check_test_names.py` runs in
+  `run.ps1`, `run.sh` and CI). The SDKs are redirected with `ANTHROPIC_BASE_URL` and `GOOGLE_GEMINI_BASE_URL` to the mock,
+  Open Food Facts is blocked with a dead `HTTPS_PROXY`, and each test creates and deletes its own user. Extend the mock's
+  keyword rules instead of calling real providers. A change to a user-visible behaviour needs its Robot test updated in the
+  same commit.
+
 ### Secrets and the repo
 - A secret scanner watches this public repo. **No key-shaped strings anywhere**, including tests and fixtures: no
   `sk-ant-…` or `AIza…`. Use neutral placeholders like `fake-placeholder-key`.
@@ -104,7 +142,8 @@ E2E (from the repo root, needs `TEST_DATABASE_URL`; `e2e/run.sh` on Linux and in
 
 ### Production
 - The app must run with **exactly one uvicorn worker**, because APScheduler sends water reminders in-process.
-- Deploys are manual: GitHub **Actions → Deploy → Run workflow**, and the owner approves the `production` environment.
+- Deploys are manual: GitHub **Actions → Deploy → Run workflow**. All CI jobs (backend, frontend, e2e, docker) must pass,
+  then the owner approves the `production` environment.
   Don't trigger deploys or touch the production server unless the owner asks.
 - Rollback restores the previous image but not the database schema, so keep migrations additive where possible.
 
@@ -123,5 +162,7 @@ E2E (from the repo root, needs `TEST_DATABASE_URL`; `e2e/run.sh` on Linux and in
   Git Bash works too.
 - The `psycopg-binary` DLL is blocked by Windows Application Control, so psycopg runs in pure-Python mode. That requires
   `LIBPQ_DIR` (PostgreSQL `bin` folder) in `backend/.env`.
-- The local venv uses Python 3.15; CI and Docker use Python 3.13. Keep dependency pins installable on both.
+- The local backend venv uses Python 3.15; CI and Docker use Python 3.13. Keep dependency pins installable on both.
+- `e2e/.venv` must be Python 3.13 (`run.ps1` creates it with `py -3.13`): Application Control blocks the `grpcio` binary of
+  the Browser library on 3.15.
 - PowerShell adds a BOM when piping text to `ssh`. Copy scripts to the server with `scp` and run them there instead.

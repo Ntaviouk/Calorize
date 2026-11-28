@@ -6,7 +6,7 @@
 
 **A calorie and nutrition tracker for Ukraine, with an AI assistant that logs your meals for you.**
 
-Tell Antonia what you ate, snap a photo of your plate or scan a barcode, and Calorize fills in your diary.
+Tell Antonia (Antonia AI) what you ate, snap a photo of your plate or scan a barcode, and Calorize fills in your diary.
 
 [![CI](https://github.com/Ntaviouk/Calorize/actions/workflows/ci.yml/badge.svg)](https://github.com/Ntaviouk/Calorize/actions/workflows/ci.yml)
 ![Python](https://img.shields.io/badge/Python-3.13-3776AB?logo=python&logoColor=white)
@@ -41,6 +41,7 @@ Ukrainian 🇺🇦 · English 🇬🇧
 - **Photo recognition.** Send a picture of a dish and Antonia estimates what is on the plate and how much, and tells you that the portion is an estimate.
 - **More than food.** Antonia also logs water, weight, workouts and body measurements, and answers questions about your own numbers ("why did my weight go up this week?").
 - **Bring your own key.** Each user connects their own **Anthropic Claude** or **Google Gemini** key and picks the model. Gemini has a free tier. Keys are stored encrypted and never shown in full again.
+- **Realistic nutrition values.** When a product is missing from the catalog, Antonia creates it with per-100 g (per-100 ml for drinks) values, sanity-checks the portion total, and states the assumption when an ingredient is ambiguous (for example syrup with or without sugar).
 - **Stays on topic.** Antonia only does Calorize things and politely declines everything else. It does not give medical diagnoses.
 
 ### Tracking
@@ -60,7 +61,8 @@ Ukrainian 🇺🇦 · English 🇬🇧
 
 ### App
 - **Installable PWA.** Add it to the home screen on iPhone or Android and it runs full screen like a native app.
-- **Ukrainian and English** interface. Dark green theme by default (ivory text, brass details, serif display type), light "cream paper" theme available.
+- **Ukrainian and English** interface. Dark green "old money" theme by default (ivory text, brass accents, Cormorant Garamond display type and Manrope body text, a wheat-sprig logo), plus a light "cream paper" theme.
+- **Native-feeling overlays.** Bottom sheets close with a swipe down, the browser, iOS and Android Back gestures close the topmost sheet or dialog instead of leaving the page, and background scrolling is locked while one is open.
 - **Sign in** with email and password or with Google.
 - **Export and import** of all your data as `calorize-data.json`.
 
@@ -100,7 +102,7 @@ The full API contract, data model and calculation rules are in [docs/ARCHITECTUR
 
 ### Prerequisites
 
-- Python 3.13+
+- Python 3.13 (CI and Docker use 3.13)
 - Node.js LTS
 - PostgreSQL 14+
 
@@ -136,7 +138,7 @@ npm run dev                      # http://localhost:5173, /api is proxied to por
 
 Open http://localhost:5173, create an account, then add a Claude or Gemini API key when the app asks for it:
 - **Claude:** [console.anthropic.com](https://console.anthropic.com) → API Keys (prepaid, from $5)
-- **Gemini:** [aistudio.google.com/apikey](https://aistudio.google.com/apikey) (free tier, rate-limited)
+- **Gemini:** [aistudio.google.com/apikey](https://aistudio.google.com/apikey) (free tier, rate-limited). The model list is fetched live and shows generation 3 and newer only, because Google answers 404 "no longer available to new users" for the 2.x models although it still lists them. The recommended model is the newest stable **flash-lite**: on the free tier it was 5-10x faster (a few seconds per request instead of tens) and was not overloaded or out of daily quota, with the same accuracy on tool use. Falls back to the newest stable flash when there is no flash-lite.
 
 > **Windows note:** if the `psycopg-binary` wheel is blocked on your machine, set `LIBPQ_DIR` in `backend/.env` to your PostgreSQL `bin` folder so psycopg can use the system `libpq.dll`.
 
@@ -176,14 +178,14 @@ pytest -q --cov=app --cov-report=term-missing          # with coverage (CI fails
 pytest -q -m "not slow"                                # skip the migration tests
 ```
 
-The backend suite has **905 tests at 99% coverage of `app/`**. It covers:
+The backend suite has **908 tests at 99% coverage of `app/`** (CI fails below 95%). It covers:
 
 - **Authorization:** every protected endpoint answers 401 without a session, and user B gets 404 on user A's ids and never sees A's data in lists, search, export or chat images.
 - **Auth:** cookie attributes (httpOnly, SameSite=Lax, 30 days, Secure when configured), expired, forged and unsigned JWTs, password hashing and key encryption.
 - **Validation:** boundary tables for every payload (422 for bad values, 200 at the exact limits).
 - **Calculations:** BMR, TDEE, kcal per goal and pace, macros, BMI, body fat, MET and the plan with missing profile fields.
 - **Export and import:** a full round trip into a fresh account must match, and the top-level keys are checked against `docs/ARCHITECTURE.md`.
-- **AI:** the real Anthropic SDK talks to a scripted fake HTTP transport (error mapping for 401, 429, 5xx and timeouts, history replay unchanged), Gemini uses a fake client, and every tool is checked for its action card and `changed` tag.
+- **AI:** the system prompt rules, the Gemini model catalog (2.x hidden, flash-lite recommended), the real Anthropic SDK talks to a scripted fake HTTP transport (error mapping for 401, 429, 5xx and timeouts, history replay unchanged), Gemini uses a fake client, and every tool is checked for its action card and `changed` tag.
 - **Water reminders:** time windows, time zones, DST, intervals, goals and dead subscriptions with frozen time.
 - **Migrations:** upgrade from an empty database, downgrade, `alembic check`.
 
@@ -202,7 +204,7 @@ e2e/run.sh                         # Linux, macOS, Git Bash and CI
 SKIP_BUILD=1 e2e/run.sh --include smoke
 ```
 
-The suite has **50 tests** in `e2e/tests/` (auth, onboarding, diary, Antonia, scanner, products, profile). They run on an iPhone-like Chromium context (390x844, touch, uk-UA, Europe/Kyiv). The runner applies the migrations to `TEST_DATABASE_URL`, starts the backend with one uvicorn worker serving the built frontend, and starts a fake AI server (`e2e/mock_ai`). Each test creates its own user over the API and deletes it afterwards. Results (`log.html`, `report.html`, `output.xml`, screenshots) go to `e2e/results/`, which is git-ignored. On Windows the first run creates `e2e/.venv` (Python 3.13) and downloads Chromium.
+The suite has **50 tests** in `e2e/tests/` (auth, onboarding, diary, Antonia, scanner, products, profile). Every test name contains "should" (checked by `e2e/scripts/check_test_names.py`), and the app exposes `data-testid` hooks for the selectors. They run on an iPhone-like Chromium context (390x844, touch, uk-UA, Europe/Kyiv). The runner applies the migrations to `TEST_DATABASE_URL`, starts the backend with one uvicorn worker serving the built frontend, and starts a fake AI server (`e2e/mock_ai`). Each test creates its own user over the API and deletes it afterwards. Results (`log.html`, `report.html`, `output.xml`, screenshots) go to `e2e/results/`, which is git-ignored. On Windows the first run creates `e2e/.venv` (Python 3.13, because some Windows policies block the gRPC binaries of newer Pythons) and downloads Chromium.
 
 The Anthropic and Gemini SDKs honour `ANTHROPIC_BASE_URL` and `GOOGLE_GEMINI_BASE_URL`, so the mock needs no production code. Open Food Facts is made unreachable with a dead `HTTPS_PROXY`, and the scanner is driven with barcode PNGs picked from the gallery.
 
@@ -210,9 +212,11 @@ The Anthropic and Gemini SDKs honour `ANTHROPIC_BASE_URL` and `GOOGLE_GEMINI_BAS
 
 ```bash
 cd frontend
-npm run lint
+npm run lint                     # oxlint, must exit 0
 npm run build                    # type-checks with tsc, then builds
 ```
+
+The frontend has no unit tests: the Robot Framework suite drives the real UI.
 
 ## Project structure
 
@@ -228,12 +232,20 @@ npm run build                    # type-checks with tsc, then builds
 │   │   └── main.py        # app factory, SPA serving, scheduler
 │   ├── alembic/           # database migrations
 │   └── tests/             # pytest suite (PostgreSQL)
-├── e2e/                   # Robot Framework suite, mock AI server, run scripts
+├── e2e/
+│   ├── tests/             # Robot Framework suites (*.robot)
+│   ├── resources/         # shared keywords
+│   ├── mock_ai/           # fake Anthropic and Gemini API server
+│   ├── libraries/         # Python test data helpers
+│   ├── scripts/           # check_test_names.py (the "should" rule)
+│   └── run.ps1, run.sh    # local and CI runners
 ├── frontend/
 │   └── src/
 │       ├── api/           # typed API client and React Query hooks
 │       ├── pages/         # Diary, Goals, Stats, Products, Profile, Onboarding, Auth, ...
+│       ├── components/    # shell, logo, shared UI (Sheet, Modal, inputs)
 │       ├── features/      # Antonia chat, scanner, diary cards, goals, AI setup, composer
+│       ├── lib/           # overlay.ts (scroll lock, Back button), dragToClose.ts, theme, dates
 │       ├── i18n/          # uk.ts and en.ts dictionaries
 │       └── sw.ts          # service worker (push notifications, offline cache)
 ├── deploy/                # production compose, Caddyfile, server bootstrap, release and backup scripts
@@ -257,16 +269,16 @@ flowchart LR
     H -->|no| RB["↩️ Automatic rollback<br/>to the previous image"]
 ```
 
-- **CI** runs on every push and pull request: the backend tests with a coverage floor and a migration check against PostgreSQL, the frontend lint and type-checked build, the Robot Framework E2E suite (its report is uploaded as an artifact), and a Docker image build.
-- **Deploy** is manual. In GitHub go to **Actions → Deploy → Run workflow**. Nothing ships unless the full CI passes first.
-- **Production** is one Linux VM running Docker Compose with three containers: the app, PostgreSQL and Caddy with automatic HTTPS. Migrations run when the app starts, and the database is backed up daily, keeping the last 14 dumps.
+- **CI** runs on every push and pull request as four jobs: `backend` (migrations, `alembic check`, pytest with a 95% coverage floor), `frontend` (lint and type-checked build), `e2e` (the Robot Framework suite; the `e2e-results` artifact holds the log, report and screenshots) and `docker` (image build).
+- **Deploy** is manual. In GitHub go to **Actions → Deploy → Run workflow**. It runs all four CI jobs first and builds and ships the image only if every one passes. The owner then approves the `production` environment.
+- **Production** is one Linux VM (Azure) running Docker Compose with three containers: the app, PostgreSQL and Caddy with automatic HTTPS. The live instance is at [calorize.ntaviouk.xyz](https://calorize.ntaviouk.xyz); old hostnames can be redirected to it with `REDIRECT_DOMAINS`. Migrations run when the app starts, and the database is backed up daily, keeping the last 14 dumps.
 
 The step-by-step guide (creating the VM, the deploy key, GitHub secrets, backups and restore, costs) is in [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md).
 
 ## Your data
 
 - **Export.** Profile → Data → *Download my data* gives you everything as `calorize-data.json`: profile, diary, weight, water, workouts, measurements, custom products and the facts Antonia remembers.
-- **Import.** The same file can be imported back, into this or another Calorize instance. Exact duplicates are skipped.
+- **Import.** The same file can be imported back, into this or another Calorize instance. Exact duplicates are skipped. The profile section keeps the key `mira_intro_seen_at`: the file format mirrors a third-party app's export, so its keys are never renamed.
 - **Delete.** Deleting the account removes all of the user's data.
 - **AI keys.** Stored encrypted. Requests to Claude or Gemini are sent with the user's own key, straight from the server.
 

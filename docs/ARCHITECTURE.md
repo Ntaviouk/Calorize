@@ -7,7 +7,7 @@ assistant **"Antonia"** powered by the user's own API key for **Anthropic Claude
 
 | Layer | Choice |
 |---|---|
-| Backend | Python 3.15, FastAPI, SQLAlchemy 2.x (sync, `Mapped[]` style), Alembic, **PostgreSQL** (only supported database; psycopg 3 driver, `DATABASE_URL=postgresql+psycopg://...`; timestamps are `timestamptz` in UTC, JSON columns are `JSONB`) |
+| Backend | Python 3.13 (CI and Docker; the owner's local venv runs 3.15), FastAPI, SQLAlchemy 2.x (sync, `Mapped[]` style), Alembic, **PostgreSQL** (only supported database; psycopg 3 driver, `DATABASE_URL=postgresql+psycopg://...`; timestamps are `timestamptz` in UTC, JSON columns are `JSONB`) |
 | Auth | Email+password (argon2 via `pwdlib`) and Google Sign-In (Google Identity Services ID token verified with `google-auth`). Session = JWT (HS256) in an httpOnly cookie `calorize_session`, SameSite=Lax, 30 days; the `Secure` flag follows `COOKIE_SECURE` (set it to `true` in production behind HTTPS) |
 | AI | Two providers, chosen per user: `anthropic` SDK (Messages API, manual tool-use loop) and `google-genai` SDK (Gemini `generate_content`, manual function-calling loop). Per-user keys, one per provider (stored Fernet-encrypted). Tools are defined once and converted per provider |
 | Barcodes / catalog | Local `products` table (seeded with common Ukrainian foods) + Open Food Facts (Ukraine) as a remote fallback, results cached locally |
@@ -34,7 +34,8 @@ Dev: backend `uvicorn app.main:app --reload --port 8000` (from `backend/`), fron
    models-list call and stores it encrypted; (3) choose the model from `GET /api/ai/models` — cards with description,
    price hint and a "Recommended" badge, **nothing is preselected**; Continue stays disabled until a model is chosen.
    Required to finish onboarding; changeable later in Profile → AI assistant (`/profile/api-key`: keys for both
-   providers, switch the active provider, change the model).3. **Profile** — sex, birthday, height, current weight, activity level.
+   providers, switch the active provider, change the model).
+3. **Profile** — sex, birthday, height, current weight, activity level.
 4. **Goal** — lose / maintain / gain weight / gain muscle, target weight, pace (calm / confident / fast).
 5. **Plan** — shows kcal/day + macros + ETA ("Твій план"), button → Diary.
 6. **Diary** (home) — log food (search, barcode, create product, or chat with Antonia), water, measurements,
