@@ -198,6 +198,8 @@ def product_dict(p: Product, user_id: int | None = None) -> dict:
         "is_drink": p.is_drink,
         "default_portion_g": p.default_portion_g,
         "source": p.source,
+        "estimated": bool(p.estimated),
+        "source_url": p.source_url,
         "is_mine": user_id is not None and p.owner_user_id == user_id,
         "per100": {k: getattr(p, k) for k in NUTRIENTS},
     }
@@ -212,7 +214,7 @@ def accessible_product(db: Session, user: User, product_id: int) -> Product | No
 
 def create_product(db: Session, user: User, *, title: str, per100: dict, source: str = "user", **kw) -> Product:
     p = Product(
-        owner_user_id=user.id,
+        owner_user_id=None if kw.get("global_") else user.id,
         title=title.strip(),
         title_en=kw.get("title_en"),
         brand=kw.get("brand"),

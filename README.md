@@ -45,7 +45,7 @@ Ukrainian 🇺🇦 · English 🇬🇧
 
 ### Tracking
 - **Food diary.** Breakfast, lunch, dinner and snacks, with calories, protein, fat, carbs, fiber, sugar, sodium and saturated fat for every entry.
-- **Barcode scanner.** Uses the phone camera and looks products up in a local catalog of common Ukrainian foods and then in [Open Food Facts](https://world.openfoodfacts.org) (filtered to Ukraine). If a product is missing, you can photograph its nutrition label and the AI reads it.
+- **Barcode scanner.** Uses the phone camera and looks products up in a local catalog of common Ukrainian foods and then in [Open Food Facts](https://world.openfoodfacts.org) (filtered to Ukraine). If both come up empty (or Open Food Facts has no nutrition data), the AI searches the web for the barcode using your own key (Claude web search or Gemini Google Search grounding) and flags the result as an estimate. Otherwise you can photograph the nutrition label and the AI reads it.
 - **Water.** One-tap portions, a daily goal and **push reminders** throughout the day (Web Push, also on iPhone home-screen apps).
 - **Workouts.** 16 activity types with calorie burn from MET values (`MET × kg × 3.5 / 200 × minutes`), or manual entry.
 - **Weight and body measurements.** Weight history, 10 body measurements, and body-fat estimate (US Navy method).

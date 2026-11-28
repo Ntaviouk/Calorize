@@ -14,6 +14,7 @@ from sqlalchemy import (
     UniqueConstraint,
     event,
 )
+from sqlalchemy import false
 from sqlalchemy.dialects.postgresql import JSONB
 from sqlalchemy.orm import Mapped, mapped_column
 
@@ -118,6 +119,8 @@ class Product(Base):
     saturated_fat: Mapped[float] = mapped_column(Float, default=0)
     default_portion_g: Mapped[Optional[float]] = mapped_column(Float)
     source: Mapped[str] = mapped_column(String(8), default="user")
+    estimated: Mapped[bool] = mapped_column(Boolean, default=False, server_default=false())
+    source_url: Mapped[Optional[str]] = mapped_column(String(1024))
     search_text: Mapped[str] = mapped_column(Text, default="")
     created_at: Mapped[dt.datetime] = mapped_column(TSTZ, default=utcnow)
 

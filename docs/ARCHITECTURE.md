@@ -78,7 +78,7 @@ food_noise_tested_at, onboarded_at, onboarding_step, theme 'dark'|'light', creat
 
 `products`(id, owner_user_id null = global, title, title_en null, brand null, barcode null indexed, category,
 is_drink, per-100 g: calories, proteins, fats, carbohydrates, fiber, sugar, added_sugar, sodium (mg), saturated_fat,
-default_portion_g null, source 'seed'|'off'|'user'|'ai', created_at)
+default_portion_g null, source 'seed'|'off'|'user'|'ai', estimated bool (true = found by AI web search, unverified), source_url null, created_at)
 
 `food_intake`(id, user_id, date, meal 1=breakfast 2=lunch 3=dinner 4=snack, product_id null, product (title snapshot),
 category, approximate bool, is_drink, grams, calories, proteins, fats, carbohydrates, fiber, sugar, added_sugar,
@@ -147,11 +147,11 @@ Cyrillic search (matched with `LIKE`, backed by a `pg_trgm` GIN index created by
 - `DELETE /api/food-entries/{id}` → 204
 
 ### Products / barcode
-- `Product = {id, title, title_en, brand, barcode, category, is_drink, default_portion_g, source, is_mine, per100: Nutrients}`
+- `Product = {id, title, title_en, brand, barcode, category, is_drink, default_portion_g, source, estimated, source_url, is_mine, per100: Nutrients}` (`estimated` is true for web-search results; the UI shows a note and links `source_url`)
 - `GET /api/products/search?q=&limit=20` → `Product[]` (user's own first, then global; if < 5 local hits, also Open Food Facts Ukraine, cached)
-- `GET /api/products/barcode/{code}` → `Product` | 404 `not_found`
+- `GET /api/products/barcode/{code}` → `Product` | 404 `{detail: "not_found", hint: {title, brand, category, is_drink, quantity}|null}`. Lookup chain (`services/barcode_lookup.py`): (1) local DB (own products first, then global; verified before AI estimates); (2) Open Food Facts (`services/off.py`, one request to world.openfoodfacts.org, 6 s, fails soft). Name fallback uk → name → en → ru → generic_name(_uk) → "category + brand". The record counts as complete when it has a real name and energy (kcal/kJ), or belongs to an explicit zero-calorie category (water, plain tea/coffee); complete records are cached as global `source='off'`; incomplete ones are not cached and only feed the hint; (3) AI web lookup (`ai/barcode_web.py`), only when the user has an active provider key + model: Claude uses the `web_search` server tool (`max_uses` 5, `pause_turn` continued; Haiku gets the basic `web_search_20250305`), Gemini uses Google Search grounding; the model returns JSON that is parsed defensively and range-checked (0–900 kcal, macros ≤ ~105 g, low confidence rejected). Success → global product `source='ai'`, `estimated=true`; the whole step is capped at ~40 s. AI errors/timeouts never fail the scan (logged, treated as not found). In-memory negative cache: a "not found" answer blocks another AI lookup of that barcode for 24 h, an error for 10 min (per user). (4) otherwise 404 with the OFF hint.
 - `GET /api/products/mine` → `Product[]`; `POST /api/products` `{title, barcode?, brand?, category?, is_drink?, default_portion_g?, per100}` → `Product`; `PATCH`/`DELETE /api/products/{id}` (own only)
-- `POST /api/products/from-photo` multipart `image`, optional `barcode` → `Product` (the active provider's vision reads the nutrition label / estimates the dish — Anthropic structured outputs or Gemini `response_mime_type=application/json` + `response_schema`; 402 `no_api_key` without a key, 402 `no_model` without a chosen model)
+- `POST /api/products/from-photo` multipart `image`, optional `barcode`, optional `hint` (name hint for the model) → `Product` (with a `barcode` the product is saved **globally** and replaces a web estimate for that barcode; without one it stays private; manual `POST /api/products` with a barcode is private to the user) (the active provider's vision reads the nutrition label / estimates the dish — Anthropic structured outputs or Gemini `response_mime_type=application/json` + `response_schema`; 402 `no_api_key` without a key, 402 `no_model` without a chosen model)
 
 ### Water, weight, measurements, workouts, peptides
 - `POST /api/water` `{date, ml}` → `{id, date, logged_at, ml}`; `DELETE /api/water/{id}`; `GET /api/water/{date}` → `{logs, water_ml, drinks_ml, total_ml, goal_ml}`

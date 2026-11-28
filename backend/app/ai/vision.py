@@ -41,9 +41,14 @@ INSTRUCTION = (
 )
 
 
-def product_from_photo(provider: str, client, model: str, image: bytes, media_type: str) -> dict:
+def product_from_photo(
+    provider: str, client, model: str, image: bytes, media_type: str, hint: str | None = None
+) -> dict:
+    instruction = INSTRUCTION
+    if hint:
+        instruction += f" The product is probably: {hint[:200]}."
     if provider == "gemini":
-        return gemini.product_from_photo(client, model, image, media_type, INSTRUCTION, PRODUCT_SCHEMA)
+        return gemini.product_from_photo(client, model, image, media_type, instruction, PRODUCT_SCHEMA)
     try:
         resp = ai_client.create_message(
             client,
@@ -62,7 +67,7 @@ def product_from_photo(provider: str, client, model: str, image: bytes, media_ty
                                 "data": base64.standard_b64encode(image).decode(),
                             },
                         },
-                        {"type": "text", "text": INSTRUCTION},
+                        {"type": "text", "text": instruction},
                     ],
                 }
             ],

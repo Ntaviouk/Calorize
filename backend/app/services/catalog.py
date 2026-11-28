@@ -66,7 +66,8 @@ def search(db: Session, user: User, q: str, limit: int = 20) -> list[Product]:
     return local[:limit]
 
 
-def by_barcode(db: Session, user: User, code: str) -> Product | None:
+def by_barcode_local(db: Session, user: User, code: str) -> Product | None:
+    """The user's own product with this barcode first, then global ones (verified before AI estimates)."""
     rows = list(
         db.scalars(
             select(Product).where(
@@ -74,12 +75,7 @@ def by_barcode(db: Session, user: User, code: str) -> Product | None:
             )
         )
     )
-    if rows:
-        rows.sort(key=lambda p: 0 if p.owner_user_id == user.id else 1)
-        return rows[0]
-    mapped = off.fetch_barcode(code)
-    if not mapped:
+    if not rows:
         return None
-    p = cache_off_product(db, mapped)
-    db.commit()
-    return p
+    rows.sort(key=lambda p: (0 if p.owner_user_id == user.id else 1, 1 if p.estimated else 0, p.id))
+    return rows[0]
