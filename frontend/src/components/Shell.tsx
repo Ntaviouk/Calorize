@@ -7,7 +7,7 @@ import { useLogout } from '../api/hooks'
 import { usePrefs, currentTheme } from '../lib/theme'
 import { AppUiProvider } from '../features/AppUi'
 import { Composer } from '../features/Composer'
-import { MiraSheet } from '../features/mira/Chat'
+import { AntoniaSheet } from '../features/antonia/Chat'
 const ScannerHost = lazy(() => import('../features/scanner/ScannerHost').then((m) => ({ default: m.ScannerHost })))
 import { Logo } from './Logo'
 import { todayISO } from '../lib/date'
@@ -153,7 +153,7 @@ function ShellInner() {
         <Outlet />
       </main>
       <Drawer open={drawer} onClose={() => setDrawer(false)} />
-      <MiraSheet />
+      <AntoniaSheet />
       {showComposer && <Composer date={date} />}
       <Suspense fallback={null}><ScannerHost date={date} /></Suspense>
     </div>

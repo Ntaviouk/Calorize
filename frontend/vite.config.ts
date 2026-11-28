@@ -17,7 +17,7 @@ export default defineConfig({
       manifest: {
         name: 'Calorize',
         short_name: 'Calorize',
-        description: 'Calorie tracker with AI assistant Mira',
+        description: 'Calorie tracker with AI assistant Antonia',
         theme_color: '#0c1d18',
         background_color: '#0c1d18',
         display: 'standalone',

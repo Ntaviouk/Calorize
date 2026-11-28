@@ -6,7 +6,7 @@
 
 **A calorie and nutrition tracker for Ukraine, with an AI assistant that logs your meals for you.**
 
-Tell Mira what you ate, snap a photo of your plate or scan a barcode, and Calorize fills in your diary.
+Tell Antonia what you ate, snap a photo of your plate or scan a barcode, and Calorize fills in your diary.
 
 [![CI](https://github.com/Ntaviouk/Calorize/actions/workflows/ci.yml/badge.svg)](https://github.com/Ntaviouk/Calorize/actions/workflows/ci.yml)
 ![Python](https://img.shields.io/badge/Python-3.13-3776AB?logo=python&logoColor=white)
@@ -36,12 +36,12 @@ Ukrainian 🇺🇦 · English 🇬🇧
 
 ## Features
 
-### Mira, the AI assistant
-- **Log food in plain language.** Write "two eggs and a toast for breakfast" and Mira finds the products in the catalog, works out the portions and adds them to the right meal.
-- **Photo recognition.** Send a picture of a dish and Mira estimates what is on the plate and how much, and tells you that the portion is an estimate.
-- **More than food.** Mira also logs water, weight, workouts and body measurements, and answers questions about your own numbers ("why did my weight go up this week?").
+### Antonia, the AI assistant
+- **Log food in plain language.** Write "two eggs and a toast for breakfast" and Antonia finds the products in the catalog, works out the portions and adds them to the right meal.
+- **Photo recognition.** Send a picture of a dish and Antonia estimates what is on the plate and how much, and tells you that the portion is an estimate.
+- **More than food.** Antonia also logs water, weight, workouts and body measurements, and answers questions about your own numbers ("why did my weight go up this week?").
 - **Bring your own key.** Each user connects their own **Anthropic Claude** or **Google Gemini** key and picks the model. Gemini has a free tier. Keys are stored encrypted and never shown in full again.
-- **Stays on topic.** Mira only does Calorize things and politely declines everything else. It does not give medical diagnoses.
+- **Stays on topic.** Antonia only does Calorize things and politely declines everything else. It does not give medical diagnoses.
 
 ### Tracking
 - **Food diary.** Breakfast, lunch, dinner and snacks, with calories, protein, fat, carbs, fiber, sugar, sodium and saturated fat for every entry.
@@ -78,7 +78,7 @@ flowchart LR
 ```
 
 - **One service.** FastAPI serves both the REST API under `/api` and the built React app, so production is a single container behind a reverse proxy.
-- **Mira** runs a tool-use loop on the server. The model can call 14 tools (search products, create a product, add, edit or delete diary entries, log water, weight, workouts and measurements, read stats and the plan, remember facts about you). Each tool call becomes a confirmation card in the chat ("Dinner +1 · Show in diary").
+- **Antonia** runs a tool-use loop on the server. The model can call 14 tools (search products, create a product, add, edit or delete diary entries, log water, weight, workouts and measurements, read stats and the plan, remember facts about you). Each tool call becomes a confirmation card in the chat ("Dinner +1 · Show in diary").
 - **Calculations** live in one place, `backend/app/services/calc.py`. The frontend never recomputes the plan.
 - **"Today"** always means the user's local day in their time zone (Europe/Kyiv by default), not the server's.
 
@@ -188,7 +188,7 @@ npm run build                    # type-checks with tsc, then builds
 .
 ├── backend/
 │   ├── app/
-│   │   ├── ai/            # Mira: tool-use loop, tools, prompts, Claude and Gemini providers
+│   │   ├── ai/            # Antonia: tool-use loop, tools, prompts, Claude and Gemini providers
 │   │   ├── routers/       # FastAPI routes: auth, profile, diary, products, tracking, chat, data, ...
 │   │   ├── services/      # calc (BMR/TDEE/macros), catalog, Open Food Facts, export/import, push
 │   │   ├── seed/          # built-in catalog of common Ukrainian foods
@@ -200,7 +200,7 @@ npm run build                    # type-checks with tsc, then builds
 │   └── src/
 │       ├── api/           # typed API client and React Query hooks
 │       ├── pages/         # Diary, Goals, Stats, Products, Profile, Onboarding, Auth, ...
-│       ├── features/      # Mira chat, scanner, diary cards, goals, AI setup, composer
+│       ├── features/      # Antonia chat, scanner, diary cards, goals, AI setup, composer
 │       ├── i18n/          # uk.ts and en.ts dictionaries
 │       └── sw.ts          # service worker (push notifications, offline cache)
 ├── deploy/                # production compose, Caddyfile, server bootstrap, release and backup scripts
@@ -232,7 +232,7 @@ The step-by-step guide (creating the VM, the deploy key, GitHub secrets, backups
 
 ## Your data
 
-- **Export.** Profile → Data → *Download my data* gives you everything as `calorize-data.json`: profile, diary, weight, water, workouts, measurements, custom products and the facts Mira remembers.
+- **Export.** Profile → Data → *Download my data* gives you everything as `calorize-data.json`: profile, diary, weight, water, workouts, measurements, custom products and the facts Antonia remembers.
 - **Import.** The same file can be imported back, into this or another Calorize instance. Exact duplicates are skipped.
 - **Delete.** Deleting the account removes all of the user's data.
 - **AI keys.** Stored encrypted. Requests to Claude or Gemini are sent with the user's own key, straight from the server.
@@ -241,6 +241,6 @@ The step-by-step guide (creating the VM, the deploy key, GitHub secrets, backups
 
 | Document | What's inside |
 |---|---|
-| [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) | Stack, user flow, calculations, data model, export format, full REST API contract, Mira design |
+| [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) | Stack, user flow, calculations, data model, export format, full REST API contract, Antonia design |
 | [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md) | Production setup on a VM, GitHub Actions configuration, operations, backups |
 | [CLAUDE.md](CLAUDE.md) | Conventions and gotchas for AI coding agents working on this repo |

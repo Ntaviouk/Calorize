@@ -1,4 +1,4 @@
-"""Domain operations shared by REST routers and Mira's tools. Everything is user-scoped."""
+"""Domain operations shared by REST routers and Antonia's tools. Everything is user-scoped."""
 from datetime import date, datetime, timedelta, timezone
 from zoneinfo import ZoneInfo
 

@@ -1,4 +1,4 @@
-"""Mira chat loop against a fake Anthropic client (no network)."""
+"""Antonia chat loop against a fake Anthropic client (no network)."""
 from datetime import date, datetime
 from zoneinfo import ZoneInfo
 
@@ -59,7 +59,7 @@ class FakeClient:
 
 
 @pytest.fixture()
-def mira(client, user, monkeypatch):
+def antonia(client, user, monkeypatch):
     setup_profile(client)
     monkeypatch.setattr(ai_client, "validate_api_key", lambda k: True)
     assert client.put("/api/me/api-key", json={"provider": "anthropic", "api_key": "fake-placeholder-key-0000"}).status_code == 200
@@ -86,9 +86,9 @@ def test_chat_requires_key(client, user):
     assert r.status_code == 402 and r.json()["detail"] == "no_api_key"
 
 
-def test_chat_add_food_tool_loop(client, mira):
+def test_chat_add_food_tool_loop(client, antonia):
     buck = client.get("/api/products/search", params={"q": "гречка"}).json()[0]
-    fake = mira([
+    fake = antonia([
         Resp("tool_use", [
             text("Шукаю."),
             tool_use("toolu_1", "search_products", query="гречка"),
@@ -147,8 +147,8 @@ def test_chat_add_food_tool_loop(client, mira):
     assert client.get("/api/chat/messages").json() == []
 
 
-def test_chat_tool_error_is_reported_to_model(client, mira):
-    fake = mira([
+def test_chat_tool_error_is_reported_to_model(client, antonia):
+    fake = antonia([
         Resp("tool_use", [tool_use("t1", "delete_food_entry", id=999999)]),
         Resp("end_turn", [text("Не знайшла такого запису.")]),
     ])
@@ -158,7 +158,7 @@ def test_chat_tool_error_is_reported_to_model(client, mira):
     assert result["is_error"] is True and "not found" in result["content"]
 
 
-def test_chat_cannot_touch_other_users_entries(client, mira, monkeypatch):
+def test_chat_cannot_touch_other_users_entries(client, antonia, monkeypatch):
     from tests.conftest import register
 
     e = client.post("/api/food-entries", json={"date": TODAY, "meal": 1, "grams": 10, "product": "mine", "calories": 10}).json()
@@ -179,8 +179,8 @@ def test_chat_cannot_touch_other_users_entries(client, mira, monkeypatch):
     assert client.get(f"/api/diary/{TODAY}").json()["totals"]["calories"] == 10
 
 
-def test_chat_image_and_refusal(client, mira):
-    fake = mira([Resp("refusal", [])])
+def test_chat_image_and_refusal(client, antonia):
+    fake = antonia([Resp("refusal", [])])
     r = client.post(
         "/api/chat", data={"text": "", "date": TODAY}, files={"image": ("p.jpg", JPEG, "image/jpeg")}
     )
@@ -197,17 +197,17 @@ def test_chat_image_and_refusal(client, mira):
     assert client.post("/api/chat", data={"text": ""}).status_code == 422
 
 
-def test_chat_api_errors_map_to_400(client, mira):
+def test_chat_api_errors_map_to_400(client, antonia):
     req = httpx2.Request("POST", "https://api.anthropic.com/v1/messages")
     resp = httpx2.Response(401, request=req, json={"error": {"type": "authentication_error", "message": "invalid x-api-key"}})
-    mira([anthropic.AuthenticationError("invalid x-api-key", response=resp, body=None)])
+    antonia([anthropic.AuthenticationError("invalid x-api-key", response=resp, body=None)])
     r = client.post("/api/chat", data={"text": "hi", "date": TODAY})
     assert r.status_code == 400 and r.json()["detail"].startswith("ai_error:")
     assert client.get("/api/chat/messages").json() == []  # failed turn leaves no trace
 
 
-def test_save_and_list_memory_via_chat(client, mira):
-    mira([
+def test_save_and_list_memory_via_chat(client, antonia):
+    antonia([
         Resp("tool_use", [tool_use("t1", "save_memory_fact", fact="Не їсть глютен")]),
         Resp("end_turn", [text("Запам'ятала.")]),
     ])

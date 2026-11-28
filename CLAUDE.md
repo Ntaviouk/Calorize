@@ -4,7 +4,7 @@ Guidance for AI coding agents working in this repository. Read this first, then 
 
 ## Project
 
-Calorize is a calorie tracker for Ukraine (UI in Ukrainian and English) with an AI assistant, Mira, that runs on each
+Calorize is a calorie tracker for Ukraine (UI in Ukrainian and English) with an AI assistant, Antonia, that runs on each
 user's own Claude or Gemini API key.
 
 - **Backend:** FastAPI + SQLAlchemy 2 + Alembic + PostgreSQL, in `backend/`.
@@ -56,7 +56,7 @@ npm run build     # tsc -b + vite build, must have zero TypeScript errors
 - In tests, compute today with `datetime.now(ZoneInfo("Europe/Kyiv")).date()`, never `date.today()`. CI runs in UTC, so
   `date.today()` made tests fail between 00:00 and 02:00 Kyiv time.
 
-### AI (Mira)
+### AI (Antonia)
 - Claude uses the official `anthropic` SDK and Gemini uses the official `google-genai` SDK. Never call either with raw
   HTTP. Before changing Claude code, load the `claude-api` skill and follow its patterns (model IDs, tool use, refusal
   handling). For Gemini, check signatures in the installed package source instead of guessing them.

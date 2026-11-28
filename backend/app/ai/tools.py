@@ -1,4 +1,4 @@
-"""Mira's tools: strict JSON-schema definitions + executors that act on the user's own data."""
+"""Antonia's tools: strict JSON-schema definitions + executors that act on the user's own data."""
 from collections import defaultdict
 from datetime import date
 

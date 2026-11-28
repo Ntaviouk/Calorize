@@ -10,10 +10,10 @@ import { Skeleton } from '../../components/ui'
 import { closeOverlaysThen, useOverlay } from '../../lib/overlay'
 import { useDragToClose } from '../../lib/dragToClose'
 
-export function MiraAvatar({ size = 40 }: { size?: number }) {
+export function AntoniaAvatar({ size = 40 }: { size?: number }) {
   return (
     <div className="font-display flex shrink-0 items-center justify-center rounded-full border border-sel/30 font-semibold text-sel" style={{ width: size, height: size, fontSize: size * 0.46, background: 'linear-gradient(160deg, var(--accent-d), var(--accent-dd))', color: '#e3cb93' }} aria-hidden>
-      MI
+      AN
     </div>
   )
 }
@@ -69,7 +69,7 @@ const Bubble = memo(function Bubble({ m, onNavigate }: { m: ChatMessage; onNavig
   }
   return (
     <div className="flex items-end gap-3">
-      <MiraAvatar size={29} />
+      <AntoniaAvatar size={29} />
       <div className="min-w-0 max-w-[85%] space-y-3">
         {m.text && <div className="whitespace-pre-wrap rounded-card rounded-bl-md border border-line bg-field px-5 py-4 text-[14px] leading-relaxed">{m.text}</div>}
         {m.actions?.map((a, i) => (
@@ -83,7 +83,7 @@ const Bubble = memo(function Bubble({ m, onNavigate }: { m: ChatMessage; onNavig
 function Typing() {
   return (
     <div className="flex items-end gap-3" aria-live="polite">
-      <MiraAvatar size={29} />
+      <AntoniaAvatar size={29} />
       <div className="flex gap-1.5 rounded-card rounded-bl-md border border-line bg-field px-5 py-5">
         {[0, 1, 2].map((i) => (
           <span key={i} className="h-2.5 w-2.5 rounded-full bg-muted" style={{ animation: `dot 1.2s ${i * 0.2}s infinite` }} />
@@ -123,7 +123,7 @@ export function ChatList({ onNavigate, scrollRef }: { onNavigate: () => void; sc
     <div className="space-y-5">
       {msgs.length === 0 && !pending && (
         <div className="flex items-end gap-3">
-          <MiraAvatar size={29} />
+          <AntoniaAvatar size={29} />
           <div className="rounded-card rounded-bl-md border border-line bg-field px-5 py-4 text-[14px] leading-relaxed">{t('chat.empty')}</div>
         </div>
       )}
@@ -155,18 +155,18 @@ export function ClearButton() {
   )
 }
 
-export function MiraSheet() {
-  const { sheetOpen, closeMira } = useAppUi()
-  useOverlay(sheetOpen, closeMira)
+export function AntoniaSheet() {
+  const { sheetOpen, closeAntonia } = useAppUi()
+  useOverlay(sheetOpen, closeAntonia)
   if (!sheetOpen) return null
-  return <MiraSheetView onClose={closeMira} />
+  return <AntoniaSheetView onClose={closeAntonia} />
 }
 
-function MiraSheetView({ onClose }: { onClose: () => void }) {
+function AntoniaSheetView({ onClose }: { onClose: () => void }) {
   const { t } = useTranslation()
   const { sheetRef, overlayRef, bodyRef, handleProps } = useDragToClose(onClose)
   return (
-    <div className="fixed inset-0 z-[50] flex items-end justify-center" role="dialog" aria-modal="true" aria-label="Mira AI">
+    <div className="fixed inset-0 z-[50] flex items-end justify-center" role="dialog" aria-modal="true" aria-label="Antonia AI">
       <div ref={overlayRef} className="anim-fade absolute inset-0 bg-overlay" onClick={onClose} />
       <div ref={sheetRef} className="anim-sheet relative flex w-full max-w-[365px] flex-col rounded-t-[28px] border border-b-0 border-line bg-card" style={{ height: 'calc(100dvh - env(safe-area-inset-top) - 64px)' }}>
         <div className="shrink-0 touch-none select-none" {...handleProps}>
@@ -174,7 +174,7 @@ function MiraSheetView({ onClose }: { onClose: () => void }) {
             <div className="h-1 w-10 rounded-full bg-fg/20" />
           </div>
           <div className="flex items-center gap-3 px-5 pb-3">
-            <MiraAvatar size={42} />
+            <AntoniaAvatar size={42} />
             <h2 className="font-display flex-1 text-[24px] font-semibold leading-tight">{t('chat.title')}</h2>
             <ClearButton />
             <button onClick={onClose} className="flex h-10 items-center gap-1.5 rounded-full border border-line2 px-3.5 text-[13px] font-semibold transition-colors active:bg-card2">

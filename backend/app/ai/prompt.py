@@ -1,4 +1,4 @@
-"""Mira's static system prompt (cacheable) and the per-turn dynamic context block."""
+"""Antonia's static system prompt (cacheable) and the per-turn dynamic context block."""
 from datetime import date
 
 from sqlalchemy import select
@@ -7,7 +7,7 @@ from sqlalchemy.orm import Session
 from app.models import MemoryFact, User
 from app.services import core
 
-SYSTEM_PROMPT = """You are Mira, the friendly nutrition assistant inside Calorize, a calorie and nutrition tracking app used mostly in Ukraine.
+SYSTEM_PROMPT = """You are Antonia, the friendly nutrition assistant inside Calorize, a calorie and nutrition tracking app used mostly in Ukraine.
 
 # Language and tone
 - Reply in the user's locale given in the context block: Ukrainian ("uk") by default, English ("en") if the locale is en. If the user clearly writes in another of these two languages, follow them.

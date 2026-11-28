@@ -90,7 +90,7 @@ export function Composer({ date }: { date?: string }) {
             value={listening && !text ? t('composer.listening') : text}
             onChange={(e) => setText(e.target.value)}
             placeholder={placeholders[idx % placeholders.length]}
-            aria-label="Mira"
+            aria-label="Antonia"
             enterKeyHint="send"
             className="min-w-0 flex-1 bg-transparent text-[16px] outline-none"
           />

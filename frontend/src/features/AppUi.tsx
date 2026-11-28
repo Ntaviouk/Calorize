@@ -15,14 +15,14 @@ export interface Pending {
 }
 interface Ctx {
   sheetOpen: boolean
-  openMira: () => void
-  closeMira: () => void
+  openAntonia: () => void
+  closeAntonia: () => void
   scannerOpen: boolean
   openScanner: () => void
   closeScanner: () => void
   pending: Pending | null
   sending: boolean
-  /** Sends a message to Mira. Optionally opens the bottom sheet. */
+  /** Sends a message to Antonia. Optionally opens the bottom sheet. */
   send: (p: { text: string; image?: Blob | null; date?: string; openSheet?: boolean }) => Promise<void>
 }
 const AppUi = createContext<Ctx>(null as unknown as Ctx)
@@ -49,8 +49,8 @@ export function AppUiProvider({ children, isChatPage }: { children: ReactNode; i
     setScannerOpen(false)
   }
 
-  const openMira = useCallback(() => setSheetOpen(true), [])
-  const closeMira = useCallback(() => setSheetOpen(false), [])
+  const openAntonia = useCallback(() => setSheetOpen(true), [])
+  const closeAntonia = useCallback(() => setSheetOpen(false), [])
   const openScanner = useCallback(() => setScannerOpen(true), [])
   const closeScanner = useCallback(() => setScannerOpen(false), [])
 
@@ -93,8 +93,8 @@ export function AppUiProvider({ children, isChatPage }: { children: ReactNode; i
   const value = useMemo<Ctx>(
     () => ({
       sheetOpen,
-      openMira,
-      closeMira,
+      openAntonia,
+      closeAntonia,
       scannerOpen,
       openScanner,
       closeScanner,
@@ -102,7 +102,7 @@ export function AppUiProvider({ children, isChatPage }: { children: ReactNode; i
       sending,
       send,
     }),
-    [sheetOpen, scannerOpen, pending, sending, send, openMira, closeMira, openScanner, closeScanner],
+    [sheetOpen, scannerOpen, pending, sending, send, openAntonia, closeAntonia, openScanner, closeScanner],
   )
   return <AppUi.Provider value={value}>{children}</AppUi.Provider>
 }

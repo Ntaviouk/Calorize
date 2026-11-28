@@ -1,4 +1,4 @@
-"""Mira chat: manual tool-use loop on the Anthropic Messages API or Gemini generateContent."""
+"""Antonia chat: manual tool-use loop on the Anthropic Messages API or Gemini generateContent."""
 import base64
 import json
 import uuid

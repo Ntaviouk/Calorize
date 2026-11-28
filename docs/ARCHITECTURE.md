@@ -1,7 +1,7 @@
 # Calorize — architecture & API contract
 
 Calorize is a calorie/nutrition tracker for Ukraine (UI in Ukrainian and English) with an AI
-assistant **"Mira"** powered by the user's own API key for **Anthropic Claude or Google Gemini** (the user picks the provider and the model).
+assistant **"Antonia"** powered by the user's own API key for **Anthropic Claude or Google Gemini** (the user picks the provider and the model).
 
 ## Stack
 
@@ -37,7 +37,7 @@ Dev: backend `uvicorn app.main:app --reload --port 8000` (from `backend/`), fron
    providers, switch the active provider, change the model).3. **Profile** — sex, birthday, height, current weight, activity level.
 4. **Goal** — lose / maintain / gain weight / gain muscle, target weight, pace (calm / confident / fast).
 5. **Plan** — shows kcal/day + macros + ETA ("Твій план"), button → Diary.
-6. **Diary** (home) — log food (search, barcode, create product, or chat with Mira), water, measurements,
+6. **Diary** (home) — log food (search, barcode, create product, or chat with Antonia), water, measurements,
    workouts. `profile.onboarded_at` is set at the end of step 5; until then the app redirects to the
    first unfinished step.
 
@@ -90,7 +90,7 @@ sodium, saturated_fat — **all nutrient values are for the logged portion**, cr
 left_thigh, wrist, neck, biceps — cm, nullable)
 `activity_logs`(id, user_id, date, logged_at, activity_type, duration_minutes, kcal_burned, source 'calculated'|'manual'|'ai', notes)
 `peptide_logs`(id, user_id, logged_at, drug, dose_mg, notes)
-`memory_facts`(id, user_id, fact, created_at)  — "Пам'ять Міри", facts Mira saved about the user
+`memory_facts`(id, user_id, fact, created_at)  — "Пам'ять Антонії", facts Antonia saved about the user
 `chat_messages`(id, user_id, role 'user'|'assistant', provider null (null = legacy anthropic), content JSON (provider-native:
 Anthropic content blocks incl. tool_use/tool_result, or a Gemini `Content` dict `{role, parts}` via pydantic `model_dump`; user rows
 hold text + image file refs), display_text, actions JSON, created_at)
@@ -172,7 +172,7 @@ Cyrillic search (matched with `LIKE`, backed by a `pg_trgm` GIN index created by
 - `POST /api/notifications/test` → sends a test push → `{sent: n}` (400 `no_subscription` if the user has none)
 - Scheduler (every 5 min): for users with water reminders on, within [start_hour, end_hour) local time, if `interval_minutes` passed since last reminder and today's water < goal → push `{title: "Calorize", body: "Час випити води 💧 …", url: "/"}` (localized). Dead subscriptions (404/410) are deleted.
 
-### Mira AI chat
+### Antonia AI chat
 - `GET /api/chat/messages?limit=50` → `ChatMessage[]` where `ChatMessage = {id, role, text, image_url|null, actions: Action[], created_at}`
 - `POST /api/chat` multipart: `text` (may be empty if image), `image?` (jpeg/png/webp ≤ 8 MB), `date` (client's local date), `meal?` → `{messages: ChatMessage[] /* the stored user msg + final assistant msg */, changed: string[] /* e.g. ["diary","water","weight","activities","products","memory","profile"] */}`
 - `DELETE /api/chat/messages` → 204 (clear history)
@@ -180,7 +180,7 @@ Cyrillic search (matched with `LIKE`, backed by a `pg_trgm` GIN index created by
 - `Action = {type: "food_added"|"food_updated"|"food_deleted"|"water_added"|"weight_logged"|"activity_added"|"product_created"|"memory_saved"|"profile_updated", label, date?, meal?, count?}` — rendered as green confirmation cards ("Вечеря +1 · Показати в щоденнику").
 - 402 `{"detail":"no_api_key"}` if the active provider has no key, 402 `{"detail":"no_model"}` if no model is chosen; 400 `{"detail":"ai_error: …"}` on provider errors (invalid key, rate limit/quota, safety block).
 
-#### Mira implementation (backend `app/ai/`)
+#### Antonia implementation (backend `app/ai/`)
 - Provider = `user.ai_provider`, model = `user.ai_model` (both chosen by the user, no default). Same system prompt, tools,
   behaviour, `Action`s and `changed` tags for both providers; at most 8 loop iterations.
 - **Anthropic** (`app/ai/client.py`, `loop._turn_anthropic`): manual tool-use loop on the Messages API (no Managed Agents:
@@ -195,7 +195,7 @@ Cyrillic search (matched with `LIKE`, backed by a `pg_trgm` GIN index created by
   (invalid key, 429 quota/rate limit, safety block -> a polite refusal text).
 - Tools are defined once in `app/ai/tools.py` (`TOOL_DEFS`: name, description, JSON schema) and converted per provider:
   strict Anthropic tools, or Gemini `FunctionDeclaration`s (nullable via `nullable: true`, integer enums folded into the description).
-- `app/ai/providers.py`: provider registry, per-provider keys, model catalogs (static Anthropic, cached live Gemini list) and validation.- System prompt (static → cacheable): Mira is Calorize's nutrition assistant; answers in the user's locale
+- `app/ai/providers.py`: provider registry, per-provider keys, model catalogs (static Anthropic, cached live Gemini list) and validation.- System prompt (static → cacheable): Antonia is Calorize's nutrition assistant; answers in the user's locale
   (Ukrainian by default), short and warm, addresses the user by first name in vocative where natural;
   **only** does in-app things: logging/editing food, water, weight, workouts, measurements, answering questions about
   the user's nutrition data, plan and healthy eating; politely refuses unrelated requests (coding, general chat, etc.);
@@ -216,17 +216,17 @@ Cyrillic search (matched with `LIKE`, backed by a `pg_trgm` GIN index created by
 Routes: `/login`, `/register`, `/onboarding/key`, `/onboarding/profile`, `/onboarding/goal`, `/onboarding/plan`,
 `/` (Diary), `/stats`, `/products`, `/peptides`, `/profile`, `/profile/goals` (Цілі і розрахунки),
 `/profile/memory`, `/profile/notifications`, `/profile/api-key` (AI assistant: provider keys + model), `/profile/data` (export/import/delete), `/chat`
-(full-screen Mira on mobile; also available as a bottom sheet from every page).
+(full-screen Antonia on mobile; also available as a bottom sheet from every page).
 
 Shell (from the screenshots): floating top bar with rounded-square glass buttons — back (on sub-pages), brass sprig
 logo (→ Diary), gear (→ Profile) on the left, hamburger on the right opening a side drawer (sections ВИГЛЯД: Тема;
 ТРЕКІНГ: Щоденник, ШІ аналіз, Статистика; КАТАЛОГ: Продукти, GLP-1/пептиди; plus Профіль, Вийти). Fixed bottom
 composer on main pages: camera button (left) → barcode scanner / food photo; pill input with rotating example
 prompts ("Додай мій протеїновий …", "проаналізуй мій сьогодні…", "Я тренуюсь достатньо?"); green mic button
-(Web Speech API, `uk-UA`/`en-US`). Submitting opens the Mira bottom sheet ("MI" avatar, "Mira AI", trash = clear,
+(Web Speech API, `uk-UA`/`en-US`). Submitting opens the Antonia bottom sheet ("AN" avatar, "Antonia AI", trash = clear,
 "Згорнути").
 
-Overlays (Mira sheet, `Sheet`, `Modal`, drawer, scanner, confirm dialog) share `src/lib/overlay.ts`: a ref-counted body
+Overlays (Antonia sheet, `Sheet`, `Modal`, drawer, scanner, confirm dialog) share `src/lib/overlay.ts`: a ref-counted body
 scroll lock, one history entry per open overlay (browser/iOS/Android Back closes the topmost one), Escape closes the
 topmost, and `closeOverlaysThen(fn)` must be used to navigate from inside or over an overlay. Bottom sheets use
 `src/lib/dragToClose.ts` (drag the handle/header, or pull down the content when it is scrolled to the top).
