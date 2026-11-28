@@ -7,60 +7,101 @@
 @import '@fontsource/manrope/latin-600.css';
 @import '@fontsource/manrope/latin-700.css';
 @import '@fontsource/manrope/latin-800.css';
+@import '@fontsource/cormorant-garamond/cyrillic-500.css';
+@import '@fontsource/cormorant-garamond/cyrillic-600.css';
+@import '@fontsource/cormorant-garamond/cyrillic-700.css';
+@import '@fontsource/cormorant-garamond/latin-500.css';
+@import '@fontsource/cormorant-garamond/latin-600.css';
+@import '@fontsource/cormorant-garamond/latin-700.css';
 @import '@fontsource/jetbrains-mono/cyrillic-500.css';
 @import '@fontsource/jetbrains-mono/latin-500.css';
 
+/* Design tokens. Dark "racing green" is the default, light is "cream paper". Everything in the UI reads these. */
 :root,
 :root[data-theme='dark'] {
-  --bg: #0a0a0a;
-  --card: #1c1c1e;
-  --card2: #232326;
-  --field: #161618;
-  --line: rgba(255, 255, 255, 0.06);
-  --fg: #f5f5f5;
-  --muted: #8e8e93;
-  --glass: rgba(28, 28, 30, 0.78);
-  --overlay: rgba(0, 0, 0, 0.6);
-  --glow-a: rgba(217, 119, 6, 0.16);
-  --glow-b: rgba(56, 120, 200, 0.12);
+  --bg: #0b1411;
+  --card: #111d19;
+  --card2: #172621;
+  --field: #0e1915;
+  --line: rgba(227, 214, 180, 0.08);
+  --line-strong: rgba(227, 214, 180, 0.16);
+  --fg: #ece6d6;
+  --muted: #8c978f;
+  --glass: rgba(17, 29, 25, 0.8);
+  --overlay: rgba(3, 8, 6, 0.65);
+  --accent: #5c9a7b;
+  --accent-d: #2f6b52;
+  --accent-dd: #1d4636;
+  --sel: #c9a96b;
+  --on-accent: #f3eedd;
+  --protein: #8fb3d1;
+  --fat: #d1b06e;
+  --carb: #c99079;
+  --workout: #b5545c;
+  --ok: #6fae8a;
+  --water: #7fa9c4;
+  --plum: #9a86b4;
+  --glow-a: rgba(60, 130, 95, 0.1);
+  --glow-b: rgba(201, 169, 107, 0.06);
   color-scheme: dark;
 }
 :root[data-theme='light'] {
-  --bg: #f4f4f6;
-  --card: #ffffff;
-  --card2: #ebebef;
-  --field: #f1f1f4;
-  --line: rgba(0, 0, 0, 0.08);
-  --fg: #111113;
-  --muted: #6c6c72;
-  --glass: rgba(255, 255, 255, 0.82);
-  --overlay: rgba(0, 0, 0, 0.4);
-  --glow-a: rgba(217, 119, 6, 0.12);
-  --glow-b: rgba(56, 120, 200, 0.08);
+  --bg: #f3efe4;
+  --card: #fbf9f3;
+  --card2: #ebe5d6;
+  --field: #efeadd;
+  --line: rgba(20, 40, 32, 0.1);
+  --line-strong: rgba(20, 40, 32, 0.2);
+  --fg: #14211c;
+  --muted: #5c655f;
+  --glass: rgba(251, 249, 243, 0.85);
+  --overlay: rgba(20, 33, 28, 0.45);
+  --accent: #1f5c43;
+  --accent-d: #1f5c43;
+  --accent-dd: #163f30;
+  --sel: #85682e;
+  --on-accent: #f3eedd;
+  --protein: #3f6f96;
+  --fat: #8a6a22;
+  --carb: #a35a43;
+  --workout: #9b3640;
+  --ok: #2f7a55;
+  --water: #3e7396;
+  --plum: #6f5a92;
+  --glow-a: rgba(31, 92, 67, 0.07);
+  --glow-b: rgba(154, 122, 60, 0.1);
+  --logo-a: #b08d45;
+  --logo-b: #7a5f28;
   color-scheme: light;
 }
 
 @theme inline {
   --font-sans: 'Manrope', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-display: 'Cormorant Garamond', 'Iowan Old Style', Georgia, 'Times New Roman', serif;
   --font-mono: 'JetBrains Mono', ui-monospace, monospace;
   --color-bg: var(--bg);
   --color-card: var(--card);
   --color-card2: var(--card2);
   --color-field: var(--field);
   --color-line: var(--line);
+  --color-line2: var(--line-strong);
   --color-fg: var(--fg);
   --color-muted: var(--muted);
   --color-glass: var(--glass);
-  --color-accent: #f59e0b;
-  --color-accent-d: #d97706;
-  --color-accent-dd: #b45309;
-  --color-sel: #eab308;
-  --color-protein: #38bdf8;
-  --color-fat: #facc15;
-  --color-carb: #34d399;
-  --color-workout: #e11d48;
-  --color-ok: #10b981;
-  --radius-card: 26px;
+  --color-overlay: var(--overlay);
+  --color-accent: var(--accent);
+  --color-accent-d: var(--accent-d);
+  --color-accent-dd: var(--accent-dd);
+  --color-sel: var(--sel);
+  --color-on-accent: var(--on-accent);
+  --color-protein: var(--protein);
+  --color-fat: var(--fat);
+  --color-carb: var(--carb);
+  --color-workout: var(--workout);
+  --color-ok: var(--ok);
+  --color-water: var(--water);
+  --color-plum: var(--plum);
+  --radius-card: 22px;
   --radius-input: 16px;
 }
 
@@ -77,6 +118,7 @@ body {
   background: var(--bg);
   color: var(--fg);
   font-family: var(--font-sans);
+  font-variant-numeric: lining-nums;
   -webkit-font-smoothing: antialiased;
   -webkit-tap-highlight-color: transparent;
   overscroll-behavior-y: none;
@@ -85,6 +127,9 @@ button {
   cursor: pointer;
   font: inherit;
   color: inherit;
+}
+button:disabled {
+  cursor: default;
 }
 input,
 select,
@@ -96,6 +141,9 @@ input::placeholder,
 textarea::placeholder {
   color: var(--muted);
   opacity: 0.7;
+}
+::selection {
+  background: color-mix(in srgb, var(--sel) 35%, transparent);
 }
 /* Keyboard focus ring for buttons/links. Text fields never get the rectangular outline:
    their rounded container shows focus instead (.field-focus / .field-focus-self). */
@@ -113,11 +161,15 @@ textarea:focus {
 }
 .field-focus:focus-within,
 .field-focus-self:focus {
-  box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--color-sel) 55%, transparent);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--color-sel) 70%, transparent);
 }
 select {
   appearance: none;
   -webkit-appearance: none;
+}
+select option {
+  background: var(--card);
+  color: var(--fg);
 }
 input[type='number']::-webkit-inner-spin-button,
 input[type='number']::-webkit-outer-spin-button {
@@ -141,33 +193,105 @@ input[type='number'] {
   scrollbar-width: none;
 }
 
-.page-bg {
-  background:
-    radial-gradient(60% 40% at 10% 0%, var(--glow-a), transparent 70%),
-    radial-gradient(60% 40% at 100% 10%, var(--glow-b), transparent 70%);
+/* Serif display type: titles, section headings and the big numbers. */
+.font-display {
+  font-variant-numeric: lining-nums tabular-nums;
+  letter-spacing: -0.005em;
+}
+.eyebrow {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  color: var(--muted);
 }
 
-.btn-primary {
-  background: linear-gradient(135deg, #d97706, #b45309);
-  color: #fff;
+.page-bg {
+  background:
+    radial-gradient(60% 38% at 8% 0%, var(--glow-a), transparent 70%),
+    radial-gradient(55% 34% at 100% 8%, var(--glow-b), transparent 70%);
+}
+
+/* Primary action: deep green with a brass hairline. */
+.btn-primary,
+.btn-fab {
+  background: linear-gradient(160deg, var(--accent-d), var(--accent-dd));
+  color: var(--on-accent);
   font-weight: 700;
-  border-radius: 18px;
+  border: 1px solid rgba(201, 169, 107, 0.25);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08);
+  transition:
+    transform 0.12s,
+    opacity 0.2s,
+    filter 0.2s;
+}
+.btn-primary {
+  border-radius: 16px;
   padding: 0 22px;
   height: 52px;
-  transition: transform 0.12s, opacity 0.2s;
 }
-.btn-primary:active {
+.btn-fab {
+  display: flex;
+  height: 52px;
+  width: 52px;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  border-radius: 9999px;
+}
+.btn-primary:active,
+.btn-fab:active {
   transform: scale(0.97);
+  filter: brightness(0.92);
 }
-.btn-primary:disabled {
-  opacity: 0.5;
+.btn-primary:disabled,
+.btn-fab:disabled {
+  opacity: 0.45;
 }
 .btn-ghost {
   background: var(--card2);
+  border: 1px solid var(--line);
   font-weight: 700;
-  border-radius: 18px;
+  border-radius: 16px;
   padding: 0 20px;
   height: 52px;
+  transition:
+    transform 0.12s,
+    opacity 0.2s;
+}
+.btn-ghost:active {
+  transform: scale(0.97);
+}
+.btn-ghost:disabled {
+  opacity: 0.45;
+}
+.btn-danger {
+  background: var(--workout);
+  color: #fbf4ec;
+  font-weight: 700;
+  border-radius: 16px;
+  height: 52px;
+}
+
+/* Selectable option card/tile: a hairline until selected, then a brass edge on a faint brass wash. */
+.choice {
+  background: var(--card);
+  border: 1px solid var(--line);
+  transition:
+    border-color 0.15s,
+    background-color 0.15s,
+    transform 0.12s;
+}
+.choice:active {
+  transform: scale(0.985);
+}
+.choice[aria-checked='true'],
+.choice[aria-pressed='true'],
+.choice.on {
+  border-color: var(--sel);
+  background: color-mix(in srgb, var(--sel) 7%, var(--card));
+}
+.choice:disabled {
+  opacity: 0.6;
 }
 
 @keyframes sheet-up {
@@ -245,8 +369,9 @@ input[type='number'] {
 .skeleton {
   background: linear-gradient(90deg, var(--card) 25%, var(--card2) 50%, var(--card) 75%);
   background-size: 200% 100%;
-  animation: shimmer 1.4s infinite;
-  border-radius: 20px;
+  animation: shimmer 1.6s infinite;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-card);
 }
 @media (prefers-reduced-motion: reduce) {
   *,
@@ -254,5 +379,13 @@ input[type='number'] {
   *::after {
     animation-duration: 0.01ms !important;
     transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+  /* keep loading feedback, just calmer */
+  .animate-spin {
+    animation-duration: 1.6s !important;
+  }
+  .skeleton {
+    animation: none !important;
   }
 }
