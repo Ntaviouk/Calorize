@@ -167,14 +167,46 @@ The complete list with comments is in [`backend/.env.example`](backend/.env.exam
 
 ## Testing
 
+### Backend (pytest)
+
 ```bash
 cd backend
-pytest -q
+pytest -q                                              # needs TEST_DATABASE_URL
+pytest -q --cov=app --cov-report=term-missing          # with coverage (CI fails below 95%)
+pytest -q -m "not slow"                                # skip the migration tests
 ```
 
-The backend suite has **65 tests**. They cover the calorie math, auth (including Google sign-in), the diary, the barcode lookup chain (Open Food Facts and AI web search), export and import, the AI tool loop for both Claude and Gemini (with fake clients, so no API calls and no cost), and the time-zone rules. Tests run against the real PostgreSQL database in `TEST_DATABASE_URL` and wipe it before each test.
+The backend suite has **905 tests at 99% coverage of `app/`**. It covers:
 
-Frontend checks:
+- **Authorization:** every protected endpoint answers 401 without a session, and user B gets 404 on user A's ids and never sees A's data in lists, search, export or chat images.
+- **Auth:** cookie attributes (httpOnly, SameSite=Lax, 30 days, Secure when configured), expired, forged and unsigned JWTs, password hashing and key encryption.
+- **Validation:** boundary tables for every payload (422 for bad values, 200 at the exact limits).
+- **Calculations:** BMR, TDEE, kcal per goal and pace, macros, BMI, body fat, MET and the plan with missing profile fields.
+- **Export and import:** a full round trip into a fresh account must match, and the top-level keys are checked against `docs/ARCHITECTURE.md`.
+- **AI:** the real Anthropic SDK talks to a scripted fake HTTP transport (error mapping for 401, 429, 5xx and timeouts, history replay unchanged), Gemini uses a fake client, and every tool is checked for its action card and `changed` tag.
+- **Water reminders:** time windows, time zones, DST, intervals, goals and dead subscriptions with frozen time.
+- **Migrations:** upgrade from an empty database, downgrade, `alembic check`.
+
+Tests run against the real PostgreSQL database in `TEST_DATABASE_URL`, never `DATABASE_URL`. Nothing touches the network, and the AI is always faked.
+
+### End to end (Robot Framework + Browser Library)
+
+```powershell
+./e2e/run.ps1                      # Windows: build the frontend, start everything, run robot
+./e2e/run.ps1 -SkipBuild -Headed   # reuse frontend/dist and watch the browser
+./e2e/run.ps1 -RobotArgs "--include","smoke"
+```
+
+```bash
+e2e/run.sh                         # Linux, macOS, Git Bash and CI
+SKIP_BUILD=1 e2e/run.sh --include smoke
+```
+
+The suite has **50 tests** in `e2e/tests/` (auth, onboarding, diary, Antonia, scanner, products, profile). They run on an iPhone-like Chromium context (390x844, touch, uk-UA, Europe/Kyiv). The runner applies the migrations to `TEST_DATABASE_URL`, starts the backend with one uvicorn worker serving the built frontend, and starts a fake AI server (`e2e/mock_ai`). Each test creates its own user over the API and deletes it afterwards. Results (`log.html`, `report.html`, `output.xml`, screenshots) go to `e2e/results/`, which is git-ignored. On Windows the first run creates `e2e/.venv` (Python 3.13) and downloads Chromium.
+
+The Anthropic and Gemini SDKs honour `ANTHROPIC_BASE_URL` and `GOOGLE_GEMINI_BASE_URL`, so the mock needs no production code. Open Food Facts is made unreachable with a dead `HTTPS_PROXY`, and the scanner is driven with barcode PNGs picked from the gallery.
+
+### Frontend
 
 ```bash
 cd frontend
@@ -196,6 +228,7 @@ npm run build                    # type-checks with tsc, then builds
 │   │   └── main.py        # app factory, SPA serving, scheduler
 │   ├── alembic/           # database migrations
 │   └── tests/             # pytest suite (PostgreSQL)
+├── e2e/                   # Robot Framework suite, mock AI server, run scripts
 ├── frontend/
 │   └── src/
 │       ├── api/           # typed API client and React Query hooks
@@ -214,7 +247,7 @@ npm run build                    # type-checks with tsc, then builds
 
 ```mermaid
 flowchart LR
-    P["git push"] --> CI["CI<br/>backend tests · frontend lint and build · Docker build"]
+    P["git push"] --> CI["CI<br/>backend tests · frontend lint and build · E2E · Docker build"]
     D["Run workflow<br/>(manual button)"] --> T["Same CI checks"]
     T --> B["Build image<br/>push to GHCR"]
     B --> R["Approve<br/>(production environment)"]
@@ -224,7 +257,7 @@ flowchart LR
     H -->|no| RB["↩️ Automatic rollback<br/>to the previous image"]
 ```
 
-- **CI** runs on every push and pull request: the backend tests against PostgreSQL, the frontend lint and type-checked build, and a Docker image build.
+- **CI** runs on every push and pull request: the backend tests with a coverage floor and a migration check against PostgreSQL, the frontend lint and type-checked build, the Robot Framework E2E suite (its report is uploaded as an artifact), and a Docker image build.
 - **Deploy** is manual. In GitHub go to **Actions → Deploy → Run workflow**. Nothing ships unless the full CI passes first.
 - **Production** is one Linux VM running Docker Compose with three containers: the app, PostgreSQL and Caddy with automatic HTTPS. Migrations run when the app starts, and the database is backed up daily, keeping the last 14 dumps.
 

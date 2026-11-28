@@ -28,6 +28,7 @@ Backend (from `backend/`):
 
 ```bash
 .venv/Scripts/python.exe -m pytest -q                 # all tests; needs TEST_DATABASE_URL
+.venv/Scripts/python.exe -m pytest -q --cov=app       # with coverage (CI floor 95%)
 .venv/Scripts/python.exe -m alembic upgrade head      # apply migrations
 .venv/Scripts/python.exe -m alembic revision --autogenerate -m "short message"
 .venv/Scripts/python.exe -m alembic check             # must print "No new upgrade operations detected"
@@ -42,11 +43,17 @@ npm run lint      # oxlint, must exit 0
 npm run build     # tsc -b + vite build, must have zero TypeScript errors
 ```
 
+E2E (from the repo root, needs `TEST_DATABASE_URL`; `e2e/run.sh` on Linux and in CI):
+
+```powershell
+./e2e/run.ps1 -SkipBuild        # Robot Framework suite, results in e2e/results/ (git-ignored)
+```
+
 ## Rules and gotchas
 
 ### Database and migrations
 - PostgreSQL only. Every schema change needs an Alembic migration, and `alembic check` must be clean afterwards.
-- Tests use `TEST_DATABASE_URL` and truncate every table before each test. **Never point tests at `DATABASE_URL`**
+- Tests use `TEST_DATABASE_URL` and empty every user-owned table before each test (the seeded catalog is kept). **Never point tests at `DATABASE_URL`**
   (conftest refuses if the two are equal) and never run destructive SQL against the app database.
 - Upserts use `sqlalchemy.dialects.postgresql.insert(...).on_conflict_do_update`. Timestamps are `timestamptz`, and
   `app.models.utcnow()` returns aware datetimes.
@@ -76,6 +83,18 @@ npm run build     # tsc -b + vite build, must have zero TypeScript errors
   hard-code colours in components: use the CSS variables / Tailwind token classes from `src/index.css`. Text inputs show focus on their rounded container (`field-focus`
   classes in `index.css`), not with a rectangular outline.
 - iOS PWA: keep `apple-mobile-web-app-status-bar-style=black-translucent` and the `safe-area-inset-*` paddings.
+
+### Tests
+- Backend: new behaviour needs pytest tests (use `tests/factories.py` and `tests/fakes.py`). CI runs `--cov-fail-under=95`
+  (currently 99%) and `alembic check`. Never use the network in tests: Open Food Facts is blocked by an autouse fixture.
+- E2E lives in `e2e/` (Robot Framework + Browser Library, mobile Chromium). **Every Robot test name must contain the word
+  "should"**; `e2e/scripts/check_test_names.py` enforces it locally and in CI.
+- Select elements in Robot tests with `data-testid` (add one to the component when it is missing; it must not change the
+  visuals). Keep page-object keywords in `e2e/resources/*.resource` and the scenarios in `e2e/tests/*.robot`.
+- The AI is never real in E2E: the fake server in `e2e/mock_ai/server.py` is reached through `ANTHROPIC_BASE_URL` and
+  `GOOGLE_GEMINI_BASE_URL`, so no production code has test hooks. Extend its keyword scenarios instead.
+- E2E runs against `TEST_DATABASE_URL` only, each test creates its own user and deletes it (`DELETE /api/me`). Reports go to
+  `e2e/results/` (`log.html`, `report.html`, screenshots), uploaded by CI as the `e2e-results` artifact.
 
 ### Secrets and the repo
 - A secret scanner watches this public repo. **No key-shaped strings anywhere**, including tests and fixtures: no
