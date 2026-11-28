@@ -371,3 +371,12 @@ def test_from_photo_needs_key_and_model(client, user, monkeypatch):
     monkeypatch.setattr(ai_client, "make_client", lambda key: srv.client(key))
     client.put("/api/me/api-key", json={"provider": "anthropic", "api_key": KEY})
     assert photo(client).json() == {"detail": "no_model"}
+
+
+def test_system_prompt_requires_per_100_values_and_sanity_check():
+    from app.ai.prompt import SYSTEM_PROMPT
+
+    assert "ALWAYS per 100 g (per 100 ml for drinks), never per portion" in SYSTEM_PROMPT
+    assert "sanity-check the portion total" in SYSTEM_PROMPT
+    assert "state your assumption" in SYSTEM_PROMPT
+    assert "respect it" in SYSTEM_PROMPT
