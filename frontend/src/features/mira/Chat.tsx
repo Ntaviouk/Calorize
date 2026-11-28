@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react'
+import { memo, useEffect, useMemo, useRef, type RefObject } from 'react'
 import { useNavigate } from 'react-router'
 import { useTranslation } from 'react-i18next'
 import { Check, ChevronDown, ChevronRight, Trash2 } from 'lucide-react'
@@ -7,6 +7,8 @@ import type { ChatAction, ChatMessage } from '../../api/types'
 import { useAppUi } from '../AppUi'
 import { useFeedback } from '../../lib/feedback'
 import { Skeleton } from '../../components/ui'
+import { closeOverlaysThen, useOverlay } from '../../lib/overlay'
+import { useDragToClose } from '../../lib/dragToClose'
 
 export function MiraAvatar({ size = 40 }: { size?: number }) {
   return (
@@ -42,8 +44,11 @@ function ActionCard({ a, onNavigate }: { a: ChatAction; onNavigate: () => void }
     <button
       className={cls}
       onClick={() => {
-        onNavigate()
-        navigate(`/?d=${a.date}${a.meal ? `&meal=${a.meal}` : ''}`)
+        // drop the sheet's history entry first so Back from the diary doesn't land on a dead entry
+        closeOverlaysThen(() => {
+          onNavigate()
+          navigate(`/?d=${a.date}${a.meal ? `&meal=${a.meal}` : ''}`)
+        })
       }}
     >
       {body}
@@ -51,12 +56,12 @@ function ActionCard({ a, onNavigate }: { a: ChatAction; onNavigate: () => void }
   )
 }
 
-function Bubble({ m, onNavigate }: { m: ChatMessage; onNavigate: () => void }) {
+const Bubble = memo(function Bubble({ m, onNavigate }: { m: ChatMessage; onNavigate: () => void }) {
   if (m.role === 'user') {
     return (
       <div className="flex justify-end">
         <div className="max-w-[82%] rounded-card rounded-br-md border border-line bg-card2 p-2">
-          {m.image_url && <img src={m.image_url} alt="" className="mb-1 max-h-[258.5px] w-full rounded-input object-cover" />}
+          {m.image_url && <img src={m.image_url} alt="" loading="lazy" decoding="async" className="mb-1 aspect-[4/3] w-full rounded-input bg-field object-cover" />}
           {m.text && <p className="whitespace-pre-wrap px-3 py-2 text-[14px] leading-snug">{m.text}</p>}
         </div>
       </div>
@@ -73,7 +78,7 @@ function Bubble({ m, onNavigate }: { m: ChatMessage; onNavigate: () => void }) {
       </div>
     </div>
   )
-}
+})
 
 function Typing() {
   return (
@@ -88,15 +93,23 @@ function Typing() {
   )
 }
 
-export function ChatList({ onNavigate }: { onNavigate: () => void }) {
+export function ChatList({ onNavigate, scrollRef }: { onNavigate: () => void; scrollRef?: RefObject<HTMLElement | null> }) {
   const { t } = useTranslation()
   const q = useChatMessages()
   const { pending, sending } = useAppUi()
-  const end = useRef<HTMLDivElement>(null)
   const count = (q.data?.length ?? 0) + (pending ? 1 : 0)
+  const ready = !q.isLoading
+  const settled = useRef(false)
   useEffect(() => {
-    end.current?.scrollIntoView({ behavior: 'smooth', block: 'end' })
-  }, [count, sending])
+    if (!ready) return
+    // jump on first open, glide only for new messages
+    const behavior: ScrollBehavior = settled.current ? 'smooth' : 'auto'
+    settled.current = true
+    const el = scrollRef?.current
+    if (el) el.scrollTo({ top: el.scrollHeight, behavior })
+    else window.scrollTo({ top: document.documentElement.scrollHeight, behavior })
+  }, [count, sending, ready, scrollRef])
+  const pendingMsg = useMemo<ChatMessage | null>(() => (pending ? { id: -1, role: 'user', text: pending.text, image_url: pending.imageUrl, actions: [], created_at: '' } : null), [pending])
 
   if (q.isLoading)
     return (
@@ -117,11 +130,8 @@ export function ChatList({ onNavigate }: { onNavigate: () => void }) {
       {msgs.map((m) => (
         <Bubble key={m.id} m={m} onNavigate={onNavigate} />
       ))}
-      {pending && (
-        <Bubble m={{ id: -1, role: 'user', text: pending.text, image_url: pending.imageUrl, actions: [], created_at: '' }} onNavigate={onNavigate} />
-      )}
+      {pendingMsg && <Bubble m={pendingMsg} onNavigate={onNavigate} />}
       {sending && <Typing />}
-      <div ref={end} />
     </div>
   )
 }
@@ -146,27 +156,35 @@ export function ClearButton() {
 }
 
 export function MiraSheet() {
-  const { t } = useTranslation()
   const { sheetOpen, closeMira } = useAppUi()
+  useOverlay(sheetOpen, closeMira)
   if (!sheetOpen) return null
+  return <MiraSheetView onClose={closeMira} />
+}
+
+function MiraSheetView({ onClose }: { onClose: () => void }) {
+  const { t } = useTranslation()
+  const { sheetRef, overlayRef, bodyRef, handleProps } = useDragToClose(onClose)
   return (
-    <div className="fixed inset-0 z-[50] flex items-end justify-center" role="dialog" aria-label="Mira AI">
-      <div className="anim-fade absolute inset-0 bg-overlay" onClick={closeMira} />
-      <div className="anim-sheet relative flex w-full max-w-[365px] flex-col rounded-t-[28px] border border-b-0 border-line bg-card" style={{ height: 'calc(100dvh - env(safe-area-inset-top) - 64px)' }}>
-        <div className="flex justify-center py-3">
-          <div className="h-1 w-10 rounded-full bg-fg/20" />
+    <div className="fixed inset-0 z-[50] flex items-end justify-center" role="dialog" aria-modal="true" aria-label="Mira AI">
+      <div ref={overlayRef} className="anim-fade absolute inset-0 bg-overlay" onClick={onClose} />
+      <div ref={sheetRef} className="anim-sheet relative flex w-full max-w-[365px] flex-col rounded-t-[28px] border border-b-0 border-line bg-card" style={{ height: 'calc(100dvh - env(safe-area-inset-top) - 64px)' }}>
+        <div className="shrink-0 touch-none select-none" {...handleProps}>
+          <div className="flex justify-center py-3">
+            <div className="h-1 w-10 rounded-full bg-fg/20" />
+          </div>
+          <div className="flex items-center gap-3 px-5 pb-3">
+            <MiraAvatar size={42} />
+            <h2 className="font-display flex-1 text-[24px] font-semibold leading-tight">{t('chat.title')}</h2>
+            <ClearButton />
+            <button onClick={onClose} className="flex h-10 items-center gap-1.5 rounded-full border border-line2 px-3.5 text-[13px] font-semibold transition-colors active:bg-card2">
+              <ChevronDown size={14} />
+              {t('chat.collapse')}
+            </button>
+          </div>
         </div>
-        <div className="flex items-center gap-3 px-5 pb-3">
-          <MiraAvatar size={42} />
-          <h2 className="font-display flex-1 text-[24px] font-semibold leading-tight">{t('chat.title')}</h2>
-          <ClearButton />
-          <button onClick={closeMira} className="flex h-10 items-center gap-1.5 rounded-full border border-line2 px-3.5 text-[13px] font-semibold transition-colors active:bg-card2">
-            <ChevronDown size={14} />
-            {t('chat.collapse')}
-          </button>
-        </div>
-        <div className="min-h-0 flex-1 overflow-y-auto px-5 pb-[110px] pt-2">
-          <ChatList onNavigate={closeMira} />
+        <div ref={bodyRef} className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-5 pb-[110px] pt-2">
+          <ChatList onNavigate={onClose} scrollRef={bodyRef} />
         </div>
       </div>
     </div>

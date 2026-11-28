@@ -72,7 +72,7 @@ export function Composer({ date }: { date?: string }) {
 
   const hasText = text.trim().length > 0
   return (
-    <div className="pointer-events-none fixed inset-x-0 bottom-0 z-[58] flex justify-center">
+    <div className="pointer-events-none fixed inset-x-0 bottom-0 z-[54] flex justify-center">
       <form
         className="pointer-events-auto flex w-full max-w-[480px] items-center gap-3 px-3.5 pt-6"
         style={{ paddingBottom: 'calc(env(safe-area-inset-bottom) + 14px)', background: 'linear-gradient(to top, var(--bg) 55%, transparent)' }}

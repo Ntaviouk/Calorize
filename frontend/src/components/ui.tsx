@@ -1,7 +1,9 @@
-import { useEffect, useId, useRef, useState, type ReactNode, type InputHTMLAttributes, type SelectHTMLAttributes } from 'react'
+import { useId, useState, type ReactNode, type InputHTMLAttributes, type SelectHTMLAttributes } from 'react'
 import { createPortal } from 'react-dom'
 import { useTranslation } from 'react-i18next'
 import { ChevronDown, Minus, Plus, X } from 'lucide-react'
+import { useOverlay } from '../lib/overlay'
+import { useDragToClose } from '../lib/dragToClose'
 
 export function Card({ className = '', children, ...p }: { className?: string; children: ReactNode } & React.HTMLAttributes<HTMLDivElement>) {
   return (
@@ -132,70 +134,49 @@ export function Toggle({ checked, onChange, label }: { checked: boolean; onChang
 }
 
 /* ---------- overlays ---------- */
-export function useLockScroll(active: boolean) {
-  useEffect(() => {
-    if (!active) return
-    const prev = document.body.style.overflow
-    document.body.style.overflow = 'hidden'
-    return () => {
-      document.body.style.overflow = prev
-    }
-  }, [active])
-}
-
 export function Sheet({ open, onClose, children, title, tall, noPad }: { open: boolean; onClose: () => void; children: ReactNode; title?: string; tall?: boolean; noPad?: boolean }) {
-  const id = useId()
-  const [dragY, setDragY] = useState(0)
-  const start = useRef<number | null>(null)
-  useLockScroll(open)
-  useEffect(() => {
-    if (!open) return
-    const h = (e: KeyboardEvent) => e.key === 'Escape' && onClose()
-    window.addEventListener('keydown', h)
-    return () => window.removeEventListener('keydown', h)
-  }, [open, onClose])
+  useOverlay(open, onClose)
   if (!open) return null
   return createPortal(
-    <div className="fixed inset-0 z-[60] flex items-end justify-center" role="dialog" aria-modal="true" aria-labelledby={title ? id : undefined}>
-      <div className="anim-fade absolute inset-0 bg-overlay" onClick={onClose} />
-      <div
-        className={`anim-sheet relative flex w-full max-w-[365px] flex-col rounded-t-[28px] border border-b-0 border-line bg-card ${tall ? 'h-[92dvh]' : 'max-h-[92dvh]'}`}
-        style={{ transform: dragY ? `translateY(${dragY}px)` : undefined, transition: dragY ? 'none' : 'transform .2s' }}
-      >
-        <div
-          className="flex shrink-0 touch-none justify-center py-3"
-          onPointerDown={(e) => {
-            start.current = e.clientY
-            ;(e.target as HTMLElement).setPointerCapture(e.pointerId)
-          }}
-          onPointerMove={(e) => start.current != null && setDragY(Math.max(0, e.clientY - start.current))}
-          onPointerUp={() => {
-            if (dragY > 100) onClose()
-            setDragY(0)
-            start.current = null
-          }}
-        >
-          <div className="h-1 w-10 rounded-full bg-fg/20" />
-        </div>
-        {title && (
-          <h2 id={id} className="font-display px-6 pb-3 text-[24px] font-semibold leading-tight">
-            {title}
-          </h2>
-        )}
-        <div className={`min-h-0 flex-1 overflow-y-auto ${noPad ? '' : 'px-6'} pb-6 safe-bottom`}>{children}</div>
-      </div>
-    </div>,
+    <SheetView onClose={onClose} title={title} tall={tall} noPad={noPad}>
+      {children}
+    </SheetView>,
     document.body,
+  )
+}
+
+function SheetView({ onClose, children, title, tall, noPad }: { onClose: () => void; children: ReactNode; title?: string; tall?: boolean; noPad?: boolean }) {
+  const id = useId()
+  const { sheetRef, overlayRef, bodyRef, handleProps } = useDragToClose(onClose)
+  return (
+    <div className="fixed inset-0 z-[60] flex items-end justify-center" role="dialog" aria-modal="true" aria-labelledby={title ? id : undefined}>
+      <div ref={overlayRef} className="anim-fade absolute inset-0 bg-overlay" onClick={onClose} />
+      <div ref={sheetRef} className={`anim-sheet relative flex w-full max-w-[365px] flex-col rounded-t-[28px] border border-b-0 border-line bg-card ${tall ? 'h-[92dvh]' : 'max-h-[92dvh]'}`}>
+        <div className="shrink-0 touch-none select-none" {...handleProps}>
+          <div className="flex justify-center py-3">
+            <div className="h-1 w-10 rounded-full bg-fg/20" />
+          </div>
+          {title && (
+            <h2 id={id} className="font-display px-6 pb-3 text-[24px] font-semibold leading-tight">
+              {title}
+            </h2>
+          )}
+        </div>
+        <div ref={bodyRef} className={`min-h-0 flex-1 overflow-y-auto overscroll-contain ${noPad ? '' : 'px-6'} pb-6 safe-bottom`}>
+          {children}
+        </div>
+      </div>
+    </div>
   )
 }
 
 export function Modal({ open, onClose, title, children }: { open: boolean; onClose: () => void; title: string; children: ReactNode }) {
   const { t } = useTranslation()
-  useLockScroll(open)
+  useOverlay(open, onClose)
   if (!open) return null
   return createPortal(
     <div className="anim-fade fixed inset-0 z-[60] flex items-center justify-center bg-overlay p-4" role="dialog" aria-modal="true" aria-label={title} onClick={onClose}>
-      <div className="max-h-[90dvh] w-full max-w-[350px] overflow-y-auto rounded-card border border-line bg-card p-6" onClick={(e) => e.stopPropagation()}>
+      <div className="max-h-[90dvh] w-full max-w-[350px] overflow-y-auto overscroll-contain rounded-card border border-line bg-card p-6" onClick={(e) => e.stopPropagation()}>
         <div className="mb-4 flex items-center">
           <h2 className="font-display flex-1 text-[24px] font-semibold leading-tight">{title}</h2>
           <button aria-label={t('common.close')} onClick={onClose} className="flex h-10 w-10 items-center justify-center rounded-full border border-line bg-card2 transition-transform active:scale-95">

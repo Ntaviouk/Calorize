@@ -10,6 +10,7 @@ import { Spinner } from '../../components/ui'
 import { useAppUi } from '../AppUi'
 import { useFeedback } from '../../lib/feedback'
 import { shrinkImage } from '../../lib/image'
+import { useOverlay } from '../../lib/overlay'
 import { ProductFormModal, ProductSheet } from '../products/ProductForms'
 
 interface Props {
@@ -61,6 +62,11 @@ export function ScannerHost({ date }: Props) {
     [closeScanner, fb],
   )
 
+  const dismiss = useCallback(() => {
+    setMissing(null)
+    closeScanner()
+  }, [closeScanner])
+
   const onPhoto = useCallback(
     (blob: Blob) => {
       closeScanner()
@@ -71,7 +77,7 @@ export function ScannerHost({ date }: Props) {
 
   return (
     <>
-      {scannerOpen && <Scanner onCode={onCode} onPhoto={onPhoto} onClose={closeScanner} busy={looking || missing !== null} status={looking ? (slow ? t('scan.lookingWeb') : t('scan.looking')) : null} />}
+      {scannerOpen && <Scanner onCode={onCode} onPhoto={onPhoto} onClose={dismiss} busy={looking || missing !== null} status={looking ? (slow ? t('scan.lookingWeb') : t('scan.looking')) : null} />}
       {scannerOpen && missing && (
         <div className="anim-fade fixed inset-0 z-[90] flex items-end justify-center bg-overlay p-4">
           <div className="anim-sheet mb-4 w-full max-w-[460px] rounded-card border border-line2 bg-card p-6">
@@ -146,12 +152,7 @@ function Scanner({ onCode, onPhoto, onClose, busy, status }: { onCode: (c: strin
   const busyRef = useRef(busy)
   busyRef.current = busy
 
-  useEffect(() => {
-    document.body.style.overflow = 'hidden'
-    return () => {
-      document.body.style.overflow = ''
-    }
-  }, [])
+  useOverlay(true, onClose)
 
   useEffect(() => {
     let stop: (() => void) | null = null

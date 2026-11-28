@@ -1,4 +1,5 @@
-import { createContext, useCallback, useContext, useMemo, useRef, useState, type ReactNode } from 'react'
+import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
+import { useLocation } from 'react-router'
 import { useQueryClient } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
 import { applyChanged, sendChat } from '../api/hooks'
@@ -6,6 +7,7 @@ import type { ChatMessage } from '../api/types'
 import { useFeedback } from '../lib/feedback'
 import { guessMeal, todayISO } from '../lib/date'
 import { shrinkImage } from '../lib/image'
+import { clearStaleOverlayMarker } from '../lib/overlay'
 
 export interface Pending {
   text: string
@@ -35,6 +37,22 @@ export function AppUiProvider({ children, isChatPage }: { children: ReactNode; i
   const [pending, setPending] = useState<Pending | null>(null)
   const [sending, setSending] = useState(false)
   const busy = useRef(false)
+  const { pathname } = useLocation()
+
+  // a leftover overlay history marker (page reloaded while a sheet was open) would need an extra Back press
+  useEffect(() => clearStaleOverlayMarker(), [])
+  // any route change dismisses the chat sheet and the scanner
+  const [seenPath, setSeenPath] = useState(pathname)
+  if (seenPath !== pathname) {
+    setSeenPath(pathname)
+    setSheetOpen(false)
+    setScannerOpen(false)
+  }
+
+  const openMira = useCallback(() => setSheetOpen(true), [])
+  const closeMira = useCallback(() => setSheetOpen(false), [])
+  const openScanner = useCallback(() => setScannerOpen(true), [])
+  const closeScanner = useCallback(() => setScannerOpen(false), [])
 
   const send: Ctx['send'] = useCallback(
     async ({ text, image, date, openSheet = true }) => {
@@ -75,16 +93,16 @@ export function AppUiProvider({ children, isChatPage }: { children: ReactNode; i
   const value = useMemo<Ctx>(
     () => ({
       sheetOpen,
-      openMira: () => setSheetOpen(true),
-      closeMira: () => setSheetOpen(false),
+      openMira,
+      closeMira,
       scannerOpen,
-      openScanner: () => setScannerOpen(true),
-      closeScanner: () => setScannerOpen(false),
+      openScanner,
+      closeScanner,
       pending,
       sending,
       send,
     }),
-    [sheetOpen, scannerOpen, pending, sending, send],
+    [sheetOpen, scannerOpen, pending, sending, send, openMira, closeMira, openScanner, closeScanner],
   )
   return <AppUi.Provider value={value}>{children}</AppUi.Provider>
 }

@@ -2,6 +2,7 @@ import { createContext, useCallback, useContext, useMemo, useRef, useState, type
 import { useTranslation } from 'react-i18next'
 import { AlertCircle, CheckCircle2 } from 'lucide-react'
 import { ApiError } from '../api/client'
+import { useOverlay } from './overlay'
 
 interface ToastItem {
   id: number
@@ -57,6 +58,8 @@ export function FeedbackProvider({ children }: { children: ReactNode }) {
     resolver.current = null
     setDialog(null)
   }
+  // Back button / Escape / locked page for the confirm dialog (it can sit on top of other sheets)
+  useOverlay(dialog !== null, () => close(false))
 
   return (
     <FeedbackCtx.Provider value={value}>

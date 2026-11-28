@@ -6,6 +6,7 @@ import { ApiError, setApiHandlers } from './api/client'
 import { useMe } from './api/hooks'
 import { FeedbackProvider, useFeedback } from './lib/feedback'
 import { usePrefs } from './lib/theme'
+import { closeOverlaysThen } from './lib/overlay'
 import { Shell } from './components/Shell'
 import { Logo } from './components/Logo'
 import { Skeleton } from './components/ui'
@@ -54,7 +55,7 @@ function ApiGuards() {
         asking = true
         const ok = await fb.confirm(t('errors.no_api_key'), { okLabel: t('key.addKey') })
         asking = false
-        if (ok) navigate('/profile/api-key')
+        if (ok) closeOverlaysThen(() => navigate('/profile/api-key'))
       },
     })
     return () => setApiHandlers({})

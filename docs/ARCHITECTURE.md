@@ -226,6 +226,11 @@ prompts ("Додай мій протеїновий …", "проаналізуй
 (Web Speech API, `uk-UA`/`en-US`). Submitting opens the Mira bottom sheet ("MI" avatar, "Mira AI", trash = clear,
 "Згорнути").
 
+Overlays (Mira sheet, `Sheet`, `Modal`, drawer, scanner, confirm dialog) share `src/lib/overlay.ts`: a ref-counted body
+scroll lock, one history entry per open overlay (browser/iOS/Android Back closes the topmost one), Escape closes the
+topmost, and `closeOverlaysThen(fn)` must be used to navigate from inside or over an overlay. Bottom sheets use
+`src/lib/dragToClose.ts` (drag the handle/header, or pull down the content when it is scrolled to the top).
+
 Design tokens ("old money" dark green; all of them are CSS variables in `frontend/src/index.css`, theme-aware, and mapped to
 Tailwind colors in `@theme inline`, so components never hard-code a colour):
 

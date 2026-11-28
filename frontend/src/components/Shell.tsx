@@ -11,7 +11,7 @@ import { MiraSheet } from '../features/mira/Chat'
 const ScannerHost = lazy(() => import('../features/scanner/ScannerHost').then((m) => ({ default: m.ScannerHost })))
 import { Logo } from './Logo'
 import { todayISO } from '../lib/date'
-import { useAppUi } from '../features/AppUi'
+import { closeOverlaysThen, closeTopOverlay, useOverlay } from '../lib/overlay'
 
 const COMPOSER_PATHS = ['/', '/stats', '/products', '/peptides', '/profile', '/chat']
 
@@ -20,8 +20,8 @@ function GlassBtn({ children, label, onClick, to, active }: { children: React.Re
   return (
     <button
       aria-label={label}
-      onClick={() => (to ? navigate(to) : onClick?.())}
-      className={`flex h-[48px] w-[48px] items-center justify-center rounded-input border bg-glass backdrop-blur-xl transition-[transform,border-color] active:scale-95 ${active ? 'border-sel/60 text-sel' : 'border-line'}`}
+      onClick={() => (to ? closeOverlaysThen(() => navigate(to)) : onClick?.())}
+      className={`pointer-events-auto flex h-[48px] w-[48px] items-center justify-center rounded-input border bg-glass backdrop-blur-md transition-[transform,border-color] active:scale-95 ${active ? 'border-sel/60 text-sel' : 'border-line'}`}
     >
       {children}
     </button>
@@ -34,12 +34,14 @@ function TopBar({ drawerOpen, toggleDrawer }: { drawerOpen: boolean; toggleDrawe
   const navigate = useNavigate()
   const isHome = loc.pathname === '/'
   return (
-    <div className="fixed inset-x-0 top-0 z-[56] flex justify-center">
+    <div className="pointer-events-none fixed inset-x-0 top-0 z-[56] flex justify-center">
       <div className="flex w-full max-w-[480px] items-center gap-2.5 px-3.5" style={{ paddingTop: 'calc(env(safe-area-inset-top) + 10px)' }}>
         {!isHome && (
           <GlassBtn
             label={t('common.back')}
             onClick={() => {
+              // with a sheet open, Back dismisses the sheet (like the browser Back button)
+              if (closeTopOverlay()) return
               if (window.history.state && window.history.state.idx > 0) navigate(-1)
               else navigate(loc.pathname.startsWith('/profile/') ? '/profile' : '/')
             }}
@@ -69,9 +71,20 @@ function Drawer({ open, onClose }: { open: boolean; onClose: () => void }) {
   const { changeTheme } = usePrefs()
   const theme = currentTheme()
   const [, force] = useState(0)
+  useOverlay(open, onClose)
   if (!open) return null
   const link = (to: string, icon: React.ReactNode, label: string) => (
-    <NavLink key={to} to={to} end={to === '/'} onClick={onClose} className={({ isActive }) => `relative flex items-center gap-4 rounded-input px-3 py-3.5 text-[18px] transition-colors ${isActive ? 'bg-card2 text-fg before:absolute before:bottom-3 before:left-0 before:top-3 before:w-[2px] before:rounded-full before:bg-sel' : 'text-fg/90 active:bg-card2'}`}>
+    <NavLink
+      key={to}
+      to={to}
+      end={to === '/'}
+      onClick={(e) => {
+        e.preventDefault()
+        closeOverlaysThen(() => navigate(to))
+        onClose()
+      }}
+      className={({ isActive }) => `relative flex items-center gap-4 rounded-input px-3 py-3.5 text-[18px] transition-colors ${isActive ? 'bg-card2 text-fg before:absolute before:bottom-3 before:left-0 before:top-3 before:w-[2px] before:rounded-full before:bg-sel' : 'text-fg/90 active:bg-card2'}`}
+    >
       {({ isActive }) => (
         <>
           <span className={isActive ? 'text-sel' : 'text-muted'}>{icon}</span>
@@ -83,9 +96,9 @@ function Drawer({ open, onClose }: { open: boolean; onClose: () => void }) {
   const head = (s: string) => <p className="eyebrow mb-1 mt-7 px-3">{s}</p>
   return (
     <div className="fixed inset-0 z-[55] flex justify-center">
-      <div className="anim-fade absolute inset-0 bg-overlay backdrop-blur-sm" onClick={onClose} />
+      <div className="anim-fade absolute inset-0 bg-overlay" onClick={onClose} />
       <div className="pointer-events-none relative h-full w-full max-w-[480px]">
-        <nav aria-label={t('common.menu')} className="anim-drawer pointer-events-auto absolute bottom-0 right-0 top-0 w-[76%] overflow-y-auto rounded-bl-[28px] border-l border-line bg-card px-4 pb-10" style={{ paddingTop: 'calc(env(safe-area-inset-top) + 76px)' }}>
+        <nav aria-label={t('common.menu')} className="anim-drawer pointer-events-auto absolute bottom-0 right-0 top-0 w-[76%] overflow-y-auto overscroll-contain rounded-bl-[28px] border-l border-line bg-card px-4 pb-10" style={{ paddingTop: 'calc(env(safe-area-inset-top) + 76px)' }}>
           {head(t('nav.appearance'))}
           <button
             className="flex w-full items-center gap-4 rounded-input px-3 py-3.5 text-[18px] active:bg-card2"
@@ -111,10 +124,7 @@ function Drawer({ open, onClose }: { open: boolean; onClose: () => void }) {
             className="flex w-full items-center gap-4 rounded-input px-3 py-3.5 text-[18px] text-fg/90 active:bg-card2"
             onClick={() =>
               logout.mutate(undefined, {
-                onSettled: () => {
-                  onClose()
-                  navigate('/login')
-                },
+                onSettled: () => closeOverlaysThen(() => navigate('/login')),
               })
             }
           >
@@ -133,18 +143,9 @@ function ShellInner() {
   const loc = useLocation()
   const [sp] = useSearchParams()
   const [drawer, setDrawer] = useState(false)
-  const { sheetOpen } = useAppUi()
   useEffect(() => setDrawer(false), [loc.pathname])
   const date = loc.pathname === '/' ? sp.get('d') || todayISO() : todayISO()
   const showComposer = COMPOSER_PATHS.includes(loc.pathname)
-  useEffect(() => {
-    if (!sheetOpen) return
-    const prev = document.body.style.overflow
-    document.body.style.overflow = 'hidden'
-    return () => {
-      document.body.style.overflow = prev
-    }
-  }, [sheetOpen])
   return (
     <div className="page-bg min-h-dvh">
       <TopBar drawerOpen={drawer} toggleDrawer={() => setDrawer((d) => !d)} />
