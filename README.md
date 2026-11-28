@@ -1,43 +1,246 @@
+<div align="center">
+
+<img src="frontend/public/favicon.svg" alt="Calorize logo" width="96" height="96" />
+
 # Calorize
 
+**A calorie and nutrition tracker for Ukraine, with an AI assistant that logs your meals for you.**
+
+Tell Mira what you ate, snap a photo of your plate or scan a barcode, and Calorize fills in your diary.
+
 [![CI](https://github.com/Ntaviouk/Calorize/actions/workflows/ci.yml/badge.svg)](https://github.com/Ntaviouk/Calorize/actions/workflows/ci.yml)
+![Python](https://img.shields.io/badge/Python-3.13-3776AB?logo=python&logoColor=white)
+![FastAPI](https://img.shields.io/badge/FastAPI-0.165-009688?logo=fastapi&logoColor=white)
+![React](https://img.shields.io/badge/React-19-61DAFB?logo=react&logoColor=black)
+![PostgreSQL](https://img.shields.io/badge/PostgreSQL-19-4169E1?logo=postgresql&logoColor=white)
+![PWA](https://img.shields.io/badge/PWA-installable-5A0FC8?logo=pwa&logoColor=white)
 
-A calorie tracker for Ukraine with an AI assistant, **Mira** (powered by Claude or Gemini, using your own API key). Available in Ukrainian and English.
+Ukrainian 🇺🇦 · English 🇬🇧
 
-- Food logging: catalog search, barcode scanning (Open Food Facts, Ukrainian products), custom products, meal photos
-- Mira: tell her what you ate and she adds food, water, weight and workouts to your diary
-- Water tracking with reminders (web push), workouts (MET-based), weight and body measurements, statistics
-- Export and import of all your data as `calorize-data.json`
+</div>
 
-Architecture and API: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)
+---
 
-## Running locally
+## Contents
 
-Prerequisite: PostgreSQL 14+ (the only supported database). Create a role and databases once:
+- [Features](#features)
+- [How it works](#how-it-works)
+- [Tech stack](#tech-stack)
+- [Getting started](#getting-started)
+- [Configuration](#configuration)
+- [Testing](#testing)
+- [Project structure](#project-structure)
+- [CI/CD and deployment](#cicd-and-deployment)
+- [Your data](#your-data)
+- [Documentation](#documentation)
+
+## Features
+
+### Mira, the AI assistant
+- **Log food in plain language.** Write "two eggs and a toast for breakfast" and Mira finds the products in the catalog, works out the portions and adds them to the right meal.
+- **Photo recognition.** Send a picture of a dish and Mira estimates what is on the plate and how much, and tells you that the portion is an estimate.
+- **More than food.** Mira also logs water, weight, workouts and body measurements, and answers questions about your own numbers ("why did my weight go up this week?").
+- **Bring your own key.** Each user connects their own **Anthropic Claude** or **Google Gemini** key and picks the model. Gemini has a free tier. Keys are stored encrypted and never shown in full again.
+- **Stays on topic.** Mira only does Calorize things and politely declines everything else. It does not give medical diagnoses.
+
+### Tracking
+- **Food diary.** Breakfast, lunch, dinner and snacks, with calories, protein, fat, carbs, fiber, sugar, sodium and saturated fat for every entry.
+- **Barcode scanner.** Uses the phone camera and looks products up in a local catalog of common Ukrainian foods and then in [Open Food Facts](https://world.openfoodfacts.org) (filtered to Ukraine). If a product is missing, you can photograph its nutrition label and the AI reads it.
+- **Water.** One-tap portions, a daily goal and **push reminders** throughout the day (Web Push, also on iPhone home-screen apps).
+- **Workouts.** 16 activity types with calorie burn from MET values (`MET × kg × 3.5 / 200 × minutes`), or manual entry.
+- **Weight and body measurements.** Weight history, 10 body measurements, and body-fat estimate (US Navy method).
+- **Statistics.** 7/30/90-day charts for calories against the goal, macros, weight and water.
+- **GLP-1 / peptide log.** A simple dose diary.
+
+### Personal plan
+- Daily calorie target from **Mifflin–St Jeor BMR × activity level**, adjusted for your goal: lose, maintain, gain weight or gain muscle.
+- Three paces (calm, confident, fast) with expected kg per month and an estimated goal date.
+- Macro targets per kg of body weight, BMI, BMR and TDEE explained in plain words.
+- You can override the calorie target by hand and reset it to the calculated value at any time.
+
+### App
+- **Installable PWA.** Add it to the home screen on iPhone or Android and it runs full screen like a native app.
+- **Ukrainian and English** interface. Dark theme by default, light theme available.
+- **Sign in** with email and password or with Google.
+- **Export and import** of all your data as `calorize-data.json`.
+
+## How it works
+
+```mermaid
+flowchart LR
+    U["📱 Browser / PWA<br/>React + TypeScript"] -->|"HTTPS · /api"| C["Caddy<br/>auto TLS"]
+    C --> A["FastAPI app<br/>+ APScheduler"]
+    A --> DB[("PostgreSQL")]
+    A -->|"user's own key"| AI["Claude API<br/>or Gemini API"]
+    A -->|"barcode lookup"| OFF["Open Food Facts"]
+    A -->|"water reminders"| WP["Web Push<br/>(VAPID)"]
+    WP -.-> U
+```
+
+- **One service.** FastAPI serves both the REST API under `/api` and the built React app, so production is a single container behind a reverse proxy.
+- **Mira** runs a tool-use loop on the server. The model can call 14 tools (search products, create a product, add, edit or delete diary entries, log water, weight, workouts and measurements, read stats and the plan, remember facts about you). Each tool call becomes a confirmation card in the chat ("Dinner +1 · Show in diary").
+- **Calculations** live in one place, `backend/app/services/calc.py`. The frontend never recomputes the plan.
+- **"Today"** always means the user's local day in their time zone (Europe/Kyiv by default), not the server's.
+
+The full API contract, data model and calculation rules are in [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
+
+## Tech stack
+
+| Layer | Technology |
+|---|---|
+| Frontend | React 19, TypeScript, Vite, Tailwind CSS v4, TanStack Query, React Router, i18next, Recharts, ZXing (barcodes), vite-plugin-pwa |
+| Backend | Python 3.13, FastAPI, SQLAlchemy 2, Alembic, Pydantic 2, APScheduler |
+| Database | PostgreSQL (the only supported database), psycopg 3 |
+| AI | Anthropic Python SDK (Claude), Google Gen AI SDK (Gemini) |
+| Auth | Argon2 password hashing, Google Identity Services, JWT in an httpOnly cookie (30 days) |
+| Notifications | Web Push with VAPID (pywebpush) |
+| Infrastructure | Docker, Docker Compose, Caddy, GitHub Actions, GitHub Container Registry |
+
+## Getting started
+
+### Prerequisites
+
+- Python 3.13+
+- Node.js LTS
+- PostgreSQL 14+
+
+### 1. Create the databases
 
 ```sql
 CREATE ROLE calorize LOGIN PASSWORD 'choose-a-password';
 CREATE DATABASE calorize OWNER calorize;
-CREATE DATABASE calorize_test OWNER calorize;  -- used by the test suite, wiped on every run
+CREATE DATABASE calorize_test OWNER calorize;  -- used only by the test suite, wiped on every run
 ```
+
+### 2. Run the backend
 
 ```bash
-# backend
 cd backend
-python -m venv .venv && .venv/Scripts/activate   # Windows; on Linux: source .venv/bin/activate
+python -m venv .venv
+source .venv/bin/activate        # Windows: .venv\Scripts\activate
 pip install -r requirements.txt
-cp .env.example .env     # set DATABASE_URL (and TEST_DATABASE_URL for tests)
+cp .env.example .env             # then set DATABASE_URL, TEST_DATABASE_URL and SECRET_KEY
 alembic upgrade head
 uvicorn app.main:app --reload --port 8000
-
-# frontend (in another terminal)
-cd frontend
-npm install
-npm run dev        # http://localhost:5173
 ```
 
-Tests: `cd backend && python -m pytest -q` (needs `TEST_DATABASE_URL` pointing at a separate database).
+The product catalog is seeded automatically on first start.
 
-## Deployment
+### 3. Run the frontend
 
-Production runs on a single VM with Docker Compose and Caddy (automatic HTTPS). CI runs on every push; the Deploy workflow builds the image and releases it over SSH on demand. Step-by-step guide (Azure for Students, GitHub setup, backups): [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md).
+```bash
+cd frontend
+npm install
+npm run dev                      # http://localhost:5173, /api is proxied to port 8000
+```
+
+Open http://localhost:5173, create an account, then add a Claude or Gemini API key when the app asks for it:
+- **Claude:** [console.anthropic.com](https://console.anthropic.com) → API Keys (prepaid, from $5)
+- **Gemini:** [aistudio.google.com/apikey](https://aistudio.google.com/apikey) (free tier, rate-limited)
+
+> **Windows note:** if the `psycopg-binary` wheel is blocked on your machine, set `LIBPQ_DIR` in `backend/.env` to your PostgreSQL `bin` folder so psycopg can use the system `libpq.dll`.
+
+### Run everything with Docker instead
+
+```bash
+cp .env.example .env             # fill in the placeholders
+docker compose up -d --build     # app on http://127.0.0.1:8000
+```
+
+## Configuration
+
+The backend reads its settings from `backend/.env` locally, or from `.env` next to the compose file in Docker. The main variables:
+
+| Variable | Required | Description |
+|---|---|---|
+| `DATABASE_URL` | yes | `postgresql+psycopg://user:password@host:5432/calorize` |
+| `SECRET_KEY` | yes | Long random string. Signs sessions and encrypts users' AI keys, so changing it logs everyone out and invalidates stored keys |
+| `TEST_DATABASE_URL` | for tests | A separate database. Tests refuse to run if it equals `DATABASE_URL` |
+| `COOKIE_SECURE` | prod | `true` behind HTTPS, `false` for plain-HTTP local development |
+| `CORS_ORIGINS` | no | Comma-separated origins, only needed if the frontend is served from another origin |
+| `GOOGLE_CLIENT_ID` | no | Enables "Continue with Google". The button is hidden when empty |
+| `VAPID_SUBJECT` | no | Contact for Web Push (`mailto:` or `https:`). VAPID keys are generated automatically |
+| `FORWARDED_ALLOW_IPS` | prod | Proxies whose `X-Forwarded-*` headers are trusted |
+| `LIBPQ_DIR` | Windows only | Folder with `libpq.dll`, see the note above |
+
+The complete list with comments is in [`backend/.env.example`](backend/.env.example) and [`.env.example`](.env.example).
+
+## Testing
+
+```bash
+cd backend
+pytest -q
+```
+
+The backend suite has **52 tests**. They cover the calorie math, auth (including Google sign-in), the diary, barcode lookup, export and import, the AI tool loop for both Claude and Gemini (with fake clients, so no API calls and no cost), and the time-zone rules. Tests run against the real PostgreSQL database in `TEST_DATABASE_URL` and wipe it before each test.
+
+Frontend checks:
+
+```bash
+cd frontend
+npm run lint
+npm run build                    # type-checks with tsc, then builds
+```
+
+## Project structure
+
+```text
+.
+├── backend/
+│   ├── app/
+│   │   ├── ai/            # Mira: tool-use loop, tools, prompts, Claude and Gemini providers
+│   │   ├── routers/       # FastAPI routes: auth, profile, diary, products, tracking, chat, data, ...
+│   │   ├── services/      # calc (BMR/TDEE/macros), catalog, Open Food Facts, export/import, push
+│   │   ├── seed/          # built-in catalog of common Ukrainian foods
+│   │   ├── models.py      # SQLAlchemy models
+│   │   └── main.py        # app factory, SPA serving, scheduler
+│   ├── alembic/           # database migrations
+│   └── tests/             # pytest suite (PostgreSQL)
+├── frontend/
+│   └── src/
+│       ├── api/           # typed API client and React Query hooks
+│       ├── pages/         # Diary, Goals, Stats, Products, Profile, Onboarding, Auth, ...
+│       ├── features/      # Mira chat, scanner, diary cards, goals, AI setup, composer
+│       ├── i18n/          # uk.ts and en.ts dictionaries
+│       └── sw.ts          # service worker (push notifications, offline cache)
+├── deploy/                # production compose, Caddyfile, server bootstrap, release and backup scripts
+├── docs/                  # ARCHITECTURE.md, DEPLOYMENT.md
+├── .github/workflows/     # ci.yml, deploy.yml
+├── Dockerfile             # multi-stage build: frontend, then Python runtime
+└── docker-compose.yml     # local or self-hosted stack
+```
+
+## CI/CD and deployment
+
+```mermaid
+flowchart LR
+    P["git push"] --> CI["CI<br/>backend tests · frontend lint and build · Docker build"]
+    D["Run workflow<br/>(manual button)"] --> T["Same CI checks"]
+    T --> B["Build image<br/>push to GHCR"]
+    B --> R["Approve<br/>(production environment)"]
+    R --> S["Release over SSH<br/>docker compose up"]
+    S --> H{"/api/health OK?"}
+    H -->|yes| OK["✅ Live"]
+    H -->|no| RB["↩️ Automatic rollback<br/>to the previous image"]
+```
+
+- **CI** runs on every push and pull request: the backend tests against PostgreSQL, the frontend lint and type-checked build, and a Docker image build.
+- **Deploy** is manual. In GitHub go to **Actions → Deploy → Run workflow**. Nothing ships unless the full CI passes first.
+- **Production** is one Linux VM running Docker Compose with three containers: the app, PostgreSQL and Caddy with automatic HTTPS. Migrations run when the app starts, and the database is backed up daily, keeping the last 14 dumps.
+
+The step-by-step guide (creating the VM, the deploy key, GitHub secrets, backups and restore, costs) is in [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md).
+
+## Your data
+
+- **Export.** Profile → Data → *Download my data* gives you everything as `calorize-data.json`: profile, diary, weight, water, workouts, measurements, custom products and the facts Mira remembers.
+- **Import.** The same file can be imported back, into this or another Calorize instance. Exact duplicates are skipped.
+- **Delete.** Deleting the account removes all of the user's data.
+- **AI keys.** Stored encrypted. Requests to Claude or Gemini are sent with the user's own key, straight from the server.
+
+## Documentation
+
+| Document | What's inside |
+|---|---|
+| [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) | Stack, user flow, calculations, data model, export format, full REST API contract, Mira design |
+| [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md) | Production setup on a VM, GitHub Actions configuration, operations, backups |
+| [CLAUDE.md](CLAUDE.md) | Conventions and gotchas for AI coding agents working on this repo |
