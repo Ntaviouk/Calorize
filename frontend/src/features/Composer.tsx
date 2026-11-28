@@ -81,27 +81,27 @@ export function Composer({ date }: { date?: string }) {
           submit()
         }}
       >
-        <button type="button" aria-label={t('composer.camera')} onClick={openScanner} className="flex h-[52px] w-[52px] shrink-0 items-center justify-center rounded-full border border-line bg-card active:scale-95">
-          <Camera size={22} />
+        <button type="button" aria-label={t('composer.camera')} onClick={openScanner} className="flex h-[52px] w-[52px] shrink-0 items-center justify-center rounded-full border border-line2 bg-card text-fg/90 transition-transform active:scale-95">
+          <Camera size={21} />
         </button>
-        <div className="flex h-[52px] min-w-0 flex-1 items-center gap-3 rounded-full border border-accent-d/70 bg-card px-4 shadow-[0_0_22px_rgba(245,158,11,0.12)] transition-[border-color,box-shadow] focus-within:border-accent focus-within:shadow-[0_0_26px_rgba(245,158,11,0.22)]">
-          <Utensils size={20} className="shrink-0 text-accent" aria-hidden />
+        <div className="flex h-[52px] min-w-0 flex-1 items-center gap-3 rounded-full border border-line2 bg-card px-4 transition-[border-color,box-shadow] focus-within:border-sel/70 focus-within:shadow-[0_0_0_3px_color-mix(in_srgb,var(--sel)_14%,transparent)]">
+          <Utensils size={19} className="shrink-0 text-sel" aria-hidden />
           <input
             value={listening && !text ? t('composer.listening') : text}
             onChange={(e) => setText(e.target.value)}
             placeholder={placeholders[idx % placeholders.length]}
             aria-label="Mira"
             enterKeyHint="send"
-            className="min-w-0 flex-1 bg-transparent text-[17px] outline-none"
+            className="min-w-0 flex-1 bg-transparent text-[16px] outline-none"
           />
         </div>
         {hasText ? (
-          <button type="submit" aria-label={t('composer.send')} disabled={sending} className="flex h-[52px] w-[52px] shrink-0 items-center justify-center rounded-full bg-accent text-black active:scale-95 disabled:opacity-60">
-            <ArrowUp size={24} strokeWidth={2.6} />
+          <button type="submit" aria-label={t('composer.send')} disabled={sending} className="btn-fab">
+            <ArrowUp size={22} strokeWidth={2.4} />
           </button>
         ) : (
-          <button type="button" aria-label={t('composer.mic')} aria-pressed={listening} onClick={toggleMic} className={`flex h-[52px] w-[52px] shrink-0 items-center justify-center rounded-full bg-accent text-black active:scale-95 ${listening ? 'animate-pulse ring-4 ring-accent/40' : ''}`}>
-            <Mic size={24} />
+          <button type="button" aria-label={t('composer.mic')} aria-pressed={listening} onClick={toggleMic} className={`btn-fab ${listening ? 'animate-pulse ring-4 ring-sel/30' : ''}`}>
+            <Mic size={22} />
           </button>
         )}
       </form>

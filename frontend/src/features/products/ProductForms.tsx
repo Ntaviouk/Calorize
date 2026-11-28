@@ -31,7 +31,7 @@ export function ProductSheet({ product, date, meal, onClose, onAdded }: { produc
     <Sheet open onClose={onClose} title={product.title}>
       {product.brand && <p className="-mt-2 mb-3 text-muted">{product.brand}</p>}
       {product.estimated && (
-        <p className="mb-3 rounded-2xl bg-field px-3 py-2 text-sm text-accent">
+        <p className="mb-3 rounded-input border border-line bg-field px-3 py-2 text-sm text-accent">
           {t('scan.estimatedNote')}
           {product.source_url && /^https?:\/\//.test(product.source_url) && (
             <>
@@ -50,9 +50,9 @@ export function ProductSheet({ product, date, meal, onClose, onAdded }: { produc
           ['Ж', n.fats, 'text-fat'],
           ['В', n.carbohydrates, 'text-carb'],
         ].map(([l, v, c]) => (
-          <div key={l as string} className="rounded-2xl bg-field py-3">
-            <div className={`text-xl font-extrabold ${c}`}>{Math.round(v as number)}</div>
-            <div className="text-muted">{l}</div>
+          <div key={l as string} className="rounded-input border border-line bg-field py-3">
+            <div className={`font-display text-[26px] font-semibold leading-none ${c}`}>{Math.round(v as number)}</div>
+            <div className="mt-1.5 text-[12px] text-muted">{l}</div>
           </div>
         ))}
       </div>
@@ -66,8 +66,8 @@ export function ProductSheet({ product, date, meal, onClose, onAdded }: { produc
         {([1, 2, 3, 4] as const).map((k) => {
           const Icon = MEAL_ICONS[k]
           return (
-            <button key={k} role="radio" aria-checked={m === k} onClick={() => setM(k)} className={`flex flex-col items-center gap-1 rounded-2xl border py-3 text-xs font-semibold ${m === k ? 'border-sel bg-field' : 'border-transparent bg-field text-muted'}`}>
-              <Icon size={16} />
+            <button key={k} role="radio" aria-checked={m === k} onClick={() => setM(k)} className={`flex flex-col items-center gap-1.5 rounded-input border py-3 text-xs font-semibold transition-colors ${m === k ? 'border-sel bg-card2 text-fg' : 'border-line bg-field text-muted'}`}>
+              <Icon size={16} className={m === k ? 'text-sel' : ''} />
               {t(MEAL_KEYS[k])}
             </button>
           )
@@ -163,7 +163,7 @@ export function ProductFormModal({ open, onClose, initial, barcode, prefill, onS
             <TextInput inputMode="numeric" value={f.barcode} onChange={(e) => set('barcode', e.target.value)} />
           </Field>
         </div>
-        <p className="px-1 text-sm font-bold text-muted">{t('product.perHundred')}</p>
+        <p className="eyebrow px-1">{t('product.perHundred')}</p>
         <div className="grid grid-cols-2 gap-3">
           {NUM_FIELDS.filter((x) => x.main || more).map((x) => (
             <Field key={x.k} label={t(x.label)}>

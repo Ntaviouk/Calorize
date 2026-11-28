@@ -63,21 +63,21 @@ export function FeedbackProvider({ children }: { children: ReactNode }) {
       {children}
       <div className="pointer-events-none fixed inset-x-0 top-0 z-[100] flex flex-col items-center gap-2 px-4" style={{ paddingTop: 'calc(env(safe-area-inset-top) + 12px)' }} role="status" aria-live="polite">
         {toasts.map((x) => (
-          <div key={x.id} className="pointer-events-auto flex max-w-[440px] items-center gap-2 rounded-2xl border border-line bg-card px-4 py-3 text-sm font-semibold shadow-xl" style={{ animation: 'toast-in .25s ease-out' }}>
+          <div key={x.id} className="pointer-events-auto flex max-w-[440px] items-center gap-2 rounded-input border border-line2 bg-card px-4 py-3 text-sm font-semibold shadow-[0_10px_30px_rgba(0,0,0,0.35)]" style={{ animation: 'toast-in .25s ease-out' }}>
             {x.kind === 'ok' ? <CheckCircle2 size={18} className="shrink-0 text-ok" /> : <AlertCircle size={18} className="shrink-0 text-workout" />}
             <span>{x.text}</span>
           </div>
         ))}
       </div>
       {dialog && (
-        <div className="anim-fade fixed inset-0 z-[110] flex items-center justify-center bg-black/60 p-6" role="alertdialog" aria-modal="true" onClick={() => close(false)}>
-          <div className="w-full max-w-sm rounded-[26px] border border-line bg-card p-6" onClick={(e) => e.stopPropagation()}>
-            <p className="text-[17px] font-semibold leading-snug">{dialog.msg}</p>
+        <div className="anim-fade fixed inset-0 z-[110] flex items-center justify-center bg-overlay p-6" role="alertdialog" aria-modal="true" onClick={() => close(false)}>
+          <div className="w-full max-w-sm rounded-card border border-line2 bg-card p-6" onClick={(e) => e.stopPropagation()}>
+            <p className="font-display text-[23px] font-semibold leading-snug">{dialog.msg}</p>
             <div className="mt-6 flex gap-3">
               <button className="btn-ghost flex-1" onClick={() => close(false)}>
                 {t('common.cancel')}
               </button>
-              <button className={`flex-1 rounded-[18px] font-bold text-white ${dialog.danger ? 'bg-workout' : 'btn-primary'}`} style={{ height: 52 }} onClick={() => close(true)} autoFocus>
+              <button className={`flex-1 !px-3 leading-tight ${dialog.danger ? 'btn-danger' : 'btn-primary'}`} onClick={() => close(true)} autoFocus>
                 {dialog.okLabel ?? t('common.confirm')}
               </button>
             </div>

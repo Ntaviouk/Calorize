@@ -17,14 +17,14 @@ function Frame({ step, title, sub, children, footer }: { step: number; title: st
     <div className="page-bg min-h-dvh">
       <div className="mx-auto w-full max-w-[365px] px-4" style={{ paddingTop: 'calc(env(safe-area-inset-top) + 20px)', paddingBottom: 'calc(env(safe-area-inset-bottom) + 120px)' }}>
         <div className="mb-6 flex items-center gap-4">
-          <Logo size={32} />
+          <Logo size={34} />
           <div className="flex-1">
-            <p className="mb-2 text-sm font-semibold text-muted">{t('onb.stepOf', { n: step, total: 4 })}</p>
-            <ProgressBar pct={(step / 4) * 100} color="#f59e0b" height={6} />
+            <p className="eyebrow mb-2">{t('onb.stepOf', { n: step, total: 4 })}</p>
+            <ProgressBar pct={(step / 4) * 100} height={5} />
           </div>
         </div>
-        <h1 className="px-1 text-[24.5px] font-extrabold leading-tight tracking-tight">{title}</h1>
-        <p className="mb-6 mt-2 px-1 text-[13px] text-muted">{sub}</p>
+        <h1 className="font-display px-1 text-[34px] font-semibold leading-[1.1]">{title}</h1>
+        <p className="mb-6 mt-2 px-1 text-[14px] leading-snug text-muted">{sub}</p>
         {children}
       </div>
       <div className="fixed inset-x-0 bottom-0 z-10 flex justify-center" style={{ background: 'linear-gradient(to top, var(--bg) 60%, transparent)' }}>

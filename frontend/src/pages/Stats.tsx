@@ -5,8 +5,9 @@ import { useStats } from '../api/hooks'
 import { Card, PageTitle, Segmented, Skeleton } from '../components/ui'
 import { fmtNum, useUnits } from '../lib/units'
 
-const MUTED = '#8e8e93'
-const GRID = 'rgba(128,128,128,0.18)'
+const MUTED = 'var(--muted)'
+const GRID = 'var(--line-strong)'
+const CURSOR = { fill: 'var(--line)' }
 
 function short(d: string) {
   return d.slice(8) + '.' + d.slice(5, 7)
@@ -16,13 +17,13 @@ function ChartCard({ title, children, empty }: { title: string; children: React.
   const { t } = useTranslation()
   return (
     <Card className="mb-4 p-5">
-      <h2 className="mb-4 text-[19px] font-extrabold">{title}</h2>
+      <h2 className="font-display mb-4 text-[24px] font-semibold leading-tight">{title}</h2>
       <div className="h-[220px]">{empty ? <p className="flex h-full items-center justify-center text-muted">{t('stats.noData')}</p> : children}</div>
     </Card>
   )
 }
 
-const tooltipStyle = { background: 'var(--card2)', border: '1px solid var(--line)', borderRadius: 14, color: 'var(--fg)' }
+const tooltipStyle = { background: 'var(--card2)', border: '1px solid var(--line-strong)', borderRadius: 14, color: 'var(--fg)', fontSize: 13 }
 
 export default function StatsPage() {
   const { t } = useTranslation()
@@ -47,28 +48,28 @@ export default function StatsPage() {
               <BarChart data={rows} margin={{ top: 8, right: 4, left: -18, bottom: 0 }}>
                 <CartesianGrid stroke={GRID} vertical={false} />
                 <XAxis dataKey="label" tick={{ fill: MUTED, fontSize: 11 }} tickLine={false} axisLine={false} interval="preserveStartEnd" minTickGap={18} />
-                <YAxis tick={{ fill: MUTED, fontSize: 11 }} tickLine={false} axisLine={false} />
-                <Tooltip contentStyle={tooltipStyle} cursor={{ fill: 'rgba(128,128,128,.12)' }} formatter={(v) => [`${u.e(Number(v))} ${u.eLabel}`, t('common.kcal')]} />
-                <ReferenceLine y={data.goal_kcal} stroke="#f59e0b" strokeDasharray="5 4" label={{ value: t('stats.goal'), fill: '#f59e0b', fontSize: 11, position: 'insideTopRight' }} />
-                <Bar dataKey="calories" fill="#f59e0b" radius={[6, 6, 0, 0]} />
+                <YAxis tick={{ fill: MUTED, fontSize: 11 }} tickLine={false} axisLine={false} domain={[0, (max: number) => Math.max(max, data.goal_kcal)]} />
+                <Tooltip contentStyle={tooltipStyle} cursor={CURSOR} formatter={(v) => [`${u.e(Number(v))} ${u.eLabel}`, t('common.kcal')]} />
+                <ReferenceLine y={data.goal_kcal} stroke="var(--sel)" strokeDasharray="5 4" label={{ value: t('stats.goal'), fill: 'var(--sel)', fontSize: 11, position: 'insideTopRight' }} />
+                <Bar dataKey="calories" fill="var(--accent)" radius={[6, 6, 0, 0]} />
               </BarChart>
             </ResponsiveContainer>
           </ChartCard>
 
           <Card className="mb-4 p-5">
-            <h2 className="mb-4 text-[19px] font-extrabold">{t('stats.macros')}</h2>
+            <h2 className="font-display mb-4 text-[24px] font-semibold leading-tight">{t('stats.macros')}</h2>
             <div className="grid grid-cols-4 gap-2 text-center">
               {[
                 [t('common.kcal'), a ? u.e(a.calories) : 0, 'var(--fg)'],
-                [t('diary.prot'), a ? fmtNum(a.proteins, 0) : 0, '#38bdf8'],
-                [t('diary.fat'), a ? fmtNum(a.fats, 0) : 0, '#facc15'],
-                [t('diary.carb'), a ? fmtNum(a.carbohydrates, 0) : 0, '#34d399'],
+                [t('diary.prot'), a ? fmtNum(a.proteins, 0) : 0, 'var(--protein)'],
+                [t('diary.fat'), a ? fmtNum(a.fats, 0) : 0, 'var(--fat)'],
+                [t('diary.carb'), a ? fmtNum(a.carbohydrates, 0) : 0, 'var(--carb)'],
               ].map(([l, v, c]) => (
-                <div key={l as string} className="rounded-2xl bg-field py-3">
-                  <div className="text-[22px] font-extrabold" style={{ color: c as string }}>
+                <div key={l as string} className="rounded-input border border-line bg-field py-3">
+                  <div className="font-display text-[26px] font-semibold leading-none" style={{ color: c as string }}>
                     {v}
                   </div>
-                  <div className="text-[12px] font-bold tracking-wide text-muted">{l}</div>
+                  <div className="eyebrow mt-1.5">{l}</div>
                 </div>
               ))}
             </div>
@@ -81,7 +82,7 @@ export default function StatsPage() {
                 <XAxis dataKey="label" tick={{ fill: MUTED, fontSize: 11 }} tickLine={false} axisLine={false} interval="preserveStartEnd" minTickGap={24} />
                 <YAxis tick={{ fill: MUTED, fontSize: 11 }} tickLine={false} axisLine={false} domain={['dataMin - 1', 'dataMax + 1']} />
                 <Tooltip contentStyle={tooltipStyle} formatter={(v) => [`${v} ${u.wLabel}`, t('stats.weight')]} />
-                <Line type="monotone" dataKey="kg" stroke="#38bdf8" strokeWidth={3} dot={{ r: 3, fill: '#38bdf8' }} activeDot={{ r: 5 }} />
+                <Line type="monotone" dataKey="kg" stroke="var(--protein)" strokeWidth={2.5} dot={{ r: 3, fill: 'var(--protein)', strokeWidth: 0 }} activeDot={{ r: 5 }} />
               </LineChart>
             </ResponsiveContainer>
           </ChartCard>
@@ -92,8 +93,8 @@ export default function StatsPage() {
                 <CartesianGrid stroke={GRID} vertical={false} />
                 <XAxis dataKey="label" tick={{ fill: MUTED, fontSize: 11 }} tickLine={false} axisLine={false} interval="preserveStartEnd" minTickGap={18} />
                 <YAxis tick={{ fill: MUTED, fontSize: 11 }} tickLine={false} axisLine={false} />
-                <Tooltip contentStyle={tooltipStyle} cursor={{ fill: 'rgba(128,128,128,.12)' }} formatter={(v) => [`${v} ${t('common.ml')}`, t('stats.water')]} />
-                <Bar dataKey="water_ml" fill="#0ea5e9" radius={[6, 6, 0, 0]} />
+                <Tooltip contentStyle={tooltipStyle} cursor={CURSOR} formatter={(v) => [`${v} ${t('common.ml')}`, t('stats.water')]} />
+                <Bar dataKey="water_ml" fill="var(--water)" radius={[6, 6, 0, 0]} />
               </BarChart>
             </ResponsiveContainer>
           </ChartCard>

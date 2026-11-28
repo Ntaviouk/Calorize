@@ -66,7 +66,7 @@ function Splash() {
   return (
     <div className="flex min-h-dvh items-center justify-center">
       <div className="animate-pulse">
-        <Logo size={72} />
+        <Logo size={84} tile />
       </div>
     </div>
   )
@@ -93,7 +93,7 @@ function Guard() {
     if (me.error instanceof ApiError && me.error.status !== 401) {
       return (
         <div className="flex min-h-dvh flex-col items-center justify-center gap-4 p-6 text-center">
-          <Logo size={56} />
+          <Logo size={64} tile />
           <p className="text-muted">{me.error.detail}</p>
           <button className="btn-primary" onClick={() => void me.refetch()}>
             ↻
@@ -104,7 +104,7 @@ function Guard() {
     if (!(me.error instanceof ApiError) && me.isError) {
       return (
         <div className="flex min-h-dvh flex-col items-center justify-center gap-4 p-6 text-center">
-          <Logo size={56} />
+          <Logo size={64} tile />
           <p className="text-muted">Cannot reach the server</p>
           <button className="btn-primary" onClick={() => void me.refetch()}>
             ↻

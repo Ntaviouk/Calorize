@@ -76,19 +76,22 @@ function AuthFrame({ title, sub, children, footer }: { title: string; sub: strin
     <div className="page-bg min-h-dvh">
       <div className="mx-auto flex min-h-dvh w-full max-w-[365px] flex-col px-6 pb-10" style={{ paddingTop: 'calc(env(safe-area-inset-top) + 24px)' }}>
         <div className="flex items-center justify-between">
-          <Logo size={35} />
-          <div className="flex rounded-full bg-card p-1 text-sm font-bold" role="group" aria-label="Language">
+          <div className="flex items-center gap-2.5">
+            <Logo size={38} />
+            <span className="font-display text-[26px] font-semibold leading-none">Calorize</span>
+          </div>
+          <div className="flex rounded-full border border-line bg-card p-1 text-[13px] font-bold" role="group" aria-label="Language">
             {(['uk', 'en'] as const).map((l) => (
-              <button key={l} aria-pressed={i18n.language === l} onClick={() => setLocale(l)} className={`rounded-full px-3 py-1.5 ${i18n.language === l ? 'bg-card2' : 'text-muted'}`}>
+              <button key={l} aria-pressed={i18n.language === l} onClick={() => setLocale(l)} className={`rounded-full px-3 py-1.5 transition-colors ${i18n.language === l ? 'bg-card2 text-sel shadow-[inset_0_0_0_1px_var(--line-strong)]' : 'text-muted'}`}>
                 {l.toUpperCase()}
               </button>
             ))}
           </div>
         </div>
-        <h1 className="mt-14 text-[27.5px] font-extrabold leading-tight tracking-tight">{title}</h1>
-        <p className="mb-8 mt-3 text-[13px] text-muted">{sub}</p>
+        <h1 className="font-display mt-14 text-[40px] font-semibold leading-[1.05]">{title}</h1>
+        <p className="mb-8 mt-3 text-[14px] leading-snug text-muted">{sub}</p>
         {children}
-        <p className="mt-8 text-center text-muted">{footer}</p>
+        <p className="mt-8 text-center text-[14px] text-muted">{footer}</p>
       </div>
     </div>
   )

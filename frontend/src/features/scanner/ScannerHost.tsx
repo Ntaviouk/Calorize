@@ -73,9 +73,9 @@ export function ScannerHost({ date }: Props) {
     <>
       {scannerOpen && <Scanner onCode={onCode} onPhoto={onPhoto} onClose={closeScanner} busy={looking || missing !== null} status={looking ? (slow ? t('scan.lookingWeb') : t('scan.looking')) : null} />}
       {scannerOpen && missing && (
-        <div className="anim-fade fixed inset-0 z-[90] flex items-end justify-center bg-black/70 p-4">
-          <div className="anim-sheet mb-4 w-full max-w-[460px] rounded-[28px] border border-line bg-card p-6">
-            <p className="mb-1 text-[18px] font-bold">{t('scan.notFound', { code: missing })}</p>
+        <div className="anim-fade fixed inset-0 z-[90] flex items-end justify-center bg-overlay p-4">
+          <div className="anim-sheet mb-4 w-full max-w-[460px] rounded-card border border-line2 bg-card p-6">
+            <p className="font-display mb-1 text-[24px] font-semibold leading-tight">{t('scan.notFound', { code: missing })}</p>
             {hint?.title && <p className="mb-5 text-muted">{[hint.title, hint.brand].filter(Boolean).join(' · ')}</p>}
             {!hint?.title && <div className="mb-4" />}
             {fromPhoto.isPending ? (
@@ -235,25 +235,25 @@ function Scanner({ onCode, onPhoto, onClose, busy, status }: { onCode: (c: strin
         <p className="max-w-[60%] pt-1 text-center text-[17px] leading-snug text-white/90">{camErr ? t('scan.noCamera') : t('scan.hint')}</p>
         {torch !== null ? (
           <button aria-label={t('scan.torch')} aria-pressed={torch} onClick={toggleTorch} className="flex h-11 w-11 items-center justify-center">
-            {torch ? <Lightbulb size={28} className="text-accent" /> : <LightbulbOff size={28} />}
+            {torch ? <Lightbulb size={28} className="text-sel" /> : <LightbulbOff size={28} />}
           </button>
         ) : (
           <span className="w-11" />
         )}
       </div>
       <div className="absolute left-1/2 top-1/2 h-[220px] w-[min(86vw,420px)] -translate-x-1/2 -translate-y-1/2">
-        <div className="absolute inset-0 rounded-[28px] border border-white/50" />
+        <div className="absolute inset-0 rounded-[22px] border border-white/40" />
         {[
-          'left-0 top-0 rounded-tl-[28px] border-l-[3px] border-t-[3px]',
-          'right-0 top-0 rounded-tr-[28px] border-r-[3px] border-t-[3px]',
-          'bottom-0 left-0 rounded-bl-[28px] border-b-[3px] border-l-[3px]',
-          'bottom-0 right-0 rounded-br-[28px] border-b-[3px] border-r-[3px]',
+          'left-0 top-0 rounded-tl-[22px] border-l-[3px] border-t-[3px]',
+          'right-0 top-0 rounded-tr-[22px] border-r-[3px] border-t-[3px]',
+          'bottom-0 left-0 rounded-bl-[22px] border-b-[3px] border-l-[3px]',
+          'bottom-0 right-0 rounded-br-[22px] border-b-[3px] border-r-[3px]',
         ].map((c) => (
-          <span key={c} className={`absolute h-[30px] w-[30px] border-white ${c}`} />
+          <span key={c} className={`absolute h-[30px] w-[30px] border-sel ${c}`} />
         ))}
-        <span className="absolute left-3 right-3 h-[3px] rounded-full bg-accent/80" style={{ animation: 'scan 2.4s ease-in-out infinite' }} />
+        <span className="absolute left-3 right-3 h-[2px] rounded-full bg-sel/80" style={{ animation: 'scan 2.4s ease-in-out infinite' }} />
         {busy && (
-          <div className="absolute inset-0 flex flex-col items-center justify-center gap-3 rounded-[28px] bg-black/50" role="status" aria-live="polite">
+          <div className="absolute inset-0 flex flex-col items-center justify-center gap-3 rounded-[22px] bg-black/55" role="status" aria-live="polite">
             <Spinner size={30} />
             {status && <p className="px-4 text-center text-[16px] font-semibold">{status}</p>}
           </div>
@@ -263,7 +263,7 @@ function Scanner({ onCode, onPhoto, onClose, busy, status }: { onCode: (c: strin
         <button aria-label={t('scan.gallery')} onClick={() => gallery.current?.click()} className="absolute left-12 flex h-12 w-12 items-center justify-center">
           <ImageIcon size={32} />
         </button>
-        <button aria-label={t('scan.shutter')} onClick={shutter} className="h-[84px] w-[84px] rounded-full border-[5px] border-white/80 bg-white active:scale-95" />
+        <button aria-label={t('scan.shutter')} onClick={shutter} className="h-[84px] w-[84px] rounded-full border-[5px] border-white/70 bg-white transition-transform active:scale-95" />
         <input
           ref={gallery}
           type="file"

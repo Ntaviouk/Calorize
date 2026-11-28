@@ -41,7 +41,7 @@ export default function PeptidesPage() {
   return (
     <div>
       <PageTitle>{t('peptides.title')}</PageTitle>
-      <p className="-mt-3 mb-5 px-1 text-muted">{t('peptides.sub')}</p>
+      <p className="-mt-3 mb-5 px-1 text-[14px] leading-snug text-muted">{t('peptides.sub')}</p>
       <Card className="mb-5 p-5">
         <form onSubmit={submit} className="space-y-4">
           <Field label={t('peptides.drug')}>
@@ -52,7 +52,7 @@ export default function PeptidesPage() {
               <TextInput inputMode="decimal" value={dose} onChange={(e) => setDose(e.target.value)} suffix={t('common.mg')} />
             </Field>
             <Field label={t('peptides.when')}>
-              <TextInput type="datetime-local" value={when} onChange={(e) => setWhen(e.target.value)} className="[&_input]:text-[11.5px]" />
+              <TextInput type="datetime-local" value={when} onChange={(e) => setWhen(e.target.value)} className="[&_input]:text-[12px]" />
             </Field>
           </div>
           <Field label={t('peptides.notes')}>
@@ -65,24 +65,29 @@ export default function PeptidesPage() {
         </form>
       </Card>
       {list.isLoading && <Skeleton className="h-24" />}
-      {list.data?.length === 0 && <p className="px-1 text-muted">{t('peptides.empty')}</p>}
+      {list.data?.length === 0 && (
+        <div className="rounded-card border border-dashed border-line2 px-6 py-10 text-center">
+          <FlaskConical size={26} className="mx-auto mb-3 text-sel" strokeWidth={1.5} />
+          <p className="text-[14px] leading-snug text-muted">{t('peptides.empty')}</p>
+        </div>
+      )}
       <ul className="space-y-3">
         {list.data?.map((p) => (
-          <li key={p.id} className="flex items-center gap-4 rounded-[24px] bg-card p-4">
-            <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-accent/20 text-sel">
+          <li key={p.id} className="flex items-center gap-4 rounded-card border border-line bg-card p-4">
+            <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full border border-sel/30 bg-field text-sel">
               <FlaskConical size={18} />
             </span>
             <span className="min-w-0 flex-1">
-              <span className="block truncate text-[14.5px] font-bold">
+              <span className="block truncate text-[15px] font-bold">
                 {p.drug}
                 {p.dose_mg != null && <span className="ml-2 text-accent">{p.dose_mg} {t('common.mg')}</span>}
               </span>
-              <span className="block text-[10.5px] text-muted">{fmt(p.logged_at)}</span>
-              {p.notes && <span className="block truncate text-[10.5px] text-muted">{p.notes}</span>}
+              <span className="block text-[12px] text-muted">{fmt(p.logged_at)}</span>
+              {p.notes && <span className="block truncate text-[12px] text-muted">{p.notes}</span>}
             </span>
             <button
               aria-label={t('common.delete')}
-              className="p-2 text-muted"
+              className="p-2 text-muted transition-colors active:text-workout"
               onClick={async () => {
                 if (await fb.confirm(t('peptides.deleteConfirm'), { danger: true, okLabel: t('common.delete') })) del.mutate(p.id, { onError: fb.error })
               }}

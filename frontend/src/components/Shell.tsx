@@ -21,7 +21,7 @@ function GlassBtn({ children, label, onClick, to, active }: { children: React.Re
     <button
       aria-label={label}
       onClick={() => (to ? navigate(to) : onClick?.())}
-      className={`flex h-[50px] w-[50px] items-center justify-center rounded-[18px] border border-line bg-glass backdrop-blur-xl shadow-[0_2px_14px_rgba(0,0,0,.25)] active:scale-95 ${active ? 'ring-1 ring-accent/50' : ''}`}
+      className={`flex h-[48px] w-[48px] items-center justify-center rounded-input border bg-glass backdrop-blur-xl transition-[transform,border-color] active:scale-95 ${active ? 'border-sel/60 text-sel' : 'border-line'}`}
     >
       {children}
     </button>
@@ -44,18 +44,18 @@ function TopBar({ drawerOpen, toggleDrawer }: { drawerOpen: boolean; toggleDrawe
               else navigate(loc.pathname.startsWith('/profile/') ? '/profile' : '/')
             }}
           >
-            <ArrowLeft size={24} />
+            <ArrowLeft size={22} />
           </GlassBtn>
         )}
         <GlassBtn label={t('common.home')} to="/">
-          <Logo size={32} />
+          <Logo size={30} />
         </GlassBtn>
         <GlassBtn label={t('common.settings')} to="/profile" active={loc.pathname.startsWith('/profile')}>
-          <Settings size={24} />
+          <Settings size={22} />
         </GlassBtn>
         <div className="flex-1" />
         <GlassBtn label={t('common.menu')} onClick={toggleDrawer}>
-          {drawerOpen ? <X size={26} /> : <Menu size={26} />}
+          {drawerOpen ? <X size={22} /> : <Menu size={22} />}
         </GlassBtn>
       </div>
     </div>
@@ -71,20 +71,24 @@ function Drawer({ open, onClose }: { open: boolean; onClose: () => void }) {
   const [, force] = useState(0)
   if (!open) return null
   const link = (to: string, icon: React.ReactNode, label: string) => (
-    <NavLink key={to} to={to} end={to === '/'} onClick={onClose} className={({ isActive }) => `flex items-center gap-4 rounded-2xl px-3 py-3.5 text-[20px] ${isActive ? 'text-accent' : ''}`}>
-      <span className="text-muted">{icon}</span>
-      {label}
+    <NavLink key={to} to={to} end={to === '/'} onClick={onClose} className={({ isActive }) => `relative flex items-center gap-4 rounded-input px-3 py-3.5 text-[18px] transition-colors ${isActive ? 'bg-card2 text-fg before:absolute before:bottom-3 before:left-0 before:top-3 before:w-[2px] before:rounded-full before:bg-sel' : 'text-fg/90 active:bg-card2'}`}>
+      {({ isActive }) => (
+        <>
+          <span className={isActive ? 'text-sel' : 'text-muted'}>{icon}</span>
+          {label}
+        </>
+      )}
     </NavLink>
   )
-  const head = (s: string) => <p className="mb-1 mt-7 px-3 text-[13px] font-bold tracking-[0.2em] text-muted">{s}</p>
+  const head = (s: string) => <p className="eyebrow mb-1 mt-7 px-3">{s}</p>
   return (
     <div className="fixed inset-0 z-[55] flex justify-center">
-      <div className="anim-fade absolute inset-0 bg-black/50 backdrop-blur-sm" onClick={onClose} />
+      <div className="anim-fade absolute inset-0 bg-overlay backdrop-blur-sm" onClick={onClose} />
       <div className="pointer-events-none relative h-full w-full max-w-[480px]">
-        <nav aria-label={t('common.menu')} className="anim-drawer pointer-events-auto absolute bottom-0 right-0 top-0 w-[76%] overflow-y-auto rounded-bl-[36px] border-l border-line bg-card px-4 pb-10" style={{ paddingTop: 'calc(env(safe-area-inset-top) + 76px)' }}>
+        <nav aria-label={t('common.menu')} className="anim-drawer pointer-events-auto absolute bottom-0 right-0 top-0 w-[76%] overflow-y-auto rounded-bl-[28px] border-l border-line bg-card px-4 pb-10" style={{ paddingTop: 'calc(env(safe-area-inset-top) + 76px)' }}>
           {head(t('nav.appearance'))}
           <button
-            className="flex w-full items-center gap-4 rounded-2xl px-3 py-3.5 text-[20px]"
+            className="flex w-full items-center gap-4 rounded-input px-3 py-3.5 text-[18px] active:bg-card2"
             onClick={() => {
               changeTheme(theme === 'dark' ? 'light' : 'dark')
               force((n) => n + 1)
@@ -92,7 +96,7 @@ function Drawer({ open, onClose }: { open: boolean; onClose: () => void }) {
           >
             <span className="text-muted">{theme === 'dark' ? <Moon size={22} /> : <Sun size={22} />}</span>
             <span className="flex-1 text-left">{t('nav.theme')}</span>
-            <span className="text-[16px] text-muted">{theme === 'dark' ? t('nav.themeDark') : t('nav.themeLight')}</span>
+            <span className="text-[14px] text-muted">{theme === 'dark' ? t('nav.themeDark') : t('nav.themeLight')}</span>
           </button>
           {head(t('nav.tracking'))}
           {link('/', <Bookmark size={22} />, t('nav.diary'))}
@@ -104,7 +108,7 @@ function Drawer({ open, onClose }: { open: boolean; onClose: () => void }) {
           <div className="my-5 h-px bg-line" />
           {link('/profile', <User size={22} />, t('nav.profile'))}
           <button
-            className="flex w-full items-center gap-4 rounded-2xl px-3 py-3.5 text-[20px]"
+            className="flex w-full items-center gap-4 rounded-input px-3 py-3.5 text-[18px] text-fg/90 active:bg-card2"
             onClick={() =>
               logout.mutate(undefined, {
                 onSettled: () => {

@@ -27,13 +27,13 @@ export function MemoryPage() {
       {mem.data?.length === 0 && <p className="px-1 text-muted">{t('memory.empty')}</p>}
       <ul className="space-y-3">
         {mem.data?.map((f) => (
-          <li key={f.id} className="flex items-start gap-4 rounded-[24px] bg-card p-4">
-            <span className="mt-0.5 flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[#8b5cf6]/20 text-[#8b5cf6]">
+          <li key={f.id} className="flex items-start gap-4 rounded-card border border-line bg-card p-4">
+            <span className="mt-0.5 flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-plum/15 text-plum">
               <Lightbulb size={16} />
             </span>
             <span className="min-w-0 flex-1">
-              <span className="block text-[13px] leading-snug">{f.fact}</span>
-              <span className="block text-[10px] text-muted">{fmtDate(f.created_at, i18n.language)}</span>
+              <span className="block text-[14px] leading-snug">{f.fact}</span>
+              <span className="mt-1 block text-[11px] text-muted">{fmtDate(f.created_at, i18n.language)}</span>
             </span>
             <button aria-label={t('common.delete')} className="p-2 text-muted" onClick={() => del.mutate(f.id, { onError: fb.error })}>
               <Trash2 size={14} />
@@ -109,16 +109,16 @@ export function NotificationsPage() {
   return (
     <div>
       <PageTitle>{t('notif.title')}</PageTitle>
-      {!supported && <p className="mb-4 rounded-2xl bg-card p-4 text-muted">{t('notif.unsupported')}</p>}
-      {denied && <p className="mb-4 rounded-2xl bg-card p-4 text-workout">{t('notif.denied')}</p>}
+      {!supported && <p className="mb-4 rounded-input border border-line bg-card p-4 text-[14px] text-muted">{t('notif.unsupported')}</p>}
+      {denied && <p className="mb-4 rounded-input border border-line bg-card p-4 text-[14px] text-workout">{t('notif.denied')}</p>}
       <Card className="mb-4 p-5">
         <div className="flex items-center gap-4">
-          <span className="flex h-12 w-12 items-center justify-center rounded-full bg-[#f43f5e]/20 text-[#f43f5e]">
+          <span className="flex h-12 w-12 items-center justify-center rounded-full bg-workout/15 text-workout">
             <Bell size={18} />
           </span>
           <div className="flex-1">
             <p className="text-[14.5px] font-bold">{t('notif.water')}</p>
-            <p className="text-[10.5px] text-muted">{t('notif.waterSub')}</p>
+            <p className="text-[11.5px] text-muted">{t('notif.waterSub')}</p>
           </div>
           <Toggle
             label={t('notif.water')}
@@ -205,10 +205,10 @@ function ProviderCard({ provider }: { provider: AiProvider }) {
   const info = m?.providers[provider]
   const isActive = m?.ai_provider === provider
   return (
-    <Card className={`mb-4 p-5 ${isActive ? 'border-2 !border-sel' : ''}`}>
+    <Card className={`mb-4 p-5 ${isActive ? '!border-sel' : ''}`}>
       <div className="flex items-center gap-2">
-        <p className="flex-1 font-extrabold">{providerName(t, provider)}</p>
-        {isActive && <span className="rounded-full bg-accent/20 px-2.5 py-1 text-[10.5px] font-bold text-accent">{t('ai.active')}</span>}
+        <p className="flex-1 font-bold">{providerName(t, provider)}</p>
+        {isActive && <span className="rounded-full border border-accent/40 px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-[0.06em] text-accent">{t('ai.active')}</span>}
       </div>
       <p className="mt-1 font-mono text-[13px] text-muted">{info?.has_key ? info.hint : t('ai.keyNone')}</p>
       <div className="mt-3 flex flex-wrap gap-x-5 gap-y-2">
@@ -269,9 +269,9 @@ export function ApiKeyPage() {
     <div>
       <PageTitle>{t('ai.title')}</PageTitle>
       <Card className="mb-5 p-5">
-        <p className="text-[10.5px] font-bold tracking-wide text-muted">{t('ai.activeProvider').toUpperCase()}</p>
-        <p className="mt-1 font-bold">{active ? providerName(t, active) : t('ai.notChosen')}</p>
-        <p className="mt-3 text-[10.5px] font-bold tracking-wide text-muted">{t('ai.activeModel').toUpperCase()}</p>
+        <p className="eyebrow">{t('ai.activeProvider').toUpperCase()}</p>
+        <p className="mt-1 text-[16px] font-bold">{active ? providerName(t, active) : t('ai.notChosen')}</p>
+        <p className="eyebrow mt-4">{t('ai.activeModel').toUpperCase()}</p>
         <p className="mt-1 font-mono text-[13.5px]">{active && m?.ai_model ? m.ai_model : t('ai.notChosen')}</p>
         {active && !m?.ai_model && <p className="mt-3 text-[12px] font-semibold text-workout">{t('ai.needModel')}</p>}
       </Card>
@@ -337,8 +337,8 @@ export function DataActions() {
   }
   return (
     <>
-      <Row icon={busy === 'export' ? <Spinner /> : <Download size={21} />} tint="#f59e0b" label={t('profile.export')} onClick={doExport} />
-      <Row icon={busy === 'import' ? <Spinner /> : <Upload size={21} />} tint="#0ea5e9" label={t('profile.import')} onClick={() => file.current?.click()} />
+      <Row icon={busy === 'export' ? <Spinner /> : <Download size={21} />} tint="var(--accent)" label={t('profile.export')} onClick={doExport} />
+      <Row icon={busy === 'import' ? <Spinner /> : <Upload size={21} />} tint="var(--water)" label={t('profile.import')} onClick={() => file.current?.click()} />
       <input
         ref={file}
         type="file"
@@ -352,14 +352,14 @@ export function DataActions() {
       />
       <Row
         icon={<LogOut size={21} />}
-        tint="#8e8e93"
+        tint="var(--muted)"
         label={t('profile.logout')}
         onClick={() => logout.mutate(undefined, { onSettled: () => navigate('/login') })}
       />
       <Row
         danger
         icon={<Trash2 size={21} />}
-        tint="#e11d48"
+        tint="var(--workout)"
         label={t('profile.deleteAccount')}
         onClick={async () => {
           if (!(await fb.confirm(t('profile.deleteConfirm1'), { danger: true, okLabel: t('common.delete') }))) return
