@@ -27,6 +27,11 @@ Open Mobile Context
     ...    deviceScaleFactor=3    locale=${LOCALE}    timezoneId=${TIMEZONE}    acceptDownloads=${True}
     ...    serviceWorkers=block    permissions=["camera"]
 
+Open Desktop Context
+    [Documentation]    1440x900 mouse-driven context (no touch, no mobile UA) for the lg+ desktop layout.
+    New Context    viewport={"width": 1440, "height": 900}    locale=${LOCALE}    timezoneId=${TIMEZONE}
+    ...    acceptDownloads=${True}    serviceWorkers=block
+
 Open App
     [Arguments]    ${path}=/
     New Page    ${BASE_URL}${path}

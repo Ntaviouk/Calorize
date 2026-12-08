@@ -263,3 +263,12 @@ Manrope (Cyrillic + Latin) for body and controls, Cormorant Garamond 500/600/700
 headings and the big kcal/macro numbers (lining, tabular numerals), JetBrains Mono for formulas; small uppercase labels use
 `.eyebrow` (0.08em tracking). Logo: brass sprig inside a ring (`public/favicon.svg`, `components/Logo.tsx`, PNG icons via
 `scripts/make-icons.mjs`); app/theme colour `#0c1d18`.
+
+## Desktop layout
+
+The UI is mobile-first; below the `lg` breakpoint (1024px) nothing changes. From `lg` up (only `lg:`-prefixed classes or one `@media (min-width: 1024px)` block):
+
+- A persistent left sidebar (`Sidebar` in `components/Shell.tsx`, 256px, testids `sidebar`, `sidebar-link-<path>`, `sidebar-theme`, `sidebar-logout`) replaces the mobile top bar and drawer, which are hidden. Non-home pages get an in-content Back button (`desktop-back`).
+- `main` is offset by the sidebar and its column grows from 480px to 880px. The composer follows the same offset and width.
+- Bottom sheets (`Sheet`, `AntoniaSheet`, the scanner "unknown barcode" dialog) become centered dialogs with rounded corners (520px; Antonia 816px, anchored above the composer). The drag-to-dismiss gesture is disabled there, Escape/backdrop/Back still close them.
+- Diary meal cards and the Stats weight/water charts use two columns; Auth and Onboarding stay a centered ~440px column.

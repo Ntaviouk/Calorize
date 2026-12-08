@@ -134,6 +134,20 @@ Account Should Be Deleted After A Double Confirmation
     ${body}=    Create Dictionary    email=${USER_EMAIL}    password=${PASSWORD}
     ${resp}=    POST On Session    probe    /api/auth/login    json=${body}    expected_status=401
 
+Desktop Sidebar Should Navigate Between Pages
+    Close Browser Context
+    Open Desktop Context
+    Add Cookie    calorize_session    ${USER_TOKEN}    url=${BASE_URL}
+    Open App    /
+    Tid Should Be Visible    sidebar
+    Wait For Elements State    css=[data-testid="nav-menu"]    hidden
+    Click Tid    sidebar-link-/stats
+    Path Should Be    /stats
+    Click Tid    sidebar-link-/profile
+    Path Should Be    /profile
+    Click Tid    sidebar-link-/
+    Path Should Be    /
+
 *** Keywords ***
 User Locale Should Be
     [Arguments]    ${locale}

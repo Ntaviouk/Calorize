@@ -48,7 +48,7 @@ npm run build     # tsc -b + vite build, must have zero TypeScript errors
 E2E (from the repo root, PowerShell; needs `TEST_DATABASE_URL`):
 
 ```powershell
-./e2e/run.ps1                       # builds the frontend, starts mock AI + app (one worker), runs all 55 Robot tests
+./e2e/run.ps1                       # builds the frontend, starts mock AI + app (one worker), runs all 56 Robot tests
 ./e2e/run.ps1 -SkipBuild -Headed    # reuse frontend/dist and watch the browser
 ./e2e/run.ps1 -RobotArgs "--test","*Water*"
 ```
@@ -110,7 +110,7 @@ first.
 - **Backend (pytest, 908 tests, ~99% coverage, CI floor 95%).** New behaviour needs tests (use `tests/factories.py` and
   `tests/fakes.py`). Real PostgreSQL, no network (Open Food Facts is blocked by an autouse fixture), AI always faked. Fake
   Gemini model lists must use 3.x ids (2.x ids are hidden by the app). CI also runs `alembic check`.
-- **E2E (Robot Framework + Browser Library, mobile Chromium, 55 tests).** **Every Robot test name must contain the word
+- **E2E (Robot Framework + Browser Library, mobile Chromium, 56 tests).** **Every Robot test name must contain the word
   "should"**; `e2e/scripts/check_test_names.py` enforces it in `run.ps1`, `run.sh` and CI.
 - Select elements in Robot tests with `data-testid` (add one when it is missing; it must not change the visuals). Keep
   page-object keywords in `e2e/resources/*.resource` and the scenarios in `e2e/tests/*.robot`.
