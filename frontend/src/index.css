@@ -389,3 +389,10 @@ input[type='number'] {
     animation: none !important;
   }
 }
+
+/* Desktop (lg+): bottom sheets become centered dialogs, so fade in instead of sliding up. */
+@media (min-width: 1024px) {
+  .anim-sheet {
+    animation: fade-in 0.2s ease-out;
+  }
+}

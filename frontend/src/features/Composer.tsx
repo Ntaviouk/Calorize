@@ -86,9 +86,9 @@ export function Composer({ date }: { date?: string }) {
   const canSend = text.trim().length > 0 || !!attachment
   const showExpand = pathname !== '/chat'
   return (
-    <div className="pointer-events-none fixed inset-x-0 bottom-0 z-[54] flex justify-center">
+    <div className="pointer-events-none fixed inset-x-0 bottom-0 z-[54] flex justify-center lg:left-64">
       <form
-        className="pointer-events-auto flex w-full max-w-[480px] flex-col gap-2.5 px-3.5 pt-6"
+        className="pointer-events-auto flex w-full max-w-[480px] flex-col gap-2.5 px-3.5 pt-6 lg:max-w-[880px] lg:px-10"
         style={{ paddingBottom: 'calc(env(safe-area-inset-bottom) + 14px)', background: 'linear-gradient(to top, var(--bg) 55%, transparent)' }}
         onSubmit={(e) => {
           e.preventDefault()

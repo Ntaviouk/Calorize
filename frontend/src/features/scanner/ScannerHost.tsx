@@ -79,8 +79,8 @@ export function ScannerHost({ date }: Props) {
     <>
       {scannerOpen && <Scanner onCode={onCode} onPhoto={onPhoto} onClose={dismiss} busy={looking || missing !== null} status={looking ? (slow ? t('scan.lookingWeb') : t('scan.looking')) : null} />}
       {scannerOpen && missing && (
-        <div className="anim-fade fixed inset-0 z-[90] flex items-end justify-center bg-overlay p-4">
-          <div data-testid="scan-missing" className="anim-sheet mb-4 w-full max-w-[460px] rounded-card border border-line2 bg-card p-6">
+        <div className="anim-fade fixed inset-0 z-[90] flex items-end justify-center bg-overlay p-4 lg:items-center">
+          <div data-testid="scan-missing" className="anim-sheet mb-4 w-full max-w-[460px] lg:mb-0 rounded-card border border-line2 bg-card p-6">
             <p className="font-display mb-1 text-[24px] font-semibold leading-tight">{t('scan.notFound', { code: missing })}</p>
             {hint?.title && <p className="mb-5 text-muted">{[hint.title, hint.brand].filter(Boolean).join(' · ')}</p>}
             {!hint?.title && <div className="mb-4" />}

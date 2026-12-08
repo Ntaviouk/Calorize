@@ -75,9 +75,11 @@ export default function DiaryPage() {
           <EatenCard d={d} />
           <Macros d={d} />
           <NutrientChips d={d} />
-          {([1, 2, 3, 4] as const).map((m) => (
-            <MealCard key={m} meal={m} entries={d.meals[String(m) as '1']} date={date} open={open.has(`m${m}` as Section)} onToggle={() => toggle(`m${m}` as Section)} />
-          ))}
+          <div className="lg:grid lg:grid-cols-2 lg:items-start lg:gap-x-4">
+            {([1, 2, 3, 4] as const).map((m) => (
+              <MealCard key={m} meal={m} entries={d.meals[String(m) as '1']} date={date} open={open.has(`m${m}` as Section)} onToggle={() => toggle(`m${m}` as Section)} />
+            ))}
+          </div>
           <PeptidesCard />
           <WaterCard diary={d} date={date} open={open.has('water')} onToggle={() => toggle('water')} />
           <MeasurementsCard diary={d} date={date} open={open.has('meas')} onToggle={() => toggle('meas')} />

@@ -74,7 +74,7 @@ function AuthFrame({ title, sub, children, footer }: { title: string; sub: strin
   const { i18n } = useTranslation()
   return (
     <div className="page-bg min-h-dvh">
-      <div className="mx-auto flex min-h-dvh w-full max-w-[365px] flex-col px-6 pb-10" style={{ paddingTop: 'calc(env(safe-area-inset-top) + 24px)' }}>
+      <div className="mx-auto flex min-h-dvh w-full max-w-[365px] flex-col lg:max-w-[440px] px-6 pb-10" style={{ paddingTop: 'calc(env(safe-area-inset-top) + 24px)' }}>
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-2.5">
             <Logo size={38} />

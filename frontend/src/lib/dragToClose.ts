@@ -88,6 +88,8 @@ export function useDragToClose(onClose: () => void) {
     return {
       onPointerDown: (e: React.PointerEvent<HTMLElement>) => {
         if (e.pointerType === 'mouse' && e.button !== 0) return
+        // desktop dialogs are centered, not bottom sheets: no drag to dismiss
+        if (window.matchMedia('(min-width: 1024px)').matches) return
         if ((e.target as HTMLElement).closest('button, a, input, select, textarea')) return
         p.id = e.pointerId
         p.startY = e.clientY

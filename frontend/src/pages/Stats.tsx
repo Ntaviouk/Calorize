@@ -75,6 +75,7 @@ export default function StatsPage() {
             </div>
           </Card>
 
+          <div className="lg:grid lg:grid-cols-2 lg:gap-x-4">
           <ChartCard title={`${t('stats.weight')}, ${u.wLabel}`} empty={weight.length < 1}>
             <ResponsiveContainer>
               <LineChart data={weight} margin={{ top: 8, right: 8, left: -14, bottom: 0 }}>
@@ -98,6 +99,7 @@ export default function StatsPage() {
               </BarChart>
             </ResponsiveContainer>
           </ChartCard>
+          </div>
         </>
       )}
     </div>

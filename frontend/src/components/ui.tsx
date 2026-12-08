@@ -150,12 +150,12 @@ function SheetView({ onClose, children, title, tall, noPad, testId }: { onClose:
   const id = useId()
   const { sheetRef, overlayRef, bodyRef, handleProps } = useDragToClose(onClose)
   return (
-    <div className="fixed inset-0 z-[60] flex items-end justify-center" data-testid={testId} role="dialog" aria-modal="true" aria-labelledby={title ? id : undefined}>
+    <div className="fixed inset-0 z-[60] flex items-end justify-center lg:items-center" data-testid={testId} role="dialog" aria-modal="true" aria-labelledby={title ? id : undefined}>
       <div ref={overlayRef} className="anim-fade absolute inset-0 bg-overlay" onClick={onClose} />
-      <div ref={sheetRef} className={`anim-sheet relative flex w-full max-w-[365px] flex-col rounded-t-[28px] border border-b-0 border-line bg-card ${tall ? 'h-[92dvh]' : 'max-h-[92dvh]'}`}>
+      <div ref={sheetRef} className={`anim-sheet relative flex w-full max-w-[365px] flex-col rounded-t-[28px] border border-b-0 border-line bg-card lg:max-w-[520px] lg:rounded-[28px] lg:border-b ${tall ? 'h-[92dvh] lg:h-[min(760px,92dvh)]' : 'max-h-[92dvh]'}`}>
         <div className="shrink-0 touch-none select-none" {...handleProps}>
           <div className="flex justify-center py-3">
-            <div className="h-1 w-10 rounded-full bg-fg/20" />
+            <div className="h-1 w-10 rounded-full bg-fg/20 lg:hidden" />
           </div>
           {title && (
             <h2 id={id} className="font-display px-6 pb-3 text-[24px] font-semibold leading-tight">
@@ -177,10 +177,10 @@ export function Modal({ open, onClose, title, children, testId }: { open: boolea
   if (!open) return null
   return createPortal(
     <div className="anim-fade fixed inset-0 z-[60] flex items-center justify-center bg-overlay p-4" data-testid={testId} role="dialog" aria-modal="true" aria-label={title} onClick={onClose}>
-      <div className="max-h-[90dvh] w-full max-w-[350px] overflow-y-auto overscroll-contain rounded-card border border-line bg-card p-6" onClick={(e) => e.stopPropagation()}>
+      <div className="max-h-[90dvh] w-full max-w-[350px] overflow-y-auto lg:max-w-[440px] overscroll-contain rounded-card border border-line bg-card p-6" onClick={(e) => e.stopPropagation()}>
         <div className="mb-4 flex items-center">
           <h2 className="font-display flex-1 text-[24px] font-semibold leading-tight">{title}</h2>
-          <button aria-label={t('common.close')} onClick={onClose} className="flex h-10 w-10 items-center justify-center rounded-full border border-line bg-card2 transition-transform active:scale-95">
+          <button aria-label={t('common.close')} onClick={onClose} className="flex h-10 w-10 items-center justify-center rounded-full border border-line bg-card2 transition-transform active:scale-95 lg:hover:border-line2">
             <X size={14} />
           </button>
         </div>

@@ -15,7 +15,7 @@ function Frame({ step, title, sub, children, footer }: { step: number; title: st
   const { t } = useTranslation()
   return (
     <div className="page-bg min-h-dvh">
-      <div className="mx-auto w-full max-w-[365px] px-4" style={{ paddingTop: 'calc(env(safe-area-inset-top) + 20px)', paddingBottom: 'calc(env(safe-area-inset-bottom) + 120px)' }}>
+      <div className="mx-auto w-full max-w-[365px] px-4 lg:max-w-[440px]" style={{ paddingTop: 'calc(env(safe-area-inset-top) + 20px)', paddingBottom: 'calc(env(safe-area-inset-bottom) + 120px)' }}>
         <div className="mb-6 flex items-center gap-4">
           <Logo size={34} />
           <div className="flex-1">
@@ -28,7 +28,7 @@ function Frame({ step, title, sub, children, footer }: { step: number; title: st
         {children}
       </div>
       <div className="fixed inset-x-0 bottom-0 z-10 flex justify-center" style={{ background: 'linear-gradient(to top, var(--bg) 60%, transparent)' }}>
-        <div className="w-full max-w-[365px] px-4 pt-6" style={{ paddingBottom: 'calc(env(safe-area-inset-bottom) + 16px)' }}>
+        <div className="w-full max-w-[365px] px-4 pt-6 lg:max-w-[440px]" style={{ paddingBottom: 'calc(env(safe-area-inset-bottom) + 16px)' }}>
           {footer}
         </div>
       </div>

@@ -171,9 +171,9 @@ function AntoniaSheetView({ onClose }: { onClose: () => void }) {
   const navigate = useNavigate()
   const { attachment } = useAppUi()
   return (
-    <div data-testid="antonia-sheet" className="fixed inset-0 z-[50] flex items-end justify-center" role="dialog" aria-modal="true" aria-label="Antonia AI">
+    <div data-testid="antonia-sheet" className="fixed inset-0 z-[50] flex items-end justify-center lg:pb-3 lg:pl-64" role="dialog" aria-modal="true" aria-label="Antonia AI">
       <div ref={overlayRef} className="anim-fade absolute inset-0 bg-overlay" onClick={onClose} />
-      <div ref={sheetRef} className="anim-sheet relative flex w-full max-w-[365px] flex-col rounded-t-[28px] border border-b-0 border-line bg-card" style={{ height: 'calc(100dvh - env(safe-area-inset-top) - 64px)' }}>
+      <div ref={sheetRef} className="anim-sheet relative flex w-full max-w-[365px] flex-col rounded-t-[28px] border border-b-0 border-line bg-card lg:h-[min(780px,calc(100dvh-24px))]! lg:max-w-[816px] lg:rounded-[28px] lg:border-b" style={{ height: 'calc(100dvh - env(safe-area-inset-top) - 64px)' }}>
         <div data-testid="antonia-handle" className="shrink-0 touch-none select-none" {...handleProps}>
           <div className="flex justify-center py-3">
             <div className="h-1 w-10 rounded-full bg-fg/20" />
