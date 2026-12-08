@@ -156,10 +156,16 @@ def test_bmi_category_boundaries(value, category):
 # ----------------------------------------------------------------- body fat (US Navy)
 def _navy(sex, cm, waist, neck, hips=None):
     if sex == "male":
-        v = 86.010 * math.log10(waist - neck) - 70.041 * math.log10(cm) + 36.76
+        density = 1.0324 - 0.19077 * math.log10(waist - neck) + 0.15456 * math.log10(cm)
     else:
-        v = 163.205 * math.log10(waist + hips - neck) - 97.684 * math.log10(cm) - 78.387
-    return round(max(v, 0), 1)
+        density = 1.29579 - 0.35004 * math.log10(waist + hips - neck) + 0.22100 * math.log10(cm)
+    return round(max(495 / density - 450, 0), 1)
+
+
+def test_body_fat_known_values_in_centimetres():
+    # Fixed reference values (the inch-based constants gave 27.5 for the male case).
+    assert calc.body_fat_pct("male", 182, 92, 38, None) == (20.9, [])
+    assert calc.body_fat_pct("female", 165, 80, 32, 100) == (32.4, [])
 
 
 @pytest.mark.parametrize(

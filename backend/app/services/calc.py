@@ -116,12 +116,15 @@ def body_fat_pct(sex: str | None, cm: float | None, waist: float | None, neck: f
         missing.append("sex")
     if missing:
         return None, missing
+    # Hodgdon & Beckett (NHRC 84-11 / 84-29): body density from circumferences and height in CENTIMETRES,
+    # then Siri's equation. (The 86.010 / 163.205 constants belong to the inch-based table, not to cm input.)
     try:
         if sex == "male":
-            v = 86.010 * math.log10(waist - neck) - 70.041 * math.log10(cm) + 36.76
+            density = 1.0324 - 0.19077 * math.log10(waist - neck) + 0.15456 * math.log10(cm)
         else:
-            v = 163.205 * math.log10(waist + hips - neck) - 97.684 * math.log10(cm) - 78.387
-    except ValueError:
+            density = 1.29579 - 0.35004 * math.log10(waist + hips - neck) + 0.22100 * math.log10(cm)
+        v = 495 / density - 450
+    except (ValueError, ZeroDivisionError):
         return None, []
     return round(max(v, 0), 1), []
 
