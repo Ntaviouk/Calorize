@@ -349,13 +349,19 @@ def measurement_dict(m: BodyMeasurement) -> dict:
     return d
 
 
-def save_measurement(db: Session, user: User, day: date, values: dict, weight_kg: float | None = None):
+def save_measurement(
+    db: Session, user: User, day: date, values: dict, weight_kg: float | None = None,
+    clear_fields: list[str] | None = None,
+):
     m = db.scalar(select(BodyMeasurement).where(BodyMeasurement.user_id == user.id, BodyMeasurement.date == day))
     if not m:
         m = BodyMeasurement(user_id=user.id, date=day)
         db.add(m)
+    clear_fields = set(clear_fields or [])
     for f in MEASUREMENT_FIELDS:
-        if values.get(f) is not None:
+        if f in clear_fields:
+            setattr(m, f, None)
+        elif values.get(f) is not None:
             setattr(m, f, values[f])
     db.flush()
     if weight_kg:

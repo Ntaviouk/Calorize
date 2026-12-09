@@ -167,6 +167,12 @@ class MeasurementIn(BaseModel):
     neck: Optional[float] = Field(default=None, gt=0, lt=400)
     biceps: Optional[float] = Field(default=None, gt=0, lt=400)
     weight_kg: Optional[float] = Field(default=None, gt=20, lt=400)
+    clear_fields: list[
+        Literal[
+            "chest", "waist_narrowest", "waist_navel", "belly_widest", "hips",
+            "right_thigh", "left_thigh", "wrist", "neck", "biceps",
+        ]
+    ] = Field(default_factory=list, max_length=10)
 
 
 class ActivityIn(BaseModel):

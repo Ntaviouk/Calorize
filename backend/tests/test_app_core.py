@@ -378,6 +378,9 @@ def test_measurement_upsert_merges_fields_per_day(client, user):
     client.post("/api/measurements", json={"date": TODAY, "neck": 38, "waist_navel": None})
     rows = client.get("/api/measurements").json()
     assert len(rows) == 1 and rows[0]["waist_navel"] == 90 and rows[0]["neck"] == 38  # None never erases
+    client.post("/api/measurements", json={"date": TODAY, "clear_fields": ["waist_navel"]})
+    rows = client.get("/api/measurements").json()
+    assert len(rows) == 1 and rows[0]["waist_navel"] is None and rows[0]["neck"] == 38
 
 
 def test_chat_history_endpoint_limits(client, user):

@@ -160,7 +160,7 @@ Cyrillic search (matched with `LIKE`, backed by a `pg_trgm` GIN index created by
 ### Water, weight, measurements, workouts, peptides
 - `POST /api/water` `{date, ml}` → `{id, date, logged_at, ml}`; `DELETE /api/water/{id}`; `GET /api/water/{date}` → `{logs, water_ml, drinks_ml, total_ml, goal_ml}`
 - `GET /api/weight?days=90` → `[{date, kg, source}]`; `POST /api/weight` `{date, kg}` (upsert) ; `DELETE /api/weight/{date}`
-- `GET /api/measurements` → `Measurement[]` (desc); `POST /api/measurements` `{date, ...fields}` (upsert per date; also logs weight if `weight_kg` given); `DELETE /api/measurements/{id}`
+- `GET /api/measurements` → `Measurement[]` (desc); `POST /api/measurements` `{date, ...fields, clear_fields?: string[]}` (upsert per date; null fields are ignored, `clear_fields` explicitly clears selected measurements; also logs weight if `weight_kg` given); `DELETE /api/measurements/{id}`
 - `GET /api/activities/types` → `[{key, met, label_uk, label_en, icon}]` (icon = lucide icon name)
 - `GET /api/activities?date=` → `Activity[]`; `POST /api/activities` `{date, activity_type, duration_minutes, kcal_burned?, notes?}` (kcal computed if absent, source 'calculated' else 'manual') → `Activity`; `DELETE /api/activities/{id}`
 - `Activity = {id, date, logged_at, activity_type, duration_minutes, kcal_burned, source, notes, met}`

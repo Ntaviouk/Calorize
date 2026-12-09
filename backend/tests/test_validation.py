@@ -126,6 +126,7 @@ CASES = [
     bad("POST", "/api/measurements", {"date": TODAY, "weight_kg": 10}),
     ok("POST", "/api/measurements", {"date": TODAY, "chest": 0.1}),
     ok("POST", "/api/measurements", {"date": TODAY}),  # all fields optional
+    bad("POST", "/api/measurements", {"date": TODAY, "clear_fields": ["unknown"]}),
     bad("POST", "/api/measurements", {"waist_navel": 80}),
     # ---- activities
     bad("POST", "/api/activities", {"date": TODAY, "activity_type": "gym", "duration_minutes": 0}),

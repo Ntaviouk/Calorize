@@ -133,18 +133,21 @@ export function MeasurementsCard({ diary, date, open, onToggle }: { diary: Diary
   const list = useMeasurements()
   const [vals, setVals] = useState<Record<string, string>>({})
   const [weight, setWeight] = useState('')
+  const [clearFields, setClearFields] = useState<Set<string>>(new Set())
   useEffect(() => {
     const m = list.data?.find((x) => x.date === date) ?? null
     const v: Record<string, string> = {}
     for (const f of MEASURE_FIELDS) v[f] = m?.[f] ? String(m[f]) : ''
     setVals(v)
     setWeight(diary.weight_kg ? String(diary.weight_kg) : '')
+    setClearFields(new Set())
   }, [list.data, date, diary.weight_kg])
   const num = (s: string) => parseFloat(s.replace(',', '.'))
   const submit = () => {
     const body: Record<string, unknown> = { date }
     if (num(weight) > 0) body.weight_kg = num(weight)
     for (const f of MEASURE_FIELDS) if (num(vals[f]) > 0) body[f] = num(vals[f])
+    if (clearFields.size) body.clear_fields = [...clearFields]
     save.mutate(body, { onSuccess: () => fb.ok(t('measure.saved')), onError: fb.error })
   }
   return (
@@ -158,7 +161,17 @@ export function MeasurementsCard({ diary, date, open, onToggle }: { diary: Diary
           {MEASURE_FIELDS.map((f) => (
             <label key={f}>
               <span className="mb-2 block px-1 text-[12px] font-semibold text-muted">{t(`measure.${f}`)}</span>
-              <TextInput data-testid={`measure-${f}`} inputMode="decimal" value={vals[f] ?? ''} onChange={(e) => setVals((s) => ({ ...s, [f]: e.target.value }))} suffix={t('common.cm')} placeholder="0" />
+              <TextInput data-testid={`measure-${f}`} inputMode="decimal" value={vals[f] ?? ''} onChange={(e) => {
+                const value = e.target.value
+                setVals((s) => ({ ...s, [f]: value }))
+                const existing = list.data?.find((m) => m.date === date)
+                setClearFields((current) => {
+                  const next = new Set(current)
+                  if (!value.trim() && existing?.[f] != null) next.add(f)
+                  else next.delete(f)
+                  return next
+                })
+              }} suffix={t('common.cm')} placeholder="0" />
             </label>
           ))}
         </div>

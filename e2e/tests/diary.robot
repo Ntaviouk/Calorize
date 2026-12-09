@@ -93,6 +93,13 @@ Weight And Measurements Should Be Saved
     Diary Should Be Open
     Open Card    measurements-card
     Get Property    ${{ 'css=[data-testid="measure-waist_navel"]' }}    value    ==    90
+    Fill Tid    measure-waist_navel    ${EMPTY}
+    Click Tid    measure-save
+    Toast Should Be Shown    ok
+    Reload
+    Diary Should Be Open
+    Open Card    measurements-card
+    Get Property    ${{ 'css=[data-testid="measure-waist_navel"]' }}    value    ==    ${EMPTY}
 
 A Workout Should Show A MET Preview And Be Saved
     Diary Should Be Open
