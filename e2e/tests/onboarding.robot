@@ -68,3 +68,10 @@ Finished Onboarding Should Not Be Shown Again
     Start As Onboarded User    /onboarding/key
     Path Should Be    /
     Diary Should Be Open
+
+Onboarding Should Allow Signing Out
+    Start As User Without Onboarding
+    Path Should Be    /onboarding/key
+    Click Tid    onb-logout
+    Path Should Be    /login
+    Tid Should Be Visible    auth-submit

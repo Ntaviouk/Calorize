@@ -2,20 +2,23 @@ import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { useNavigate } from 'react-router'
 import { useQueryClient } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
-import { useCompleteOnboarding, useMe, usePatchMe, useProfile, useSetApiKey } from '../api/hooks'
+import { useCompleteOnboarding, useLogout, useMe, usePatchMe, useProfile, useSetApiKey } from '../api/hooks'
 import type { AiProvider } from '../api/types'
 import { KeyFields, ModelPicker, ProviderCards, aiErrorText, providerName } from '../features/ai/AiSetup'
 import { Logo } from '../components/Logo'
 import { Card, ProgressBar, SectionHead, Spinner, Stepper } from '../components/ui'
 import { ActivityCards, BasicsCard, DirectionSection, PlanCard, useAutosave } from '../features/goals/GoalParts'
 import { useFeedback } from '../lib/feedback'
+import { closeOverlaysThen } from '../lib/overlay'
 import { useUnits } from '../lib/units'
 
 function Frame({ step, title, sub, children, footer }: { step: number; title: string; sub: string; children: ReactNode; footer: ReactNode }) {
   const { t } = useTranslation()
+  const navigate = useNavigate()
+  const logout = useLogout()
   return (
     <div className="page-bg min-h-dvh">
-      <div className="mx-auto w-full max-w-[365px] px-4 lg:max-w-[440px]" style={{ paddingTop: 'calc(env(safe-area-inset-top) + 20px)', paddingBottom: 'calc(env(safe-area-inset-bottom) + 120px)' }}>
+      <div className="mx-auto w-full max-w-[365px] px-4 lg:max-w-[440px]" style={{ paddingTop: 'calc(env(safe-area-inset-top) + 20px)', paddingBottom: 'calc(env(safe-area-inset-bottom) + 150px)' }}>
         <div className="mb-6 flex items-center gap-4">
           <Logo size={34} />
           <div className="flex-1">
@@ -30,6 +33,14 @@ function Frame({ step, title, sub, children, footer }: { step: number; title: st
       <div className="fixed inset-x-0 bottom-0 z-10 flex justify-center" style={{ background: 'linear-gradient(to top, var(--bg) 60%, transparent)' }}>
         <div className="w-full max-w-[365px] px-4 pt-6 lg:max-w-[440px]" style={{ paddingBottom: 'calc(env(safe-area-inset-bottom) + 16px)' }}>
           {footer}
+          <button
+            data-testid="onb-logout"
+            className="mx-auto mt-1 block px-2 py-1.5 text-xs font-semibold text-muted"
+            disabled={logout.isPending}
+            onClick={() => logout.mutate(undefined, { onSettled: () => closeOverlaysThen(() => navigate('/login')) })}
+          >
+            {t('onb.otherAccount')}
+          </button>
         </div>
       </div>
     </div>

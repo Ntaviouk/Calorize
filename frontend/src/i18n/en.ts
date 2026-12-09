@@ -94,6 +94,7 @@ const en: Dict = {
     goalSub: 'You can change direction and pace anytime — everything is recalculated instantly.',
     planTitle: 'Your plan',
     toDiary: 'Go to diary',
+    otherAccount: 'Sign in with another account',
   },
   profile: {
     title: 'Profile',

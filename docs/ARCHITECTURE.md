@@ -38,6 +38,8 @@ Dev: backend `uvicorn app.main:app --reload --port 8000` (from `backend/`), fron
 3. **Profile** — sex, birthday, height, current weight, activity level.
 4. **Goal** — lose / maintain / gain weight / gain muscle, target weight, pace (calm / confident / fast).
 5. **Plan** — shows kcal/day + macros + ETA ("Твій план"), button → Diary.
+
+Every onboarding step shows a small "Sign in with another account" link (`onb-logout`) under the main button; it logs out and goes to `/login`.
 6. **Diary** (home) — log food (search, barcode, create product, or chat with Antonia), water, measurements,
    workouts. `profile.onboarded_at` is set at the end of step 5; until then the app redirects to the
    first unfinished step.
