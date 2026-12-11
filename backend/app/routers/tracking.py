@@ -101,8 +101,8 @@ def list_measurements(user: User = Depends(get_current_user), db: Session = Depe
 
 @router.post("/measurements")
 def post_measurement(body: MeasurementIn, user: User = Depends(get_current_user), db: Session = Depends(get_db)):
-    data = body.model_dump(exclude={"date", "weight_kg"})
-    m = core.save_measurement(db, user, body.date, data, body.weight_kg)
+    data = body.model_dump(exclude={"date", "weight_kg", "clear_fields"})
+    m = core.save_measurement(db, user, body.date, data, body.weight_kg, body.clear_fields)
     db.commit()
     return core.measurement_dict(m)
 

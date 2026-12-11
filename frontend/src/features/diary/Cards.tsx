@@ -1,8 +1,8 @@
-﻿import { useEffect, useState } from 'react'
+﻿import { useEffect, useRef, useState } from 'react'
 import { useNavigate } from 'react-router'
 import { useTranslation } from 'react-i18next'
 import { Activity as ActivityIcon, Bike, ChevronRight, Coffee, Dumbbell, Flame, FlaskConical, Flower2, Footprints, Goal, GlassWater, HeartPulse, Info, Milk, Music, Volleyball, PersonStanding, Repeat, Ruler, Undo2, Waves, X, MountainSnow, CircleDot, Droplet, Bell } from 'lucide-react'
-import { useActivityTypes, useAddActivity, useAddWater, useDeleteActivity, useDeleteWater, useMeasurements, useNotifPrefs, usePlan, useSaveMeasurement, useSaveNotifPrefs, useWaterDay } from '../../api/hooks'
+import { useActivityTypes, useAddActivity, useAddWater, useDeleteActivity, useDeleteWater, useDeleteWeight, useMeasurements, useNotifPrefs, usePlan, useSaveMeasurement, useSaveNotifPrefs, useWaterDay } from '../../api/hooks'
 import { MEASURE_FIELDS, type Diary } from '../../api/types'
 import { ProgressBar, Segmented, Spinner, Stepper, TextInput, Toggle } from '../../components/ui'
 import { fmtTime } from '../../lib/date'
@@ -130,22 +130,44 @@ export function MeasurementsCard({ diary, date, open, onToggle }: { diary: Diary
   const { t } = useTranslation()
   const fb = useFeedback()
   const save = useSaveMeasurement()
+  const delWeight = useDeleteWeight()
   const list = useMeasurements()
   const [vals, setVals] = useState<Record<string, string>>({})
   const [weight, setWeight] = useState('')
+  const [clearFields, setClearFields] = useState<Set<string>>(new Set())
+  // Do not overwrite what the user is typing when a background refetch lands; re-sync on date change or after saving.
+  const dirty = useRef(false)
+  const syncedDate = useRef(date)
   useEffect(() => {
+    if (dirty.current && syncedDate.current === date) return
+    syncedDate.current = date
+    dirty.current = false
     const m = list.data?.find((x) => x.date === date) ?? null
     const v: Record<string, string> = {}
     for (const f of MEASURE_FIELDS) v[f] = m?.[f] ? String(m[f]) : ''
     setVals(v)
     setWeight(diary.weight_kg ? String(diary.weight_kg) : '')
+    setClearFields(new Set())
   }, [list.data, date, diary.weight_kg])
   const num = (s: string) => parseFloat(s.replace(',', '.'))
-  const submit = () => {
+  const submit = async () => {
     const body: Record<string, unknown> = { date }
+    const invalid = (s: string) => s.trim() !== '' && !(num(s) > 0)
+    if (invalid(weight) || MEASURE_FIELDS.some((f) => invalid(vals[f] ?? ''))) {
+      fb.err(t('measure.invalid'))
+      return
+    }
     if (num(weight) > 0) body.weight_kg = num(weight)
     for (const f of MEASURE_FIELDS) if (num(vals[f]) > 0) body[f] = num(vals[f])
-    save.mutate(body, { onSuccess: () => fb.ok(t('measure.saved')), onError: fb.error })
+    if (clearFields.size) body.clear_fields = [...clearFields]
+    try {
+      await save.mutateAsync(body)
+      if (!weight.trim() && diary.weight_kg) await delWeight.mutateAsync(date)
+      dirty.current = false
+      fb.ok(t('measure.saved'))
+    } catch (e) {
+      fb.error(e)
+    }
   }
   return (
     <Collapsible id="measurements-card" open={open} onToggle={onToggle} icon={<Ruler size={21} />} title={t('diary.measurements')} sub={t('diary.measurementsSub')}>
@@ -153,17 +175,28 @@ export function MeasurementsCard({ diary, date, open, onToggle }: { diary: Diary
         <div className="grid grid-cols-2 gap-x-4 gap-y-4">
           <label>
             <span className="mb-2 block px-1 text-[12px] font-semibold text-muted">{t('measure.weight')}</span>
-            <TextInput data-testid="measure-weight" inputMode="decimal" value={weight} onChange={(e) => setWeight(e.target.value)} suffix={t('common.kg')} placeholder="0" />
+            <TextInput data-testid="measure-weight" inputMode="decimal" value={weight} onChange={(e) => { dirty.current = true; setWeight(e.target.value) }} suffix={t('common.kg')} placeholder="0" />
           </label>
           {MEASURE_FIELDS.map((f) => (
             <label key={f}>
               <span className="mb-2 block px-1 text-[12px] font-semibold text-muted">{t(`measure.${f}`)}</span>
-              <TextInput data-testid={`measure-${f}`} inputMode="decimal" value={vals[f] ?? ''} onChange={(e) => setVals((s) => ({ ...s, [f]: e.target.value }))} suffix={t('common.cm')} placeholder="0" />
+              <TextInput data-testid={`measure-${f}`} inputMode="decimal" value={vals[f] ?? ''} onChange={(e) => {
+                const value = e.target.value
+                dirty.current = true
+                setVals((s) => ({ ...s, [f]: value }))
+                const existing = list.data?.find((m) => m.date === date)
+                setClearFields((current) => {
+                  const next = new Set(current)
+                  if (!value.trim() && existing?.[f] != null) next.add(f)
+                  else next.delete(f)
+                  return next
+                })
+              }} suffix={t('common.cm')} placeholder="0" />
             </label>
           ))}
         </div>
-        <button data-testid="measure-save" className="btn-ghost mt-6 flex w-full items-center justify-center gap-2" disabled={save.isPending} onClick={submit}>
-          {save.isPending && <Spinner />}
+        <button data-testid="measure-save" className="btn-ghost mt-6 flex w-full items-center justify-center gap-2" disabled={save.isPending || delWeight.isPending} onClick={() => void submit()}>
+          {(save.isPending || delWeight.isPending) && <Spinner />}
           {t('common.save')}
         </button>
       </div>

@@ -124,6 +124,16 @@ def latest_measurement(db: Session, user_id: int) -> BodyMeasurement | None:
     )
 
 
+def latest_body_fat_measurement(db: Session, user_id: int, sex: str | None) -> BodyMeasurement | None:
+    """Newest row that has every field the US Navy formula needs (never mixes fields across dates)."""
+    q = select(BodyMeasurement).where(
+        BodyMeasurement.user_id == user_id, BodyMeasurement.waist_navel.is_not(None), BodyMeasurement.neck.is_not(None)
+    )
+    if sex == "female":
+        q = q.where(BodyMeasurement.hips.is_not(None))
+    return db.scalar(q.order_by(BodyMeasurement.date.desc(), BodyMeasurement.id.desc()).limit(1))
+
+
 def water_goal(db: Session, user: User) -> int:
     p = get_profile(db, user)
     if p.water_goal_ml:
@@ -159,8 +169,9 @@ def build_plan(db: Session, user: User) -> dict:
             out["kcal_per_day"], kg, p.goal, (p.custom_protein_g, p.custom_fat_g, p.custom_carb_g)
         )
     m = latest_measurement(db, user.id)
+    bf = latest_body_fat_measurement(db, user.id, p.sex) or m
     out["body_fat_pct"], missing = calc.body_fat_pct(
-        p.sex, p.growth_cm, m.waist_navel if m else None, m.neck if m else None, m.hips if m else None
+        p.sex, p.growth_cm, bf.waist_navel if bf else None, bf.neck if bf else None, bf.hips if bf else None
     )
     if p.goal in ("lose", "gain") and kg and p.target_kg:
         w = calc.weeks_to_goal(kg, p.target_kg, calc.adjustment_for(p.goal, p.pace))
@@ -349,14 +360,28 @@ def measurement_dict(m: BodyMeasurement) -> dict:
     return d
 
 
-def save_measurement(db: Session, user: User, day: date, values: dict, weight_kg: float | None = None):
+def save_measurement(
+    db: Session, user: User, day: date, values: dict, weight_kg: float | None = None,
+    clear_fields: list[str] | None = None,
+):
+    """Upsert the row for `day`. A row left with every field empty is deleted (it would hide older data);
+    then an unsaved, empty BodyMeasurement (id None) is returned."""
     m = db.scalar(select(BodyMeasurement).where(BodyMeasurement.user_id == user.id, BodyMeasurement.date == day))
-    if not m:
+    existing = m is not None
+    if not existing:
         m = BodyMeasurement(user_id=user.id, date=day)
-        db.add(m)
+    clear_fields = set(clear_fields or [])
     for f in MEASUREMENT_FIELDS:
-        if values.get(f) is not None:
+        if f in clear_fields:
+            setattr(m, f, None)
+        elif values.get(f) is not None:
             setattr(m, f, values[f])
+    if all(getattr(m, f) is None for f in MEASUREMENT_FIELDS):
+        if existing:
+            db.delete(m)
+            m = BodyMeasurement(user_id=user.id, date=day)
+    elif not existing:
+        db.add(m)
     db.flush()
     if weight_kg:
         set_weight(db, user, day, weight_kg)

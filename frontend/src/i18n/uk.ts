@@ -324,6 +324,7 @@ const uk = {
     mine: 'Мій',
   },
   measure: {
+    invalid: 'Введіть число більше 0 або залиште поле порожнім',
     weight: 'Вага',
     chest: 'Груди',
     waist_narrowest: 'Талія (найвужче)',

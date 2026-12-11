@@ -228,6 +228,15 @@ export function useAddWeight() {
     },
   })
 }
+export function useDeleteWeight() {
+  const qc = useQueryClient()
+  return useMutation({
+    mutationFn: (date: string) => api.del(`/weight/${date}`),
+    onSuccess: () => {
+      for (const k of ['weight', 'diary', 'stats', 'plan', 'profile']) void qc.invalidateQueries({ queryKey: [k] })
+    },
+  })
+}
 export const useMeasurements = () => useQuery({ queryKey: ['measurements'], queryFn: () => api.get<Measurement[]>('/measurements') })
 export function useSaveMeasurement() {
   const qc = useQueryClient()

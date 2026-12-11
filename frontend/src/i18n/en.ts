@@ -328,6 +328,7 @@ const en: Dict = {
     mine: 'Mine',
   },
   measure: {
+    invalid: 'Enter a number greater than 0 or leave the field empty',
     weight: 'Weight',
     chest: 'Chest',
     waist_narrowest: 'Waist (narrowest)',
