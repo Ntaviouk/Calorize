@@ -7,6 +7,11 @@ Test Setup        Start As Onboarded User
 Test Teardown     End Test Session
 Force Tags        diary
 
+*** Keywords ***
+Weight Log Should Be Empty
+    ${weights}=    Api Get    /api/weight
+    Should Be Empty    ${weights}
+
 *** Test Cases ***
 Food From The Catalog Should Be Added To The Diary
     [Tags]    smoke
@@ -100,6 +105,23 @@ Weight And Measurements Should Be Saved
     Diary Should Be Open
     Open Card    measurements-card
     Get Property    ${{ 'css=[data-testid="measure-waist_navel"]' }}    value    ==    ${EMPTY}
+
+Invalid Measurement Input Should Be Rejected And Weight Should Be Clearable
+    Diary Should Be Open
+    Open Card    measurements-card
+    Fill Tid    measure-weight    82.5
+    Fill Tid    measure-neck    38
+    Click Tid    measure-save
+    Toast Should Be Shown    ok
+    Fill Tid    measure-neck    0
+    Click Tid    measure-save
+    Toast Should Be Shown    err
+    ${rows}=    Api Get    /api/measurements
+    Should Be Equal As Numbers    ${rows}[0][neck]    38
+    Fill Tid    measure-neck    38
+    Fill Tid    measure-weight    ${EMPTY}
+    Click Tid    measure-save
+    Wait Until Keyword Succeeds    10s    300ms    Weight Log Should Be Empty
 
 A Workout Should Show A MET Preview And Be Saved
     Diary Should Be Open
