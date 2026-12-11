@@ -60,7 +60,7 @@ Every onboarding step shows a small "Sign in with another account" link (`onb-lo
   carbs = (kcal − 4P − 9F)/4, min 0.
 - **kg/month** for a pace = adjustment × 30 / 7700, 1 decimal. **weeks_to_goal** = ceil(|current − target| × 7700 / (adjustment × 7)); goal date = today + weeks.
 - **BMI** = kg / m², 1 decimal. `bmi_category` values are the keys `under|normal|over|obese` (UI localizes). Categories: <18.5 under, <25 normal, <30 over ("трохи вище норми"), ≥30 obese.
-- **Body fat %** (US Navy) needs waist (`waist_navel`) + neck (+ hips for female) from the latest body measurement; otherwise `null` + list of missing fields.
+- **Body fat %** (US Navy) needs waist (`waist_navel`) + neck (+ hips for female) from the newest body measurement row that has all of those fields (fields are never mixed across dates; a newer partial row does not hide an older complete one); otherwise `null` + list of missing fields.
 - **Workout kcal** = MET × kg × 3.5 / 200 × minutes (rounded). MET table: walking 3.5, running 9.8, gym 5.0,
   hiit 8.0, basketball 6.5, cycling 7.5, stationary_bike 6.8, yoga 2.5, skiing 7.0, swimming 7.0,
   stretching 2.3, jump_rope 11.0, dancing 5.0, tennis 7.3, football 7.0, health_workout 5.0.
@@ -163,7 +163,7 @@ Cyrillic search (matched with `LIKE`, backed by a `pg_trgm` GIN index created by
 ### Water, weight, measurements, workouts, peptides
 - `POST /api/water` `{date, ml}` → `{id, date, logged_at, ml}`; `DELETE /api/water/{id}`; `GET /api/water/{date}` → `{logs, water_ml, drinks_ml, total_ml, goal_ml}`
 - `GET /api/weight?days=90` → `[{date, kg, source}]`; `POST /api/weight` `{date, kg}` (upsert) ; `DELETE /api/weight/{date}`
-- `GET /api/measurements` → `Measurement[]` (desc); `POST /api/measurements` `{date, ...fields, clear_fields?: string[]}` (upsert per date; null fields are ignored, `clear_fields` explicitly clears selected measurements; also logs weight if `weight_kg` given); `DELETE /api/measurements/{id}`
+- `GET /api/measurements` → `Measurement[]` (desc); `POST /api/measurements` `{date, ...fields, clear_fields?: string[]}` (upsert per date; null fields are ignored, `clear_fields` explicitly clears selected measurements; a row left with every field empty is deleted (the response then has `id: null` and all fields null); also logs weight if `weight_kg` given); `DELETE /api/measurements/{id}`
 - `GET /api/activities/types` → `[{key, met, label_uk, label_en, icon}]` (icon = lucide icon name)
 - `GET /api/activities?date=` → `Activity[]`; `POST /api/activities` `{date, activity_type, duration_minutes, kcal_burned?, notes?}` (kcal computed if absent, source 'calculated' else 'manual') → `Activity`; `DELETE /api/activities/{id}`
 - `Activity = {id, date, logged_at, activity_type, duration_minutes, kcal_burned, source, notes, met}`

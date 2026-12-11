@@ -2,7 +2,7 @@
 import importlib.util
 import json
 import os
-from datetime import datetime, timezone
+from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
 
 import pytest
@@ -413,6 +413,33 @@ def test_measurement_upsert_merges_fields_per_day(client, user):
     client.post("/api/measurements", json={"date": TODAY, "clear_fields": ["waist_navel"]})
     rows = client.get("/api/measurements").json()
     assert len(rows) == 1 and rows[0]["waist_navel"] is None and rows[0]["neck"] == 38
+
+
+def test_clearing_every_field_deletes_the_row(client, user):
+    client.post("/api/measurements", json={"date": TODAY, "waist_navel": 90, "neck": 38})
+    r = client.post("/api/measurements", json={"date": TODAY, "clear_fields": ["waist_navel", "neck"]})
+    assert r.status_code == 200 and r.json()["id"] is None and r.json()["waist_navel"] is None
+    assert client.get("/api/measurements").json() == []
+    # an empty save (only weight) never creates an empty row
+    client.post("/api/measurements", json={"date": TODAY, "weight_kg": 80})
+    assert client.get("/api/measurements").json() == []
+
+
+def test_body_fat_uses_the_newest_complete_row(client, user):
+    client.put("/api/profile", json={"sex": "male", "growth_cm": 180})
+    old = (date.fromisoformat(TODAY) - timedelta(days=5)).isoformat()
+    client.post("/api/measurements", json={"date": old, "waist_navel": 90, "neck": 38})
+    client.post("/api/measurements", json={"date": TODAY, "chest": 100})  # newer but partial
+    plan = client.get("/api/plan").json()
+    assert plan["body_fat_pct"] is not None and plan["body_fat_missing"] == []
+    # fully cleared newest row disappears, older data still counts
+    client.post("/api/measurements", json={"date": TODAY, "clear_fields": ["chest"]})
+    assert len(client.get("/api/measurements").json()) == 1
+    assert client.get("/api/plan").json()["body_fat_pct"] == plan["body_fat_pct"]
+    # no complete row at all: still reports what the newest row lacks
+    client.post("/api/measurements", json={"date": old, "clear_fields": ["neck"]})
+    p2 = client.get("/api/plan").json()
+    assert p2["body_fat_pct"] is None and p2["body_fat_missing"] == ["neck"]
 
 
 def test_chat_history_endpoint_limits(client, user):
