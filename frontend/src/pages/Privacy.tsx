@@ -8,7 +8,7 @@ const SECTIONS = [1, 2, 3, 4, 5, 6, 7] as const
 export default function PrivacyPage() {
   const { t, i18n } = useTranslation()
   return (
-    <div className="page-bg min-h-dvh" data-testid="privacy-page">
+    <main className="page-bg min-h-dvh" data-testid="privacy-page">
       <div className="mx-auto w-full max-w-[365px] px-6 pb-12 lg:max-w-[640px]" style={{ paddingTop: 'calc(env(safe-area-inset-top) + 24px)' }}>
         <div className="flex items-center justify-between">
           <Link to="/" className="flex items-center gap-2.5">
@@ -52,6 +52,6 @@ export default function PrivacyPage() {
           </Link>
         </p>
       </div>
-    </div>
+    </main>
   )
 }
