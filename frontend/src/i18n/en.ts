@@ -505,8 +505,9 @@ const en: Dict = {
     s6h: 'Your control',
     s6p: 'In Profile you can download all your data as a file and delete your account. Deleting the account permanently removes your data from our database.',
     s7h: 'Contact',
-    s7p: 'Questions about privacy: open an issue on GitHub.',
+    s7p: 'Questions about privacy or data deletion: email',
     contact: 'GitHub Issues',
+    or: 'or open an issue on',
   },
 }
 export default en

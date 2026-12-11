@@ -34,6 +34,10 @@ export default function PrivacyPage() {
               {n === 7 && (
                 <>
                   {' '}
+                  <a href="mailto:dimasdaniuk@gmail.com" data-testid="privacy-email" className="font-bold text-accent">
+                    dimasdaniuk@gmail.com
+                  </a>{' '}
+                  {t('privacy.or')}{' '}
                   <a href="https://github.com/Ntaviouk/Calorize/issues" target="_blank" rel="noopener noreferrer" data-testid="privacy-contact" className="font-bold text-accent">
                     {t('privacy.contact')}
                   </a>
