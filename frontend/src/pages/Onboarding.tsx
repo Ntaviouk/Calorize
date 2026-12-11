@@ -35,7 +35,7 @@ function Frame({ step, title, sub, children, footer }: { step: number; title: st
           {footer}
           <button
             data-testid="onb-logout"
-            className="mx-auto mt-1 block px-2 py-1.5 text-xs font-semibold text-muted"
+            className="mx-auto mt-1 block px-2 py-1.5 text-xs font-semibold text-muted! transition-colors active:text-fg! lg:hover:text-fg!"
             disabled={logout.isPending}
             onClick={() => logout.mutate(undefined, { onSettled: () => closeOverlaysThen(() => navigate('/login')) })}
           >
