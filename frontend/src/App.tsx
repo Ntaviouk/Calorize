@@ -12,6 +12,7 @@ import { Logo } from './components/Logo'
 import { Skeleton } from './components/ui'
 import LoginPage, { RegisterPage } from './pages/Auth'
 import DiaryPage from './pages/Diary'
+import PrivacyPage from './pages/Privacy'
 
 const OnboardingKey = lazy(() => import('./pages/Onboarding').then((m) => ({ default: m.OnboardingKey })))
 const OnboardingProfile = lazy(() => import('./pages/Onboarding').then((m) => ({ default: m.OnboardingProfile })))
@@ -141,6 +142,7 @@ export default function App() {
           <ApiGuards />
           <Suspense fallback={<Splash />}>
             <Routes>
+              <Route path="/privacy" element={<PrivacyPage />} />
               <Route element={<PublicOnly />}>
                 <Route path="/login" element={<LoginPage />} />
                 <Route path="/register" element={<RegisterPage />} />

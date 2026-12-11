@@ -38,3 +38,7 @@ Log Out From The Drawer
     Tid Should Be Visible    drawer
     Click Tid    drawer-logout
     Path Should Be    /login
+
+Open Privacy Page
+    Open Mobile Context
+    Open App    /privacy

@@ -217,7 +217,7 @@ Cyrillic search (matched with `LIKE`, backed by a `pg_trgm` GIN index created by
 
 ## Frontend structure (`frontend/src`)
 
-Routes: `/login`, `/register`, `/onboarding/key`, `/onboarding/profile`, `/onboarding/goal`, `/onboarding/plan`,
+Routes: `/privacy` (public Privacy Policy, outside the auth guards, reachable logged out or in; linked from login, register and Profile; `privacy-page`), `/login`, `/register`, `/onboarding/key`, `/onboarding/profile`, `/onboarding/goal`, `/onboarding/plan`,
 `/` (Diary), `/stats`, `/products`, `/peptides`, `/profile`, `/profile/goals` (Цілі і розрахунки),
 `/profile/memory`, `/profile/notifications`, `/profile/api-key` (AI assistant: provider keys + model), `/profile/data` (export/import/delete), `/chat`
 (full-screen Antonia on mobile; also available as a bottom sheet from every page).

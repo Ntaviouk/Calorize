@@ -135,6 +135,9 @@ docker run --rm -v calorize_appdata:/data -v "$PWD":/backup alpine tar czf /back
 Set `GOOGLE_CLIENT_ID` in `/opt/calorize/.env` (then `docker compose -f docker-compose.prod.yml up -d`) and add
 `https://<DOMAIN>` to the OAuth client's **Authorised JavaScript origins** in Google Cloud Console.
 
+For the OAuth consent screen (Branding page) use the application homepage `https://<DOMAIN>/` and the privacy policy
+`https://<DOMAIN>/privacy` (a public page served by the SPA, no login needed).
+
 ### Cost
 
 Create an Azure **budget alert** (Cost Management > Budgets) well below your credit, for example $5 per month, and
