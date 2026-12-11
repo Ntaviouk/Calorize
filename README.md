@@ -15,6 +15,8 @@ Tell Antonia (Antonia AI) what you ate, snap a photo of your plate or scan a bar
 ![PostgreSQL](https://img.shields.io/badge/PostgreSQL-19-4169E1?logo=postgresql&logoColor=white)
 ![PWA](https://img.shields.io/badge/PWA-installable-5A0FC8?logo=pwa&logoColor=white)
 
+**[Open Calorize → calorize.ntaviouk.xyz](https://calorize.ntaviouk.xyz)**
+
 Ukrainian 🇺🇦 · English 🇬🇧
 
 </div>
@@ -33,6 +35,7 @@ Ukrainian 🇺🇦 · English 🇬🇧
 - [CI/CD and deployment](#cicd-and-deployment)
 - [Your data](#your-data)
 - [Documentation](#documentation)
+- [Author](#author)
 
 ## Features
 
@@ -291,3 +294,7 @@ The step-by-step guide (creating the VM, the deploy key, GitHub secrets, backups
 | [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) | Stack, user flow, calculations, data model, export format, full REST API contract, Antonia design |
 | [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md) | Production setup on a VM, GitHub Actions configuration, operations, backups |
 | [CLAUDE.md](CLAUDE.md) | Conventions and gotchas for AI coding agents working on this repo |
+
+## Author
+
+Dmytro Daniuk · [Telegram @Ntaviouk](https://t.me/Ntaviouk) · [LinkedIn](https://www.linkedin.com/in/dmytrodaniuk/) · [GitHub](https://github.com/Ntaviouk)
