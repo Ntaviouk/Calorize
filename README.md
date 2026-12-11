@@ -180,7 +180,7 @@ pytest -q --cov=app --cov-report=term-missing          # with coverage (CI fails
 pytest -q -m "not slow"                                # skip the migration tests
 ```
 
-The backend suite has **908 tests at 99% coverage of `app/`** (CI fails below 95%). It covers:
+The backend suite has **911 tests at 99% coverage of `app/`** (CI fails below 95%). It covers:
 
 - **Authorization:** every protected endpoint answers 401 without a session, and user B gets 404 on user A's ids and never sees A's data in lists, search, export or chat images.
 - **Auth:** cookie attributes (httpOnly, SameSite=Lax, 30 days, Secure when configured), expired, forged and unsigned JWTs, password hashing and key encryption.
