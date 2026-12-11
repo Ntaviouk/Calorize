@@ -396,3 +396,15 @@ input[type='number'] {
     animation: fade-in 0.2s ease-out;
   }
 }
+
+/* Browser autofill: keep the themed field colour instead of the yellow/blue default. */
+input:-webkit-autofill,
+input:-webkit-autofill:hover,
+input:-webkit-autofill:focus,
+input:-webkit-autofill:active {
+  -webkit-box-shadow: 0 0 0 1000px var(--field) inset;
+  box-shadow: 0 0 0 1000px var(--field) inset;
+  -webkit-text-fill-color: var(--fg);
+  caret-color: var(--fg);
+  transition: background-color 9999s ease-in-out 0s;
+}

@@ -24,16 +24,41 @@ function loadGis(): Promise<void> {
   })
 }
 
+const GIS_H = 40 // height of the "large" GIS button
+const BTN_H = 52 // height of our button (same as .btn-primary)
+
+function GoogleLogo() {
+  return (
+    <svg width="20" height="20" viewBox="0 0 48 48" aria-hidden="true">
+      <path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z" />
+      <path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z" />
+      <path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z" />
+      <path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z" />
+    </svg>
+  )
+}
+
 function GoogleButton() {
   const cfg = useAuthConfig()
   const google = useGoogleLogin()
   const navigate = useNavigate()
   const fb = useFeedback()
   const { t, i18n } = useTranslation()
+  const box = useRef<HTMLDivElement>(null)
   const ref = useRef<HTMLDivElement>(null)
+  const [width, setWidth] = useState(0)
   const id = cfg.data?.google_client_id
   useEffect(() => {
-    if (!id) return
+    if (!id || !box.current) return
+    const el = box.current
+    const measure = () => setWidth(Math.round(el.clientWidth))
+    measure()
+    const ro = new ResizeObserver(measure)
+    ro.observe(el)
+    return () => ro.disconnect()
+  }, [id])
+  useEffect(() => {
+    if (!id || !width) return
     let dead = false
     loadGis()
       .then(() => {
@@ -47,15 +72,17 @@ function GoogleButton() {
               onError: () => fb.err(t('auth.googleFail')),
             }),
         })
-        g.accounts.id.renderButton(ref.current, { theme: 'filled_black', size: 'large', text: 'continue_with', shape: 'pill', width: Math.min(ref.current.clientWidth || 360, 400), locale: i18n.language })
+        // GIS accepts 200..400 px; the wrapper is scaled up to cover the whole custom button.
+        g.accounts.id.renderButton(ref.current, { type: 'standard', theme: 'outline', size: 'large', text: 'continue_with', shape: 'rectangular', width: Math.min(Math.max(width, 200), 400), locale: i18n.language })
       })
       .catch(() => undefined)
     return () => {
       dead = true
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [id, i18n.language])
+  }, [id, i18n.language, width])
   if (!id) return null
+  const gisW = Math.min(Math.max(width, 200), 400)
   return (
     <>
       <div className="my-6 flex items-center gap-3 text-sm text-muted">
@@ -63,8 +90,17 @@ function GoogleButton() {
         {t('common.or')}
         <span className="h-px flex-1 bg-line" />
       </div>
-      <div className="flex justify-center" aria-label={t('auth.google')}>
-        <div ref={ref} className="w-full max-w-[304px] [color-scheme:light]" />
+      <div ref={box} data-testid="google-signin" className="group relative h-[52px] w-full overflow-hidden rounded-[16px] focus-within:outline focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-sel">
+        <div aria-hidden="true" className="pointer-events-none flex h-full w-full items-center justify-center gap-3 rounded-[16px] border border-line bg-card text-[14px] font-bold text-fg transition-[background-color,transform] group-hover:bg-card2 group-active:scale-[0.99]">
+          <GoogleLogo />
+          {t('auth.google')}
+        </div>
+        <div
+          ref={ref}
+          aria-label={t('auth.google')}
+          className="absolute left-0 top-0 cursor-pointer opacity-0 [color-scheme:light]"
+          style={{ width: gisW, height: GIS_H, transformOrigin: 'left top', transform: `scale(${width && gisW ? width / gisW : 1}, ${BTN_H / GIS_H})` }}
+        />
       </div>
     </>
   )
