@@ -486,6 +486,16 @@ const en: Dict = {
     network: 'Cannot reach the server',
     generic: 'Something went wrong. Please try again.',
   },
+  seo: {
+    appTitle: 'Calorize — calorie tracker with AI assistant Antonia',
+    appDesc: 'Calorize is a calorie tracker with an AI assistant, Antonia: food, water and workout diary, a personal calorie and macro plan, and a barcode scanner.',
+    loginTitle: 'Sign in — Calorize',
+    loginDesc: 'Sign in to Calorize to log food, water and workouts with the AI assistant Antonia.',
+    registerTitle: 'Create account — Calorize',
+    registerDesc: 'Create a Calorize account: food diary, a personal calorie and macro plan and the AI assistant Antonia.',
+    privacyTitle: 'Privacy Policy — Calorize',
+    privacyDesc: 'What data Calorize keeps and who receives it: the privacy policy of the calorie tracker.',
+  },
   privacy: {
     link: 'Privacy policy',
     title: 'Privacy Policy',

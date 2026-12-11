@@ -6,6 +6,7 @@ import { ApiError, setApiHandlers } from './api/client'
 import { useMe } from './api/hooks'
 import { FeedbackProvider, useFeedback } from './lib/feedback'
 import { usePrefs } from './lib/theme'
+import { useRouteSeo } from './lib/seo'
 import { closeOverlaysThen } from './lib/overlay'
 import { Shell } from './components/Shell'
 import { Logo } from './components/Logo'
@@ -40,6 +41,7 @@ const queryClient = new QueryClient({
 })
 
 function ApiGuards() {
+  useRouteSeo()
   const navigate = useNavigate()
   const qc = useQueryClient()
   const fb = useFeedback()

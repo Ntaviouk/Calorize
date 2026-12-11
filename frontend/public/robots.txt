@@ -1,0 +1,14 @@
+# Calorize: only the login, register and privacy pages are public. Everything else is behind a login.
+User-agent: *
+Allow: /login
+Allow: /register
+Allow: /privacy
+Disallow: /api/
+Disallow: /onboarding/
+Disallow: /stats
+Disallow: /products
+Disallow: /peptides
+Disallow: /profile
+Disallow: /chat
+
+Sitemap: https://calorize.ntaviouk.xyz/sitemap.xml
