@@ -130,6 +130,26 @@ Uploads and VAPID keys live in the `appdata` volume (`docker volume ls`, prefixe
 docker run --rm -v calorize_appdata:/data -v "$PWD":/backup alpine tar czf /backup/appdata-$(date +%F).tgz -C /data .
 ```
 
+### Security headers and CSP
+
+All security headers are set in `deploy/Caddyfile`. The Content-Security-Policy is currently **report-only**
+(`Content-Security-Policy-Report-Only`), so nothing is blocked; browsers POST violations to `/api/csp-report`, which logs one
+line per report. Watch them with:
+
+```bash
+cd /opt/calorize
+docker compose -f docker-compose.prod.yml logs app | grep csp
+```
+
+Each line reads `csp violation directive=<directive> blocked=<url or inline/eval> document=<page>`. Reports caused by browser
+extensions (`blocked=chrome-extension`, `moz-extension`, `safari-extension`) can be ignored.
+
+To enforce the policy after about a week without unexpected reports, edit `deploy/Caddyfile` and rename the header
+`Content-Security-Policy-Report-Only` to `Content-Security-Policy` (keep the value, including `report-uri`), then
+commit and run the Deploy workflow (it copies the Caddyfile to the server), then on the server run
+`docker compose -f docker-compose.prod.yml restart caddy` so Caddy re-reads the file (Compose does not notice a changed bind-mounted file). Roll back by renaming it back. When the app starts
+loading something new (another script host, image host, inline style), add it to the policy first.
+
 ### Google Sign-In
 
 Set `GOOGLE_CLIENT_ID` in `/opt/calorize/.env` (then `docker compose -f docker-compose.prod.yml up -d`) and add
