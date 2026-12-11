@@ -65,9 +65,25 @@ def health():
 # ---- SPA (built frontend) -------------------------------------------------
 _dist = Path(settings.frontend_dist).resolve()
 _REVALIDATE = {"sw.js", "registerSW.js", "manifest.webmanifest"}
+# the only routes meant for search engines; every other page is behind a login (or is an API/redirect) and gets noindex
+_PUBLIC_PAGES = {"login", "register", "privacy"}
+_IMMUTABLE = "public, max-age=31536000, immutable"
+_STATIC = "public, max-age=86400"
+
+
+class HashedAssets(StaticFiles):
+    """Vite names everything in /assets after a content hash, so browsers may cache it forever."""
+
+    async def get_response(self, path, scope):
+        response = await super().get_response(path, scope)
+        if response.status_code == 200:
+            response.headers["Cache-Control"] = _IMMUTABLE
+        return response
+
+
 if (_dist / "index.html").is_file():
     if (_dist / "assets").is_dir():
-        app.mount("/assets", StaticFiles(directory=_dist / "assets"), name="assets")
+        app.mount("/assets", HashedAssets(directory=_dist / "assets"), name="assets")
 
     @app.get("/{full_path:path}", include_in_schema=False)
     def spa(full_path: str):
@@ -78,5 +94,8 @@ if (_dist / "index.html").is_file():
             # the service worker and its registration must be revalidated so a deploy reaches installed PWAs
             if full_path in _REVALIDATE:
                 return FileResponse(candidate, headers={"Cache-Control": "no-cache"})
-            return FileResponse(candidate)
-        return FileResponse(_dist / "index.html", headers={"Cache-Control": "no-cache"})
+            return FileResponse(candidate, headers={"Cache-Control": _STATIC})
+        headers = {"Cache-Control": "no-cache"}
+        if full_path.strip("/") not in _PUBLIC_PAGES | {""}:
+            headers["X-Robots-Tag"] = "noindex"
+        return FileResponse(_dist / "index.html", headers=headers)

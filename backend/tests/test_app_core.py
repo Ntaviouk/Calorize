@@ -148,7 +148,15 @@ def test_spa_serves_assets_and_root_files(spa):
 def test_spa_service_worker_is_revalidated_but_assets_are_not(spa):
     r = spa.get("/sw.js")
     assert r.text == "self.skipWaiting()" and r.headers["cache-control"] == "no-cache"
-    assert "cache-control" not in spa.get("/assets/app-123.js").headers
+    assert spa.get("/assets/app-123.js").headers["cache-control"] == "public, max-age=31536000, immutable"
+    assert spa.get("/favicon.svg").headers["cache-control"] == "public, max-age=86400"
+
+
+def test_spa_marks_private_pages_noindex(spa):
+    for path in ("/profile", "/chat", "/onboarding/key", "/some/deep/link"):
+        assert spa.get(path).headers["x-robots-tag"] == "noindex", path
+    for path in ("/", "/login", "/register", "/privacy"):
+        assert "x-robots-tag" not in spa.get(path).headers, path
 
 
 def test_spa_never_swallows_api_routes(spa):
