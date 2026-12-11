@@ -29,7 +29,7 @@ user's own Claude or Gemini API key. The assistant used to be called Mira; don't
 Backend (from `backend/`):
 
 ```bash
-.venv/Scripts/python.exe -m pytest -q                 # all tests (920); needs TEST_DATABASE_URL
+.venv/Scripts/python.exe -m pytest -q                 # all tests (935); needs TEST_DATABASE_URL
 .venv/Scripts/python.exe -m pytest -q --cov=app --cov-fail-under=95   # CI gate; coverage is ~99%
 .venv/Scripts/python.exe -m alembic upgrade head      # apply migrations
 .venv/Scripts/python.exe -m alembic revision --autogenerate -m "short message"
