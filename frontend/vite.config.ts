@@ -1,10 +1,26 @@
 import tailwindcss from '@tailwindcss/vite'
 import react from '@vitejs/plugin-react'
-import { defineConfig } from 'vite'
+import { defineConfig, type Plugin } from 'vite'
 import { VitePWA } from 'vite-plugin-pwa'
+
+// Preload the fonts the first paint needs, so they start downloading with the JS instead of after it has run.
+const PRELOAD_FONTS = [/manrope-(latin|cyrillic)-400-normal-.*\.woff2$/, /cormorant-garamond-(latin|cyrillic)-600-normal-.*\.woff2$/]
+const preloadFonts: Plugin = {
+  name: 'calorize-preload-fonts',
+  transformIndexHtml: {
+    order: 'post',
+    handler(_html, ctx) {
+      if (!ctx.bundle) return []
+      return Object.keys(ctx.bundle)
+        .filter((f) => PRELOAD_FONTS.some((re) => re.test(f)))
+        .map((f) => ({ tag: 'link', injectTo: 'head' as const, attrs: { rel: 'preload', as: 'font', type: 'font/woff2', href: `/${f}`, crossorigin: '' } }))
+    },
+  },
+}
 
 export default defineConfig({
   plugins: [
+    preloadFonts,
     react(),
     tailwindcss(),
     VitePWA({

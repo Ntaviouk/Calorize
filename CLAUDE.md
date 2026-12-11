@@ -29,7 +29,7 @@ user's own Claude or Gemini API key. The assistant used to be called Mira; don't
 Backend (from `backend/`):
 
 ```bash
-.venv/Scripts/python.exe -m pytest -q                 # all tests (908); needs TEST_DATABASE_URL
+.venv/Scripts/python.exe -m pytest -q                 # all tests (935); needs TEST_DATABASE_URL
 .venv/Scripts/python.exe -m pytest -q --cov=app --cov-fail-under=95   # CI gate; coverage is ~99%
 .venv/Scripts/python.exe -m alembic upgrade head      # apply migrations
 .venv/Scripts/python.exe -m alembic revision --autogenerate -m "short message"
@@ -48,7 +48,7 @@ npm run build     # tsc -b + vite build, must have zero TypeScript errors
 E2E (from the repo root, PowerShell; needs `TEST_DATABASE_URL`):
 
 ```powershell
-./e2e/run.ps1                       # builds the frontend, starts mock AI + app (one worker), runs all 57 Robot tests
+./e2e/run.ps1                       # builds the frontend, starts mock AI + app (one worker), runs all 59 Robot tests
 ./e2e/run.ps1 -SkipBuild -Headed    # reuse frontend/dist and watch the browser
 ./e2e/run.ps1 -RobotArgs "--test","*Water*"
 ```
@@ -107,10 +107,10 @@ first.
 - iOS PWA: keep `apple-mobile-web-app-status-bar-style=black-translucent` and the `safe-area-inset-*` paddings.
 
 ### Tests
-- **Backend (pytest, 908 tests, ~99% coverage, CI floor 95%).** New behaviour needs tests (use `tests/factories.py` and
+- **Backend (pytest, 920 tests, ~99% coverage, CI floor 95%).** New behaviour needs tests (use `tests/factories.py` and
   `tests/fakes.py`). Real PostgreSQL, no network (Open Food Facts is blocked by an autouse fixture), AI always faked. Fake
   Gemini model lists must use 3.x ids (2.x ids are hidden by the app). CI also runs `alembic check`.
-- **E2E (Robot Framework + Browser Library, mobile Chromium, 57 tests).** **Every Robot test name must contain the word
+- **E2E (Robot Framework + Browser Library, mobile Chromium, 59 tests).** **Every Robot test name must contain the word
   "should"**; `e2e/scripts/check_test_names.py` enforces it in `run.ps1`, `run.sh` and CI.
 - Select elements in Robot tests with `data-testid` (add one when it is missing; it must not change the visuals). Keep
   page-object keywords in `e2e/resources/*.resource` and the scenarios in `e2e/tests/*.robot`.

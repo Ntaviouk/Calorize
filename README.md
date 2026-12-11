@@ -15,6 +15,8 @@ Tell Antonia (Antonia AI) what you ate, snap a photo of your plate or scan a bar
 ![PostgreSQL](https://img.shields.io/badge/PostgreSQL-19-4169E1?logo=postgresql&logoColor=white)
 ![PWA](https://img.shields.io/badge/PWA-installable-5A0FC8?logo=pwa&logoColor=white)
 
+**[Open Calorize → calorize.ntaviouk.xyz](https://calorize.ntaviouk.xyz)**
+
 Ukrainian 🇺🇦 · English 🇬🇧
 
 </div>
@@ -33,6 +35,7 @@ Ukrainian 🇺🇦 · English 🇬🇧
 - [CI/CD and deployment](#cicd-and-deployment)
 - [Your data](#your-data)
 - [Documentation](#documentation)
+- [Author](#author)
 
 ## Features
 
@@ -180,7 +183,7 @@ pytest -q --cov=app --cov-report=term-missing          # with coverage (CI fails
 pytest -q -m "not slow"                                # skip the migration tests
 ```
 
-The backend suite has **908 tests at 99% coverage of `app/`** (CI fails below 95%). It covers:
+The backend suite has **935 tests at 99% coverage of `app/`** (CI fails below 95%). It covers:
 
 - **Authorization:** every protected endpoint answers 401 without a session, and user B gets 404 on user A's ids and never sees A's data in lists, search, export or chat images.
 - **Auth:** cookie attributes (httpOnly, SameSite=Lax, 30 days, Secure when configured), expired, forged and unsigned JWTs, password hashing and key encryption.
@@ -206,7 +209,7 @@ e2e/run.sh                         # Linux, macOS, Git Bash and CI
 SKIP_BUILD=1 e2e/run.sh --include smoke
 ```
 
-The suite has **57 tests** in `e2e/tests/` (auth, onboarding, diary, Antonia, scanner, products, profile). Every test name contains "should" (checked by `e2e/scripts/check_test_names.py`), and the app exposes `data-testid` hooks for the selectors. They run on an iPhone-like Chromium context (390x844, touch, uk-UA, Europe/Kyiv). The runner applies the migrations to `TEST_DATABASE_URL`, starts the backend with one uvicorn worker serving the built frontend, and starts a fake AI server (`e2e/mock_ai`). Each test creates its own user over the API and deletes it afterwards. Results (`log.html`, `report.html`, `output.xml`, screenshots) go to `e2e/results/`, which is git-ignored. On Windows the first run creates `e2e/.venv` (Python 3.13, because some Windows policies block the gRPC binaries of newer Pythons) and downloads Chromium.
+The suite has **59 tests** in `e2e/tests/` (auth, onboarding, diary, Antonia, scanner, products, profile). Every test name contains "should" (checked by `e2e/scripts/check_test_names.py`), and the app exposes `data-testid` hooks for the selectors. They run on an iPhone-like Chromium context (390x844, touch, uk-UA, Europe/Kyiv). The runner applies the migrations to `TEST_DATABASE_URL`, starts the backend with one uvicorn worker serving the built frontend, and starts a fake AI server (`e2e/mock_ai`). Each test creates its own user over the API and deletes it afterwards. Results (`log.html`, `report.html`, `output.xml`, screenshots) go to `e2e/results/`, which is git-ignored. On Windows the first run creates `e2e/.venv` (Python 3.13, because some Windows policies block the gRPC binaries of newer Pythons) and downloads Chromium.
 
 The Anthropic and Gemini SDKs honour `ANTHROPIC_BASE_URL` and `GOOGLE_GEMINI_BASE_URL`, so the mock needs no production code. Open Food Facts is made unreachable with a dead `HTTPS_PROXY`, and the scanner is driven with barcode PNGs picked from the gallery.
 
@@ -291,3 +294,7 @@ The step-by-step guide (creating the VM, the deploy key, GitHub secrets, backups
 | [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) | Stack, user flow, calculations, data model, export format, full REST API contract, Antonia design |
 | [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md) | Production setup on a VM, GitHub Actions configuration, operations, backups |
 | [CLAUDE.md](CLAUDE.md) | Conventions and gotchas for AI coding agents working on this repo |
+
+## Author
+
+Dmytro Daniuk · [Telegram @Ntaviouk](https://t.me/Ntaviouk) · [LinkedIn](https://www.linkedin.com/in/dmytrodaniuk/) · [GitHub](https://github.com/Ntaviouk)

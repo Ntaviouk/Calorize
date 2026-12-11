@@ -14,6 +14,8 @@ assistant **"Antonia"** powered by the user's own API key for **Anthropic Claude
 | Push | Web Push (VAPID, `pywebpush`) + APScheduler job for water reminders |
 | Frontend | React 19 + Vite + TypeScript + Tailwind CSS v4, react-router, TanStack Query, i18next (uk/en), lucide-react icons, recharts, `@zxing/browser` for barcode scanning, `vite-plugin-pwa` (service worker for push + installable PWA) |
 | Deploy | One service: FastAPI serves the built frontend (`frontend/dist`) with SPA fallback; `Dockerfile` at repo root (multi-stage: node build → python runtime). PostgreSQL runs as a separate service; `docker-compose.yml` at the root wires `db` + `app` (see [DEPLOYMENT.md](DEPLOYMENT.md)). `/api/health` checks the DB (503 when down) |
+| Security headers | Set in one place, `deploy/Caddyfile` (they apply to every response, including the SPA HTML): `Strict-Transport-Security: max-age=31536000` (no preload/includeSubDomains: other subdomains may exist), `X-Content-Type-Options: nosniff`, `Referrer-Policy: strict-origin-when-cross-origin`, `Permissions-Policy: camera=(self), microphone=(self)`, `X-Frame-Options: DENY`, `Reporting-Endpoints: csp="/api/csp-report"` and `Content-Security-Policy-Report-Only` (switch to enforcing as described in DEPLOYMENT.md): `default-src 'self'; script-src 'self' https://accounts.google.com/gsi/client; style-src 'self' https://accounts.google.com/gsi/style; style-src-elem 'self' https://accounts.google.com/gsi/style 'sha256-88QphsXJQwxKP9xXR175ZSMzpaq6Swzj9u3QQ+G2Wig='; style-src-attr 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self' https://accounts.google.com/gsi/; frame-src https://accounts.google.com/gsi/; worker-src 'self'; manifest-src 'self'; media-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'; report-uri /api/csp-report; report-to csp`. The app has no inline scripts (the theme bootstrap is `public/theme-init.js`); only Google Identity Services injects inline styles, hence the `style-src-attr` and the hash on its `<style>` element. Keep the policy in step with what the app loads |
+| Search and caching | Only `/login`, `/register` and `/privacy` are indexable. `frontend/public/robots.txt` and `sitemap.xml` list exactly those; every other SPA route is served with `X-Robots-Tag: noindex`, and `useRouteSeo` (`src/lib/seo.ts`, strings in `seo.*` i18n keys) sets title, description, canonical and robots per route at runtime. `index.html` carries Open Graph/Twitter tags (`og-image.png`, 1200x630, generated from `frontend/scripts/og-image.html` by `node scripts/og-image.mjs`, see the header of that script) and `WebApplication` JSON-LD. There is no hreflang: both languages share one URL. No analytics or trackers (see the privacy policy). `/assets/*` (content-hashed) is `immutable` for a year, other static files cache for a day, `index.html`/`sw.js`/manifest are `no-cache`. Pages and static files answer both GET and HEAD with identical headers. The main fonts are preloaded by a Vite plugin in `vite.config.ts` |
 
 Dev: backend `uvicorn app.main:app --reload --port 8000` (from `backend/`), frontend `npm run dev`
 (port 5173) with Vite proxy `/api` → `http://localhost:8000`.
@@ -122,6 +124,7 @@ Cyrillic search (matched with `LIKE`, backed by a `pg_trgm` GIN index created by
 ## REST API (all JSON under `/api`, cookie auth; errors `{"detail": "..."}`; dates `YYYY-MM-DD` in the user's local day)
 
 ### Auth & account
+- `POST /api/csp-report` (no auth, no DB; browsers send CSP violation reports here) accepts `application/csp-report` and `application/reports+json`, bodies over 16 KB get 413, unparseable JSON 400, everything else 204. Each report is logged as one WARNING line `csp violation directive=… blocked=… document=…` (page URL without query string); at most 60 lines per minute are logged, the rest are dropped silently
 - `GET /api/auth/config` → `{google_client_id: string|null}`
 - `POST /api/auth/register` `{name, email, password}` → `Me` (sets cookie)
 - `POST /api/auth/login` `{email, password}` → `Me`
@@ -217,7 +220,7 @@ Cyrillic search (matched with `LIKE`, backed by a `pg_trgm` GIN index created by
 
 ## Frontend structure (`frontend/src`)
 
-Routes: `/login`, `/register`, `/onboarding/key`, `/onboarding/profile`, `/onboarding/goal`, `/onboarding/plan`,
+Routes: `/privacy` (public Privacy Policy, outside the auth guards, reachable logged out or in; linked from login, register and Profile; `privacy-page`), `/login`, `/register`, `/onboarding/key`, `/onboarding/profile`, `/onboarding/goal`, `/onboarding/plan`,
 `/` (Diary), `/stats`, `/products`, `/peptides`, `/profile`, `/profile/goals` (Цілі і розрахунки),
 `/profile/memory`, `/profile/notifications`, `/profile/api-key` (AI assistant: provider keys + model), `/profile/data` (export/import/delete), `/chat`
 (full-screen Antonia on mobile; also available as a bottom sheet from every page).

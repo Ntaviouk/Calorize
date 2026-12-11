@@ -1,5 +1,5 @@
 ﻿import { useState } from 'react'
-import { useNavigate } from 'react-router'
+import { Link, useNavigate } from 'react-router'
 import { useTranslation } from 'react-i18next'
 import { Bell, ChevronDown, Globe, Key, Lightbulb, User } from 'lucide-react'
 import { useMe, usePatchMe } from '../api/hooks'
@@ -92,6 +92,11 @@ export default function ProfilePage() {
       <Group title={t('profile.data')}>
         <DataActions />
       </Group>
+      <p className="pt-2 text-center text-[12px]">
+        <Link to="/privacy" data-testid="privacy-link" className="text-muted underline-offset-2 active:text-fg lg:hover:text-fg lg:hover:underline">
+          {t('privacy.link')}
+        </Link>
+      </p>
     </div>
   )
 }

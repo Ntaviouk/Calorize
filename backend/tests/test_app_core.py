@@ -1,5 +1,6 @@
 """App wiring: configuration, health, SPA serving, local-day logic, catalog search, DB helpers."""
 import importlib.util
+import json
 import os
 from datetime import datetime, timezone
 from pathlib import Path
@@ -123,6 +124,8 @@ def spa(tmp_path, monkeypatch):
     (dist / "assets" / "app-123.js").write_text("console.log('ok')", encoding="utf-8")
     (dist / "favicon.svg").write_text("<svg/>", encoding="utf-8")
     (dist / "sw.js").write_text("self.skipWaiting()", encoding="utf-8")
+    (dist / "robots.txt").write_text("User-agent: *\nAllow: /\n", encoding="utf-8")
+    (dist / "sitemap.xml").write_text("<urlset/>", encoding="utf-8")
     (tmp_path / "secret.txt").write_text("outside the dist folder", encoding="utf-8")
     monkeypatch.setattr(settings, "frontend_dist", str(dist))
     spec = importlib.util.spec_from_file_location("calorize_spa_app", Path(main_mod.__file__))
@@ -148,7 +151,36 @@ def test_spa_serves_assets_and_root_files(spa):
 def test_spa_service_worker_is_revalidated_but_assets_are_not(spa):
     r = spa.get("/sw.js")
     assert r.text == "self.skipWaiting()" and r.headers["cache-control"] == "no-cache"
-    assert "cache-control" not in spa.get("/assets/app-123.js").headers
+    assert spa.get("/assets/app-123.js").headers["cache-control"] == "public, max-age=31536000, immutable"
+    assert spa.get("/favicon.svg").headers["cache-control"] == "public, max-age=86400"
+
+
+def test_spa_marks_private_pages_noindex(spa):
+    for path in ("/profile", "/chat", "/onboarding/key", "/some/deep/link"):
+        assert spa.get(path).headers["x-robots-tag"] == "noindex", path
+    for path in ("/", "/login", "/register", "/privacy"):
+        assert "x-robots-tag" not in spa.get(path).headers, path
+
+
+@pytest.mark.parametrize(
+    "path",
+    ["/", "/login", "/profile", "/robots.txt", "/sitemap.xml", "/favicon.svg", "/sw.js", "/assets/app-123.js"],
+)
+def test_spa_head_matches_get_with_empty_body(spa, path):
+    got = spa.get(path)
+    head = spa.head(path)
+    assert head.status_code == 200 and head.content == b""
+    for name in ("content-type", "cache-control", "x-robots-tag", "content-length"):
+        assert head.headers.get(name) == got.headers.get(name), (path, name)
+
+
+def test_spa_head_header_values(spa):
+    assert spa.head("/profile").headers["x-robots-tag"] == "noindex"
+    assert "x-robots-tag" not in spa.head("/login").headers
+    assert spa.head("/robots.txt").headers["content-type"].startswith("text/plain")
+    assert "xml" in spa.head("/sitemap.xml").headers["content-type"]
+    assert spa.head("/assets/app-123.js").headers["cache-control"] == "public, max-age=31536000, immutable"
+    assert spa.head("/api/does-not-exist").status_code == 404
 
 
 def test_spa_never_swallows_api_routes(spa):
@@ -416,3 +448,64 @@ def test_models_have_a_product_search_text_after_insert(client, user):
     with SessionLocal() as db:
         p = db.query(Product).filter(Product.title == "Ёлочка Тест").one()
         assert p.search_text == "елочка тест"
+
+
+# ----------------------------------------------------------------- CSP reports
+@pytest.fixture
+def csp_client(client):
+    from app.routers import csp
+
+    csp._recent.clear()
+    return client
+
+
+def test_csp_report_uri_format_is_logged_without_query_string(csp_client, caplog):
+    body = {"csp-report": {"document-uri": "https://x.test/login?token=secret", "violated-directive": "img-src", "effective-directive": "img-src", "blocked-uri": "https://evil.test/a.png"}}
+    with caplog.at_level("WARNING", logger="calorize.csp"):
+        r = csp_client.post("/api/csp-report", content=json.dumps(body), headers={"content-type": "application/csp-report"})
+    assert r.status_code == 204 and r.content == b""
+    assert "directive=img-src blocked=https://evil.test/a.png document=https://x.test/login" in caplog.text
+    assert "secret" not in caplog.text
+
+
+def test_csp_report_reporting_api_format_is_logged(csp_client, caplog):
+    body = [{"type": "csp-violation", "body": {"documentURL": "https://x.test/", "effectiveDirective": "script-src-elem", "blockedURL": "inline"}}, "junk"]
+    with caplog.at_level("WARNING", logger="calorize.csp"):
+        r = csp_client.post("/api/csp-report", content=json.dumps(body), headers={"content-type": "application/reports+json"})
+    assert r.status_code == 204
+    assert "directive=script-src-elem blocked=inline document=https://x.test/" in caplog.text
+
+
+def test_csp_report_rejects_oversized_bodies(csp_client):
+    big = json.dumps({"csp-report": {"blocked-uri": "x" * 20000}})
+    r = csp_client.post("/api/csp-report", content=big, headers={"content-type": "application/csp-report"})
+    assert r.status_code == 413
+
+
+def test_csp_report_rejects_oversized_chunked_bodies(csp_client):
+    def chunks():
+        yield b'{"csp-report": {"blocked-uri": "'
+        yield b"x" * 20000
+        yield b'"}}'
+
+    assert csp_client.post("/api/csp-report", content=chunks()).status_code == 413
+
+
+@pytest.mark.parametrize("raw", [b"", b"not json", b"\xff\xfe"])
+def test_csp_report_garbage_is_a_400_not_a_500(csp_client, raw):
+    assert csp_client.post("/api/csp-report", content=raw, headers={"content-type": "application/csp-report"}).status_code == 400
+
+
+@pytest.mark.parametrize("payload", [[], {}, 5, "x", [1, 2], {"csp-report": "x"}, [{"body": 3}]])
+def test_csp_report_unexpected_json_shapes_are_ignored(csp_client, caplog, payload):
+    with caplog.at_level("WARNING", logger="calorize.csp"):
+        r = csp_client.post("/api/csp-report", content=json.dumps(payload))
+    assert r.status_code == 204 and "csp violation" not in caplog.text
+
+
+def test_csp_report_is_rate_limited_but_still_answers_204(csp_client, caplog):
+    body = json.dumps({"csp-report": {"blocked-uri": "inline", "violated-directive": "script-src"}})
+    with caplog.at_level("WARNING", logger="calorize.csp"):
+        codes = {csp_client.post("/api/csp-report", content=body).status_code for _ in range(70)}
+    assert codes == {204}
+    assert caplog.text.count("csp violation") == 60

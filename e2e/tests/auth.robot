@@ -72,3 +72,14 @@ Logged Out User Should Not Get Back In With The Browser Back Button
     Log Out From The Drawer
     Go Back
     Path Should Be    /login
+
+Privacy Policy Should Be Reachable Without Signing In
+    Open Privacy Page
+    Tid Should Be Visible    privacy-page
+    Path Should Be    /privacy
+
+Login Page Should Link To The Privacy Policy
+    Open Login Page
+    Click Tid    privacy-link
+    Tid Should Be Visible    privacy-page
+    Path Should Be    /privacy

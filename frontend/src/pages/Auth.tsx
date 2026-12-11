@@ -71,9 +71,9 @@ function GoogleButton() {
 }
 
 function AuthFrame({ title, sub, children, footer }: { title: string; sub: string; children: React.ReactNode; footer: React.ReactNode }) {
-  const { i18n } = useTranslation()
+  const { t, i18n } = useTranslation()
   return (
-    <div className="page-bg min-h-dvh">
+    <main className="page-bg min-h-dvh">
       <div className="mx-auto flex min-h-dvh w-full max-w-[365px] flex-col lg:max-w-[440px] px-6 pb-10" style={{ paddingTop: 'calc(env(safe-area-inset-top) + 24px)' }}>
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-2.5">
@@ -92,8 +92,13 @@ function AuthFrame({ title, sub, children, footer }: { title: string; sub: strin
         <p className="mb-8 mt-3 text-[14px] leading-snug text-muted">{sub}</p>
         {children}
         <p className="mt-8 text-center text-[14px] text-muted">{footer}</p>
+        <p className="mt-4 text-center text-[12px]">
+          <Link to="/privacy" data-testid="privacy-link" className="text-muted underline-offset-2 active:text-fg lg:hover:text-fg lg:hover:underline">
+            {t('privacy.link')}
+          </Link>
+        </p>
       </div>
-    </div>
+    </main>
   )
 }
 
