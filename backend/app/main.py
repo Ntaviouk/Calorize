@@ -85,7 +85,8 @@ if (_dist / "index.html").is_file():
     if (_dist / "assets").is_dir():
         app.mount("/assets", HashedAssets(directory=_dist / "assets"), name="assets")
 
-    @app.get("/{full_path:path}", include_in_schema=False)
+    # HEAD is answered too (uptime monitors, crawlers); FileResponse sends the headers without a body
+    @app.api_route("/{full_path:path}", methods=["GET", "HEAD"], include_in_schema=False)
     def spa(full_path: str):
         if full_path.startswith("api/") or full_path == "api":
             raise HTTPException(404, "not_found")

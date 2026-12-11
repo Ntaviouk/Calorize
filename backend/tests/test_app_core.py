@@ -123,6 +123,8 @@ def spa(tmp_path, monkeypatch):
     (dist / "assets" / "app-123.js").write_text("console.log('ok')", encoding="utf-8")
     (dist / "favicon.svg").write_text("<svg/>", encoding="utf-8")
     (dist / "sw.js").write_text("self.skipWaiting()", encoding="utf-8")
+    (dist / "robots.txt").write_text("User-agent: *\nAllow: /\n", encoding="utf-8")
+    (dist / "sitemap.xml").write_text("<urlset/>", encoding="utf-8")
     (tmp_path / "secret.txt").write_text("outside the dist folder", encoding="utf-8")
     monkeypatch.setattr(settings, "frontend_dist", str(dist))
     spec = importlib.util.spec_from_file_location("calorize_spa_app", Path(main_mod.__file__))
@@ -157,6 +159,27 @@ def test_spa_marks_private_pages_noindex(spa):
         assert spa.get(path).headers["x-robots-tag"] == "noindex", path
     for path in ("/", "/login", "/register", "/privacy"):
         assert "x-robots-tag" not in spa.get(path).headers, path
+
+
+@pytest.mark.parametrize(
+    "path",
+    ["/", "/login", "/profile", "/robots.txt", "/sitemap.xml", "/favicon.svg", "/sw.js", "/assets/app-123.js"],
+)
+def test_spa_head_matches_get_with_empty_body(spa, path):
+    got = spa.get(path)
+    head = spa.head(path)
+    assert head.status_code == 200 and head.content == b""
+    for name in ("content-type", "cache-control", "x-robots-tag", "content-length"):
+        assert head.headers.get(name) == got.headers.get(name), (path, name)
+
+
+def test_spa_head_header_values(spa):
+    assert spa.head("/profile").headers["x-robots-tag"] == "noindex"
+    assert "x-robots-tag" not in spa.head("/login").headers
+    assert spa.head("/robots.txt").headers["content-type"].startswith("text/plain")
+    assert "xml" in spa.head("/sitemap.xml").headers["content-type"]
+    assert spa.head("/assets/app-123.js").headers["cache-control"] == "public, max-age=31536000, immutable"
+    assert spa.head("/api/does-not-exist").status_code == 404
 
 
 def test_spa_never_swallows_api_routes(spa):
