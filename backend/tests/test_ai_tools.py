@@ -38,7 +38,12 @@ def test_every_definition_has_exactly_one_handler():
 
 
 def test_strict_schemas_require_every_property_and_forbid_extras():
+    # numeric/string/array constraints are rejected by strict tool use ("properties ... not supported")
+    unsupported = {"minimum", "maximum", "exclusiveMinimum", "exclusiveMaximum", "multipleOf",
+                   "minLength", "maxLength", "minItems", "maxItems"}
+
     def check(schema, where):
+        assert not unsupported & set(schema), where
         if schema.get("type") == "object":
             assert schema["additionalProperties"] is False, where
             assert set(schema["required"]) == set(schema["properties"]), where

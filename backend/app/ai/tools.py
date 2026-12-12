@@ -95,7 +95,7 @@ TOOL_DEFS: list[dict] = [
     tool(
         "get_stats",
         "Get daily calories/macros/water/burned kcal, weight points and averages for the last N days.",
-        {"days": {"type": "integer", "minimum": 1, "maximum": 90}},
+        {"days": {"type": "integer", "description": "Number of days, 1-90."}},
     ),
     tool("log_water", "Log drunk plain water in millilitres.", {"date": DATE, "ml": INT}),
     tool("log_weight", "Log body weight in kg for a date.", {"date": DATE, "kg": NUM}),
