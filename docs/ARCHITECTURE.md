@@ -210,7 +210,7 @@ Cyrillic search (matched with `LIKE`, backed by a `pg_trgm` GIN index created by
   (search first) and creates a new product when nothing matches (like "Для супу створила нову позицію в каталозі").
   Dynamic context (today's date in the user's timezone, profile summary, today's totals, memory facts) goes in a
   mid-conversation/last user-turn context block, not in the cached system prompt.
-- Tools (JSON-schema, `strict: true`): `search_products(query)`, `create_product(title, per100…, is_drink, category)`,
+- Tools (JSON-schema, `strict: true` except `log_activity` and `log_measurements`, because Anthropic allows at most 16 nullable/union parameters across all strict tools; no `minimum`/`maximum`-style constraints, which strict mode rejects): `search_products(query)`, `create_product(title, per100…, is_drink, category)`,
   `add_food_entries(entries: [{date, meal, product_id?|manual nutrients, grams, approximate}])`,
   `update_food_entry(id, grams?, meal?)`, `delete_food_entry(id)`, `get_diary(date)`, `get_stats(days)`,
   `log_water(date, ml)`, `log_weight(date, kg)`, `log_activity(date, activity_type, duration_minutes, kcal_burned?)`,
