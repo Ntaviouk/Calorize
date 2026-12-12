@@ -130,7 +130,7 @@ def test_request_carries_model_tools_system_and_beta_flags(client, server):
     assert body["fallbacks"] == "default"
     assert call["headers"]["anthropic-beta"] == ai_client.FALLBACK_BETA
     assert body["system"][0]["cache_control"] == {"type": "ephemeral"}
-    assert len(body["tools"]) == 14 and all(t["strict"] for t in body["tools"])
+    assert len(body["tools"]) == 14 and all("strict" in t for t in body["tools"])
     assert body["tools"][-1]["cache_control"] == {"type": "ephemeral"}
     first = body["messages"][-1]
     assert first["role"] == "user" and "<context>" in first["content"][0]["text"] and "привіт" in first["content"][0]["text"]

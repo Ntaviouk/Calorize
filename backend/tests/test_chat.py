@@ -33,8 +33,8 @@ def antonia(client, user, monkeypatch):
 
 def test_tool_schemas_are_strict():
     assert len(TOOLS) == 14
+    assert {t["name"] for t in TOOLS if not t["strict"]} == {"log_activity", "log_measurements"}
     for t in TOOLS:
-        assert t["strict"] is True
         s = t["input_schema"]
         assert s["additionalProperties"] is False and set(s["required"]) == set(s["properties"])
 
@@ -85,7 +85,7 @@ def test_chat_add_food_tool_loop(client, antonia):
     assert first["max_tokens"] == 16000 and "thinking" not in first
     assert first["fallbacks"] == "default" and first["betas"] == [ai_client.FALLBACK_BETA]
     assert first["system"][0]["cache_control"] == {"type": "ephemeral"}
-    assert all(t["strict"] for t in first["tools"])
+    assert sum(t["strict"] for t in first["tools"]) == 12
     second = fake.requests[1]
     last = second["messages"][-1]
     assert last["role"] == "user" and [b["tool_use_id"] for b in last["content"]] == ["toolu_1", "toolu_2"]

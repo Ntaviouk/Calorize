@@ -4,7 +4,7 @@ from datetime import date, timedelta
 import pytest
 from sqlalchemy import select
 
-from app.ai.tools import HANDLERS, TOOL_DEFS, TOOLS, Ctx, ToolError, execute_tool, gemini_declarations, to_gemini_schema
+from app.ai.tools import HANDLERS, STRICT_UNION_LIMIT, TOOL_DEFS, TOOLS, Ctx, ToolError, execute_tool, gemini_declarations, to_gemini_schema, union_params
 from app.db import SessionLocal
 from app.models import FoodIntake, MemoryFact, User
 from tests.conftest import register, setup_profile
@@ -56,6 +56,11 @@ def test_strict_schemas_require_every_property_and_forbid_extras():
 
     for t in TOOL_DEFS:
         check(t["schema"], t["name"])
+
+
+def test_strict_tools_stay_under_the_union_parameter_limit():
+    # the API rejects the request when strict tools have more union-typed params than this in total
+    assert sum(union_params(t["schema"]) for t in TOOL_DEFS if t["strict"]) <= STRICT_UNION_LIMIT
 
 
 def test_only_the_last_tool_carries_the_cache_breakpoint():

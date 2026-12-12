@@ -27,9 +27,22 @@ def obj(props: dict) -> dict:
     return {"type": "object", "properties": props, "required": list(props), "additionalProperties": False}
 
 
-def tool(name: str, description: str, props: dict) -> dict:
-    """Provider-neutral tool definition: name, description, JSON schema (converted per provider)."""
-    return {"name": name, "description": description, "schema": obj(props)}
+# Anthropic strict tool use allows at most this many union-typed (nullable) parameters across all strict tools
+STRICT_UNION_LIMIT = 16
+
+
+def tool(name: str, description: str, props: dict, strict: bool = True) -> dict:
+    """Provider-neutral tool definition: name, description, JSON schema (converted per provider).
+
+    strict=False for tools whose executors tolerate missing fields, to stay under STRICT_UNION_LIMIT."""
+    return {"name": name, "description": description, "schema": obj(props), "strict": strict}
+
+
+def union_params(schema: dict) -> int:
+    """Count parameters typed as a union (anyOf or a type array), as Anthropic's strict-mode limit does."""
+    n = 1 if "anyOf" in schema or isinstance(schema.get("type"), list) else 0
+    n += sum(union_params(v) for v in schema.get("properties", {}).values())
+    return n + (union_params(schema["items"]) if "items" in schema else 0)
 
 
 ENTRY = obj(
@@ -108,11 +121,13 @@ TOOL_DEFS: list[dict] = [
             "duration_minutes": INT,
             "kcal_burned": nullable(INT),
         },
+        strict=False,
     ),
     tool(
         "log_measurements",
         "Log body measurements in cm (null for those not given) and optionally weight.",
         {"date": DATE, **{f: nullable(NUM) for f in MEASUREMENT_FIELDS}, "weight_kg": nullable(NUM)},
+        strict=False,
     ),
     tool("get_profile_and_plan", "Get the user's profile and calculated plan (kcal, macros, BMI, goal date).", {}),
     tool("save_memory_fact", "Remember a durable fact about the user.", {"fact": STR}),
@@ -121,9 +136,9 @@ TOOL_DEFS: list[dict] = [
 
 
 def anthropic_tools() -> list[dict]:
-    """Strict Anthropic tool definitions; cache the static tools block (tools -> system -> messages)."""
+    """Anthropic tool definitions (strict where marked); cache the static tools block (tools -> system -> messages)."""
     out = [
-        {"name": t["name"], "description": t["description"], "strict": True, "input_schema": t["schema"]}
+        {"name": t["name"], "description": t["description"], "strict": t["strict"], "input_schema": t["schema"]}
         for t in TOOL_DEFS
     ]
     out[-1] = {**out[-1], "cache_control": {"type": "ephemeral"}}
