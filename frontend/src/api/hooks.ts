@@ -321,12 +321,12 @@ export function applyChanged(qc: QueryClient, changed: string[]) {
   keys.forEach((k) => void qc.invalidateQueries({ queryKey: [k] }))
 }
 
-export async function sendChat(p: { text: string; image?: Blob | null; date: string; meal?: number }): Promise<ChatResponse> {
+export async function sendChat(p: { text: string; images?: Blob[]; date: string; meal?: number }): Promise<ChatResponse> {
   const fd = new FormData()
   fd.append('text', p.text)
   fd.append('date', p.date)
   if (p.meal) fd.append('meal', String(p.meal))
-  if (p.image) fd.append('image', p.image, (p.image as File).name || 'photo.jpg')
+  p.images?.forEach((img, i) => fd.append('images', img, (img as File).name || `photo${i + 1}.jpg`))
   return api.post<ChatResponse>('/chat', fd)
 }
 

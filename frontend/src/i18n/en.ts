@@ -367,6 +367,9 @@ const en: Dict = {
     expand: 'Open chat full screen',
     attachment: 'Attached photo',
     removeAttachment: 'Remove photo',
+    tooManyPhotos: 'You can attach up to {{max}} photos per message',
+    onlyImages: 'Only image files can be attached',
+    dropHere: 'Drop photos here',
     attachPlaceholder: 'Add details: ate 1/3 of the portion, fried in oil…',
     placeholders: [
       'Add my protein …',

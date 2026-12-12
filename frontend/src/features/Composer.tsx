@@ -25,7 +25,7 @@ function getSpeech(): SpeechCtor | null {
 
 export function Composer({ date }: { date?: string }) {
   const { t, i18n } = useTranslation()
-  const { send, openScanner, sending, attachment, clearAttachment } = useAppUi()
+  const { send, openScanner, sending, attachments, attachImages, removeAttachment, clearAttachments } = useAppUi()
   const { pathname } = useLocation()
   const navigate = useNavigate()
   const inputRef = useRef<HTMLInputElement>(null)
@@ -42,18 +42,18 @@ export function Composer({ date }: { date?: string }) {
   }, [])
 
   // a freshly attached photo asks for a comment: put the cursor in the input
-  const attachedUrl = attachment?.url
+  const lastAttachedUrl = attachments[attachments.length - 1]?.url
   useEffect(() => {
-    if (attachedUrl) inputRef.current?.focus()
-  }, [attachedUrl])
+    if (lastAttachedUrl) inputRef.current?.focus()
+  }, [lastAttachedUrl])
 
   const submit = () => {
     const v = text.trim()
-    if ((!v && !attachment) || sending) return
-    const image = attachment?.file ?? null
+    if ((!v && attachments.length === 0) || sending) return
+    const images = attachments.map((a) => a.file)
     setText('')
-    clearAttachment()
-    void send({ text: v, image, date })
+    clearAttachments()
+    void send({ text: v, images, date })
   }
 
   const toggleMic = () => {
@@ -83,7 +83,7 @@ export function Composer({ date }: { date?: string }) {
     }
   }
 
-  const canSend = text.trim().length > 0 || !!attachment
+  const canSend = text.trim().length > 0 || attachments.length > 0
   const showExpand = pathname !== '/chat'
   return (
     <div className="pointer-events-none fixed inset-x-0 bottom-0 z-[54] flex justify-center lg:left-64">
@@ -95,12 +95,16 @@ export function Composer({ date }: { date?: string }) {
           submit()
         }}
       >
-        {attachment && (
-          <div data-testid="composer-attachment" className="relative h-14 w-14 shrink-0">
-            <img src={attachment.url} alt={t('composer.attachment')} className="h-14 w-14 rounded-2xl border border-line2 bg-field object-cover" />
-            <button type="button" data-testid="composer-attachment-remove" aria-label={t('composer.removeAttachment')} onClick={clearAttachment} className="absolute -right-2 -top-2 flex h-6 w-6 items-center justify-center rounded-full border border-line2 bg-card text-fg">
-              <X size={14} strokeWidth={2.6} />
-            </button>
+        {attachments.length > 0 && (
+          <div data-testid="composer-attachments" className="flex gap-3 overflow-x-auto px-2 pb-1 pt-2">
+            {attachments.map((a) => (
+              <div key={a.url} data-testid="composer-attachment" className="relative h-14 w-14 shrink-0">
+                <img src={a.url} alt={t('composer.attachment')} className="h-14 w-14 rounded-2xl border border-line2 bg-field object-cover" />
+                <button type="button" data-testid="composer-attachment-remove" aria-label={t('composer.removeAttachment')} onClick={() => removeAttachment(a.url)} className="absolute -right-2 -top-2 flex h-6 w-6 items-center justify-center rounded-full border border-line2 bg-card text-fg">
+                  <X size={14} strokeWidth={2.6} />
+                </button>
+              </div>
+            ))}
           </div>
         )}
         <div className="flex items-center gap-3">
@@ -113,7 +117,13 @@ export function Composer({ date }: { date?: string }) {
               ref={inputRef}
               value={listening && !text ? t('composer.listening') : text}
               onChange={(e) => setText(e.target.value)}
-              placeholder={attachment ? t('composer.attachPlaceholder') : placeholders[idx % placeholders.length]}
+              onPaste={(e) => {
+                const files = Array.from(e.clipboardData.files).filter((f) => f.type.startsWith('image/'))
+                if (files.length === 0) return
+                e.preventDefault()
+                void attachImages(files)
+              }}
+              placeholder={attachments.length > 0 ? t('composer.attachPlaceholder') : placeholders[idx % placeholders.length]}
               data-testid="composer-input"
               aria-label="Antonia"
               enterKeyHint="send"

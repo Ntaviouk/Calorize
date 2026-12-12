@@ -7,6 +7,7 @@ import { useLogout } from '../api/hooks'
 import { usePrefs, currentTheme } from '../lib/theme'
 import { AppUiProvider, useAppUi } from '../features/AppUi'
 import { Composer } from '../features/Composer'
+import { ImageDropZone } from '../features/ImageDropZone'
 import { AntoniaSheet } from '../features/antonia/Chat'
 const ScannerHost = lazy(() => import('../features/scanner/ScannerHost').then((m) => ({ default: m.ScannerHost })))
 import { Logo } from './Logo'
@@ -231,8 +232,8 @@ function ShellInner() {
   useEffect(() => setDrawer(false), [loc.pathname])
   const date = loc.pathname === '/' ? sp.get('d') || todayISO() : todayISO()
   const showComposer = COMPOSER_PATHS.includes(loc.pathname)
-  const { attachment } = useAppUi()
-  const composerSpace = attachment ? 190 : 120
+  const { attachments, sheetOpen } = useAppUi()
+  const composerSpace = attachments.length ? 190 : 120
   return (
     <div className="page-bg min-h-dvh">
       <TopBar drawerOpen={drawer} toggleDrawer={() => setDrawer((d) => !d)} />
@@ -251,6 +252,7 @@ function ShellInner() {
       <Drawer open={drawer} onClose={() => setDrawer(false)} />
       <AntoniaSheet />
       {showComposer && <Composer date={date} />}
+      <ImageDropZone enabled={showComposer || sheetOpen} />
       <Suspense fallback={null}><ScannerHost date={date} /></Suspense>
     </div>
   )

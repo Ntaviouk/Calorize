@@ -33,3 +33,33 @@ Chat Call Count
     ${chat}=    Evaluate    [c for c in $calls if c.get('kind') == 'chat']
     ${n}=    Get Length    ${chat}
     RETURN    ${n}
+
+Pick Gallery Photos
+    [Documentation]    Opens the scanner and picks several pictures at once from the gallery; they all land in the composer.
+    [Arguments]    ${count}
+    Open Scanner
+    ${paths}=    Create List
+    FOR    ${i}    IN RANGE    ${count}
+        ${code}=    Ean13    70${i}
+        ${path}=    Create Barcode Image    ${code}    ${OUTPUT DIR}${/}barcodes${/}pick${i}.png
+        Append To List    ${paths}    ${path}
+    END
+    Upload File By Selector    ${{ 'css=[data-testid="scanner-gallery-input"]' }}    @{paths}
+    Tid Should Be Gone    scanner
+
+Drag Images Over Page
+    [Documentation]    Fires the window-level dragenter a file drag from the desktop would (the highlight shows while it lasts).
+    [Arguments]    ${count}=2
+    Evaluate JavaScript    ${None}    async () => {
+    ...    window.__dt = new DataTransfer();
+    ...    for (let i = 0; i < ${count}; i++) {
+    ...      const c = document.createElement('canvas'); c.width = 120; c.height = 90;
+    ...      const g = c.getContext('2d'); g.fillStyle = 'hsl(' + (i * 70) + ', 55%, 45%)'; g.fillRect(0, 0, 120, 90);
+    ...      const b = await new Promise((r) => c.toBlob(r, 'image/png'));
+    ...      window.__dt.items.add(new File([b], 'drop' + i + '.png', {type: 'image/png'}));
+    ...    }
+    ...    window.dispatchEvent(new DragEvent('dragenter', {dataTransfer: window.__dt, bubbles: true, cancelable: true}));
+    ...  }
+
+Drop Dragged Images
+    Evaluate JavaScript    ${None}    () => window.dispatchEvent(new DragEvent('drop', {dataTransfer: window.__dt, bubbles: true, cancelable: true}))

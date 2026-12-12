@@ -267,6 +267,7 @@ export interface ChatMessage {
   role: 'user' | 'assistant'
   text: string
   image_url: string | null
+  image_urls: string[]
   actions: ChatAction[]
   created_at: string
 }

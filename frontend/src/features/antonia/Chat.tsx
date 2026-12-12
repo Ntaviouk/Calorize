@@ -63,7 +63,13 @@ const Bubble = memo(function Bubble({ m, onNavigate }: { m: ChatMessage; onNavig
     return (
       <div className="flex justify-end">
         <div data-testid="chat-user-msg" className="max-w-[82%] rounded-card rounded-br-md border border-line bg-card2 p-2">
-          {m.image_url && <img src={m.image_url} alt="" loading="lazy" decoding="async" className="mb-1 aspect-[4/3] w-full rounded-input bg-field object-cover" />}
+          {m.image_urls.length > 0 && (
+            <div data-testid="chat-user-images" className={m.image_urls.length > 1 ? 'mb-1 grid grid-cols-2 gap-1' : 'mb-1'}>
+              {m.image_urls.map((u, i) => (
+                <img key={u} src={u} alt="" loading="lazy" decoding="async" className={`w-full rounded-input bg-field object-cover ${m.image_urls.length === 1 ? 'aspect-[4/3]' : 'aspect-square'} ${m.image_urls.length % 2 === 1 && i === 0 && m.image_urls.length > 1 ? 'col-span-2 aspect-[4/3]' : ''}`} />
+              ))}
+            </div>
+          )}
           {m.text && <p className="whitespace-pre-wrap px-3 py-2 text-[14px] leading-snug">{m.text}</p>}
         </div>
       </div>
@@ -111,7 +117,7 @@ export function ChatList({ onNavigate, scrollRef }: { onNavigate: () => void; sc
     if (el) el.scrollTo({ top: el.scrollHeight, behavior })
     else window.scrollTo({ top: document.documentElement.scrollHeight, behavior })
   }, [count, sending, ready, scrollRef])
-  const pendingMsg = useMemo<ChatMessage | null>(() => (pending ? { id: -1, role: 'user', text: pending.text, image_url: pending.imageUrl, actions: [], created_at: '' } : null), [pending])
+  const pendingMsg = useMemo<ChatMessage | null>(() => (pending ? { id: -1, role: 'user', text: pending.text, image_url: pending.imageUrls[0] ?? null, image_urls: pending.imageUrls, actions: [], created_at: '' } : null), [pending])
 
   if (q.isLoading)
     return (
@@ -169,7 +175,7 @@ function AntoniaSheetView({ onClose }: { onClose: () => void }) {
   const { t } = useTranslation()
   const { sheetRef, overlayRef, bodyRef, handleProps } = useDragToClose(onClose)
   const navigate = useNavigate()
-  const { attachment } = useAppUi()
+  const { attachments } = useAppUi()
   return (
     <div data-testid="antonia-sheet" className="fixed inset-0 z-[50] flex items-end justify-center lg:pb-3 lg:pl-64" role="dialog" aria-modal="true" aria-label="Antonia AI">
       <div ref={overlayRef} className="anim-fade absolute inset-0 bg-overlay" onClick={onClose} />
@@ -190,7 +196,7 @@ function AntoniaSheetView({ onClose }: { onClose: () => void }) {
             </button>
           </div>
         </div>
-        <div data-testid="antonia-body" ref={bodyRef} className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-5 pt-2" style={{ paddingBottom: attachment ? 180 : 110 }}>
+        <div data-testid="antonia-body" ref={bodyRef} className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-5 pt-2" style={{ paddingBottom: attachments.length ? 180 : 110 }}>
           <ChatList onNavigate={onClose} scrollRef={bodyRef} />
         </div>
       </div>

@@ -1,3 +1,5 @@
+export const MAX_PHOTOS = 5
+
 /** Downscale an image blob to at most `max` px on the long side and re-encode as JPEG (keeps uploads well under 8 MB). */
 export async function shrinkImage(blob: Blob, max = 1600, quality = 0.85): Promise<File> {
   try {

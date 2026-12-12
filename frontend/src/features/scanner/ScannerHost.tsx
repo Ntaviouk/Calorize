@@ -18,7 +18,7 @@ interface Props {
 }
 
 export function ScannerHost({ date }: Props) {
-  const { scannerOpen, closeScanner, attachImage } = useAppUi()
+  const { scannerOpen, closeScanner, attachImages } = useAppUi()
   const { t } = useTranslation()
   const fb = useFeedback()
   const fromPhoto = useProductFromPhoto()
@@ -68,11 +68,11 @@ export function ScannerHost({ date }: Props) {
   }, [closeScanner])
 
   const onPhoto = useCallback(
-    (blob: Blob) => {
+    (blobs: Blob[]) => {
       closeScanner()
-      void attachImage(blob)
+      void attachImages(blobs)
     },
-    [closeScanner, attachImage],
+    [closeScanner, attachImages],
   )
 
   return (
@@ -143,7 +143,7 @@ export function ScannerHost({ date }: Props) {
   )
 }
 
-function Scanner({ onCode, onPhoto, onClose, busy, status }: { onCode: (c: string) => void; onPhoto: (b: Blob) => void; onClose: () => void; busy: boolean; status: string | null }) {
+function Scanner({ onCode, onPhoto, onClose, busy, status }: { onCode: (c: string) => void; onPhoto: (b: Blob[]) => void; onClose: () => void; busy: boolean; status: string | null }) {
   const { t } = useTranslation()
   const video = useRef<HTMLVideoElement>(null)
   const gallery = useRef<HTMLInputElement>(null)
@@ -211,7 +211,7 @@ function Scanner({ onCode, onPhoto, onClose, busy, status }: { onCode: (c: strin
     c.width = v.videoWidth
     c.height = v.videoHeight
     c.getContext('2d')!.drawImage(v, 0, 0)
-    c.toBlob((b) => b && onPhoto(b), 'image/jpeg', 0.9)
+    c.toBlob((b) => b && onPhoto([b]), 'image/jpeg', 0.9)
   }
 
   const fromGallery = async (f: File) => {
@@ -224,7 +224,7 @@ function Scanner({ onCode, onPhoto, onClose, busy, status }: { onCode: (c: strin
     } catch {
       /* no barcode */
     }
-    onPhoto(f)
+    onPhoto([f])
   }
 
   return (
@@ -272,11 +272,13 @@ function Scanner({ onCode, onPhoto, onClose, busy, status }: { onCode: (c: strin
           ref={gallery}
           type="file"
           accept="image/*"
+          multiple
           hidden
           onChange={(e) => {
-            const f = e.target.files?.[0]
+            const files = Array.from(e.target.files ?? [])
             e.target.value = ''
-            if (f) void fromGallery(f)
+            if (files.length === 1) void fromGallery(files[0])
+            else if (files.length > 1) onPhoto(files)
           }}
         />
       </div>

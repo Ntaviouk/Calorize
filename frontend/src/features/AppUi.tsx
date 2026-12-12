@@ -6,7 +6,7 @@ import { applyChanged, sendChat } from '../api/hooks'
 import type { ChatMessage } from '../api/types'
 import { useFeedback } from '../lib/feedback'
 import { guessMeal, todayISO } from '../lib/date'
-import { shrinkImage } from '../lib/image'
+import { MAX_PHOTOS, shrinkImage } from '../lib/image'
 import { clearStaleOverlayMarker } from '../lib/overlay'
 
 export interface Attachment {
@@ -15,7 +15,7 @@ export interface Attachment {
 }
 export interface Pending {
   text: string
-  imageUrl: string | null
+  imageUrls: string[]
 }
 interface Ctx {
   sheetOpen: boolean
@@ -26,13 +26,14 @@ interface Ctx {
   closeScanner: () => void
   pending: Pending | null
   sending: boolean
-  /** Photo waiting in the composer; sent together with the next message. */
-  attachment: Attachment | null
-  /** Shrinks the picture and keeps it as the composer draft (replaces any earlier one). */
-  attachImage: (blob: Blob) => Promise<void>
-  clearAttachment: () => void
+  /** Photos waiting in the composer (at most MAX_PHOTOS); sent together with the next message. */
+  attachments: Attachment[]
+  /** Shrinks the pictures and adds them to the composer draft; non-images and anything over the limit are ignored with a toast. */
+  attachImages: (blobs: Blob[]) => Promise<void>
+  removeAttachment: (url: string) => void
+  clearAttachments: () => void
   /** Sends a message to Antonia. Optionally opens the bottom sheet. */
-  send: (p: { text: string; image?: Blob | null; date?: string; openSheet?: boolean }) => Promise<void>
+  send: (p: { text: string; images?: Blob[]; date?: string; openSheet?: boolean }) => Promise<void>
 }
 const AppUi = createContext<Ctx>(null as unknown as Ctx)
 export const useAppUi = () => useContext(AppUi)
@@ -45,8 +46,8 @@ export function AppUiProvider({ children, isChatPage }: { children: ReactNode; i
   const [scannerOpen, setScannerOpen] = useState(false)
   const [pending, setPending] = useState<Pending | null>(null)
   const [sending, setSending] = useState(false)
-  const [attachment, setAttachment] = useState<Attachment | null>(null)
-  const attachUrl = useRef<string | null>(null)
+  const [attachments, setAttachments] = useState<Attachment[]>([])
+  const attachRef = useRef<Attachment[]>([])
   const busy = useRef(false)
   const { pathname } = useLocation()
 
@@ -60,26 +61,31 @@ export function AppUiProvider({ children, isChatPage }: { children: ReactNode; i
     setScannerOpen(false)
   }
 
-  const setDraftUrl = useCallback((url: string | null) => {
-    if (attachUrl.current) URL.revokeObjectURL(attachUrl.current)
-    attachUrl.current = url
+  const setDraft = useCallback((next: Attachment[]) => {
+    attachRef.current.filter((a) => !next.includes(a)).forEach((a) => URL.revokeObjectURL(a.url))
+    attachRef.current = next
+    setAttachments(next)
   }, [])
-  // revoke the draft's object URL when the app shell goes away (logout)
-  useEffect(() => () => setDraftUrl(null), [setDraftUrl])
+  // revoke the draft's object URLs when the app shell goes away (logout)
+  useEffect(() => () => setDraft([]), [setDraft])
 
-  const attachImage = useCallback(
-    async (blob: Blob) => {
-      const file = await shrinkImage(blob)
-      const url = URL.createObjectURL(file)
-      setDraftUrl(url)
-      setAttachment({ file, url })
+  const attachImages = useCallback(
+    async (blobs: Blob[]) => {
+      const images = blobs.filter((b) => b.type.startsWith('image/'))
+      if (images.length < blobs.length) fb.err(t('composer.onlyImages'))
+      const room = MAX_PHOTOS - attachRef.current.length
+      if (images.length > room) fb.err(t('composer.tooManyPhotos', { max: MAX_PHOTOS }))
+      const files = await Promise.all(images.slice(0, Math.max(room, 0)).map((b) => shrinkImage(b)))
+      // re-check: another batch may have landed while resizing
+      const next = [...attachRef.current, ...files.map((file) => ({ file, url: URL.createObjectURL(file) }))]
+      const extra = next.splice(MAX_PHOTOS)
+      extra.forEach((a) => URL.revokeObjectURL(a.url))
+      setDraft(next)
     },
-    [setDraftUrl],
+    [setDraft, fb, t],
   )
-  const clearAttachment = useCallback(() => {
-    setDraftUrl(null)
-    setAttachment(null)
-  }, [setDraftUrl])
+  const removeAttachment = useCallback((url: string) => setDraft(attachRef.current.filter((a) => a.url !== url)), [setDraft])
+  const clearAttachments = useCallback(() => setDraft([]), [setDraft])
 
   const openAntonia = useCallback(() => setSheetOpen(true), [])
   const closeAntonia = useCallback(() => setSheetOpen(false), [])
@@ -87,21 +93,17 @@ export function AppUiProvider({ children, isChatPage }: { children: ReactNode; i
   const closeScanner = useCallback(() => setScannerOpen(false), [])
 
   const send: Ctx['send'] = useCallback(
-    async ({ text, image, date, openSheet = true }) => {
+    async ({ text, images = [], date, openSheet = true }) => {
       if (busy.current) return
-      if (!text.trim() && !image) return
+      if (!text.trim() && images.length === 0) return
       if (openSheet && !isChatPage) setSheetOpen(true)
       busy.current = true
       setSending(true)
-      let url: string | null = null
-      let file: File | null = null
-      if (image) {
-        file = image instanceof File ? image : await shrinkImage(image)
-        url = URL.createObjectURL(file)
-      }
-      setPending({ text, imageUrl: url })
+      const files = await Promise.all(images.map((i) => (i instanceof File ? i : shrinkImage(i))))
+      const urls = files.map((f) => URL.createObjectURL(f))
+      setPending({ text, imageUrls: urls })
       try {
-        const res = await sendChat({ text, image: file, date: date ?? todayISO(), meal: guessMeal() })
+        const res = await sendChat({ text, images: files, date: date ?? todayISO(), meal: guessMeal() })
         qc.setQueryData<ChatMessage[]>(['chat'], (old) => {
           const base = old ?? []
           const ids = new Set(base.map((m) => m.id))
@@ -116,7 +118,7 @@ export function AppUiProvider({ children, isChatPage }: { children: ReactNode; i
         setPending(null)
         setSending(false)
         busy.current = false
-        if (url) setTimeout(() => URL.revokeObjectURL(url!), 60_000)
+        if (urls.length) setTimeout(() => urls.forEach((u) => URL.revokeObjectURL(u)), 60_000)
       }
     },
     [qc, fb, isChatPage, t],
@@ -132,12 +134,13 @@ export function AppUiProvider({ children, isChatPage }: { children: ReactNode; i
       closeScanner,
       pending,
       sending,
-      attachment,
-      attachImage,
-      clearAttachment,
+      attachments,
+      attachImages,
+      removeAttachment,
+      clearAttachments,
       send,
     }),
-    [sheetOpen, scannerOpen, pending, sending, attachment, attachImage, clearAttachment, send, openAntonia, closeAntonia, openScanner, closeScanner],
+    [sheetOpen, scannerOpen, pending, sending, attachments, attachImages, removeAttachment, clearAttachments, send, openAntonia, closeAntonia, openScanner, closeScanner],
   )
   return <AppUi.Provider value={value}>{children}</AppUi.Provider>
 }

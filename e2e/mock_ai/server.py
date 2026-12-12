@@ -68,6 +68,7 @@ class Turn:
 
     def __init__(self, text: str, context: str, has_image: bool, results: list[tuple[str, object]]):
         self.text, self.context, self.has_image, self.results = text, context, has_image, results
+        self.image_count = 0
 
     @property
     def date(self) -> str:
@@ -197,7 +198,9 @@ def anthropic_turn(body: dict) -> Turn:
                 except ValueError:
                     payload = b.get("content")
                 results.append((names.get(b["tool_use_id"], "?"), payload))
-    return Turn(user_text, ctx, has_image, results)
+    turn = Turn(user_text, ctx, has_image, results)
+    turn.image_count = sum(1 for b in blocks if b.get("type") == "image")
+    return turn
 
 
 def gemini_turn(body: dict) -> Turn:
@@ -345,7 +348,7 @@ class Handler(BaseHTTPRequestHandler):
             return self._send(200, anthropic_reply(model, "text", json.dumps(PHOTO_PRODUCT, ensure_ascii=False)))
 
         turn = anthropic_turn(body)
-        self._record(kind="chat", provider="anthropic", model=model, text=turn.text, has_image=turn.has_image, steps=len(turn.results),
+        self._record(kind="chat", provider="anthropic", model=model, text=turn.text, has_image=turn.has_image, image_count=turn.image_count, steps=len(turn.results),
                      betas=self.headers.get("anthropic-beta"), tools=len(tools), key_hint=self._key()[-4:])
         if "__error_rate__" in turn.text:
             return self._anthropic_error(429, "rate_limit_error", "rate limited by the mock")

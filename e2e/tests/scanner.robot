@@ -112,3 +112,39 @@ An Attached Photo Should Stay In The Composer When The Chat Is Opened
     Click Tid    composer-expand
     Path Should Be    /chat
     Tid Should Be Visible    composer-attachment
+
+Several Photos Should Be Attached And Sent In One Message
+    Diary Should Be Open
+    Pick Gallery Photos    3
+    Wait For Elements State    css=[data-testid="composer-attachment"] >> nth=2    visible    timeout=15s
+    ${count}=    Get Element Count    css=[data-testid="composer-attachment"]
+    Should Be Equal As Integers    ${count}    3
+    Click    css=[data-testid="composer-attachment-remove"] >> nth=0
+    ${count}=    Get Element Count    css=[data-testid="composer-attachment"]
+    Should Be Equal As Integers    ${count}    2
+    Click Tid    composer-send
+    Wait For Elements State    css=[data-testid="chat-user-images"] img >> nth=1    visible    timeout=15s
+    Antonia Should Have Replied    Бачу фото
+    ${imgs}=    Get Element Count    css=[data-testid="chat-user-images"] img
+    Should Be Equal As Integers    ${imgs}    2
+    Tid Should Be Gone    composer-attachment
+    ${calls}=    Mock Requests
+    ${chat}=    Evaluate    [c for c in $calls if c.get('kind') == 'chat']
+    Should Be Equal As Integers    ${chat}[-1][image_count]    2
+
+No More Than Five Photos Should Be Attached To One Message
+    Diary Should Be Open
+    Pick Gallery Photos    6
+    Wait For Elements State    css=[data-testid="composer-attachment"] >> nth=4    visible    timeout=15s
+    ${count}=    Get Element Count    css=[data-testid="composer-attachment"]
+    Should Be Equal As Integers    ${count}    5
+
+Dropped Image Files Should Be Attached To The Composer
+    Diary Should Be Open
+    Drag Images Over Page    3
+    Tid Should Be Visible    drop-zone
+    Drop Dragged Images
+    Tid Should Be Gone    drop-zone
+    Wait For Elements State    css=[data-testid="composer-attachment"] >> nth=2    visible    timeout=15s
+    ${count}=    Get Element Count    css=[data-testid="composer-attachment"]
+    Should Be Equal As Integers    ${count}    3
