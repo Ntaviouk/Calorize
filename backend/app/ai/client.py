@@ -5,6 +5,10 @@ from fastapi import HTTPException
 # Server-side refusal fallbacks: on a policy decline the API re-runs the request on a fallback
 # model inside the same call. "default" routes by refusal category (no model list to maintain).
 FALLBACK_BETA = "server-side-fallback-2026-07-01"
+# Thinking-block signatures are bound to the exact conversation prefix. With this beta a block whose
+# prefix changed (old rows, photo placeholder, sliding history window) is dropped instead of a 400.
+THINKING_BINDING_BETA = "thinking-binding-controls-2026-08-01"
+THINKING_DROP_BLOCKS = {"type": "adaptive", "block_binding": {"prefix_mismatch_behavior": "drop_block"}}
 
 
 def make_client(api_key: str) -> anthropic.Anthropic:
@@ -29,7 +33,7 @@ def validate_api_key(api_key: str) -> bool:
 
 def create_message(client, **params):
     """Single Messages API call with refusal fallbacks enabled."""
-    return client.beta.messages.create(betas=[FALLBACK_BETA], fallbacks="default", **params)
+    return client.beta.messages.create(betas=[FALLBACK_BETA, THINKING_BINDING_BETA], fallbacks="default", **params)
 
 
 def _api_message(e: anthropic.APIStatusError) -> str:

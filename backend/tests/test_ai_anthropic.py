@@ -126,9 +126,10 @@ def test_request_carries_model_tools_system_and_beta_flags(client, server):
     body = call["json"]
     assert call["method"] == "POST" and call["path"] == "/v1/messages"
     assert body["model"] == "claude-haiku-5-5" and body["max_tokens"] == 16000
-    assert body["output_config"] == {"effort": "low"} and "thinking" not in body
+    assert body["output_config"] == {"effort": "low"}
+    assert body["thinking"] == {"type": "adaptive", "block_binding": {"prefix_mismatch_behavior": "drop_block"}}
     assert body["fallbacks"] == "default"
-    assert call["headers"]["anthropic-beta"] == ai_client.FALLBACK_BETA
+    assert call["headers"]["anthropic-beta"] == f"{ai_client.FALLBACK_BETA},{ai_client.THINKING_BINDING_BETA}"
     assert body["system"][0]["cache_control"] == {"type": "ephemeral"}
     assert len(body["tools"]) == 14 and all("strict" in t for t in body["tools"])
     assert body["tools"][-1]["cache_control"] == {"type": "ephemeral"}

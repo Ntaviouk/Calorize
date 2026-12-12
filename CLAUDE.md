@@ -29,7 +29,7 @@ user's own Claude or Gemini API key. The assistant used to be called Mira; don't
 Backend (from `backend/`):
 
 ```bash
-.venv/Scripts/python.exe -m pytest -q                 # all tests (941); needs TEST_DATABASE_URL
+.venv/Scripts/python.exe -m pytest -q                 # all tests (942); needs TEST_DATABASE_URL
 .venv/Scripts/python.exe -m pytest -q --cov=app --cov-fail-under=95   # CI gate; coverage is ~99%
 .venv/Scripts/python.exe -m alembic upgrade head      # apply migrations
 .venv/Scripts/python.exe -m alembic revision --autogenerate -m "short message"
@@ -107,7 +107,7 @@ first.
 - iOS PWA: keep `apple-mobile-web-app-status-bar-style=black-translucent` and the `safe-area-inset-*` paddings.
 
 ### Tests
-- **Backend (pytest, 941 tests, ~99% coverage, CI floor 95%).** New behaviour needs tests (use `tests/factories.py` and
+- **Backend (pytest, 942 tests, ~99% coverage, CI floor 95%).** New behaviour needs tests (use `tests/factories.py` and
   `tests/fakes.py`). Real PostgreSQL, no network (Open Food Facts is blocked by an autouse fixture), AI always faked. Fake
   Gemini model lists must use 3.x ids (2.x ids are hidden by the app). CI also runs `alembic check`.
 - **E2E (Robot Framework + Browser Library, mobile Chromium, 63 tests).** **Every Robot test name must contain the word

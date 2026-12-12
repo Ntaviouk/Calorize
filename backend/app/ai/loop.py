@@ -1,6 +1,7 @@
 """Antonia chat: manual tool-use loop on the Anthropic Messages API or Gemini generateContent."""
 import base64
 import json
+import logging
 import uuid
 from datetime import date
 
@@ -15,6 +16,8 @@ from app.ai.tools import TOOLS, Ctx, execute_tool
 from app.config import settings
 from app.models import ChatMessage, User
 from app.services import core
+
+log = logging.getLogger(__name__)
 
 MAX_ITERATIONS = 8
 MAX_TOKENS = 16000
@@ -137,6 +140,11 @@ def _gave_up_text(user: User) -> str:
     )
 
 
+def sent_text(ctx_text: str, text: str) -> str:
+    """The user's text exactly as the model receives it (per-day context + message)."""
+    return f"{ctx_text}\n\n{text or '(photo, no caption)'}"
+
+
 # ----------------------------------------------------------------- Anthropic turn
 Turn = tuple[list[tuple[str, object]], str | None, HTTPException | None]  # new_rows, final_text, error
 
@@ -148,7 +156,7 @@ def _turn_anthropic(client, model, rows, user, images, text, ctx_text, ctx: Ctx)
             {"type": "image", "source": {"type": "base64", "media_type": media_type,
                                          "data": base64.standard_b64encode(data).decode()}}
         )
-    api_content.append({"type": "text", "text": f"{ctx_text}\n\n{text or '(photo, no caption)'}"})
+    api_content.append({"type": "text", "text": sent_text(ctx_text, text)})
     messages = anthropic_history(rows) + [{"role": "user", "content": api_content}]
 
     new_rows: list[tuple[str, object]] = []  # consistent assistant/user(tool_result) rows
@@ -163,13 +171,18 @@ def _turn_anthropic(client, model, rows, user, images, text, ctx_text, ctx: Ctx)
                 max_tokens=MAX_TOKENS,
                 system=SYSTEM,
                 tools=TOOLS,
-                output_config={"effort": "low"},  # `thinking` omitted: adaptive by default
+                output_config={"effort": "low"},
+                # adaptive thinking; a thinking block whose conversation prefix changed is dropped, not a 400
+                thinking=ai_client.THINKING_DROP_BLOCKS,
                 messages=messages,
             )
         except ai_client.API_ERRORS as e:
             error = ai_client.map_error(e)
             break
 
+        dropped = getattr(resp, "input_transformations", None)
+        if dropped:
+            log.info("anthropic input_transformations: %s", [block_to_dict(t) for t in dropped])
         content = [block_to_dict(b) for b in resp.content]
         stop = resp.stop_reason
 
@@ -288,7 +301,10 @@ def run_chat(
         (images_dir() / name).write_bytes(data)
         image_names.append(name)
         stored_user.append({"type": "image_ref", "name": name, "media_type": media_type})
-    stored_user.append({"type": "text", "text": text})
+    ctx_text = build_context(db, user, day, meal)
+    # Anthropic binds thinking signatures to the exact prefix, so the row stores the text as sent
+    # (context included); display_text stays the plain message the UI shows.
+    stored_user.append({"type": "text", "text": sent_text(ctx_text, text) if provider == "anthropic" else text})
     user_row = ChatMessage(
         user_id=user.id, role="user", provider=provider, content=stored_user, display_text=text, actions=[]
     )
@@ -296,7 +312,6 @@ def run_chat(
     db.commit()  # tools commit their own work; keep the user's message regardless
 
     ctx = Ctx(db, user)
-    ctx_text = build_context(db, user, day, meal)
     turn = _turn_anthropic if provider == "anthropic" else _turn_gemini
     new_rows, final_text, error = turn(client, model, rows, user, images, text, ctx_text, ctx)
 

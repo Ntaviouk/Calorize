@@ -79,11 +79,12 @@ def test_chat_add_food_tool_loop(client, antonia):
     assert diary["meals"]["3"][0]["approximate"] is True
     assert diary["water"]["water_ml"] == 250
 
-    # request shape: model, effort, strict+cached tools, no `thinking`, parallel results in ONE user message
+    # request shape: model, effort, strict+cached tools, adaptive `thinking` with block binding drop, parallel results in ONE user message
     first = fake.requests[0]
     assert first["model"] == "claude-opus-5-5" and first["output_config"] == {"effort": "low"}
-    assert first["max_tokens"] == 16000 and "thinking" not in first
-    assert first["fallbacks"] == "default" and first["betas"] == [ai_client.FALLBACK_BETA]
+    assert first["max_tokens"] == 16000 and first["thinking"] == ai_client.THINKING_DROP_BLOCKS
+    assert first["fallbacks"] == "default"
+    assert first["betas"] == [ai_client.FALLBACK_BETA, ai_client.THINKING_BINDING_BETA]
     assert first["system"][0]["cache_control"] == {"type": "ephemeral"}
     assert sum(t["strict"] for t in first["tools"]) == 12
     second = fake.requests[1]
@@ -208,3 +209,30 @@ def test_save_and_list_memory_via_chat(client, antonia):
     r = client.post("/api/chat", data={"text": "я без глютену", "date": TODAY})
     assert r.json()["changed"] == ["memory"] and r.json()["messages"][1]["actions"][0]["type"] == "memory_saved"
     assert client.get("/api/memory").json()[0]["fact"] == "Не їсть глютен"
+
+
+def test_chat_history_is_append_only_for_claude(client, antonia):
+    """The stored user row is exactly what was sent, so replayed thinking signatures stay valid."""
+    fake = antonia([
+        Resp("end_turn", [text("Привіт!")]),
+        Resp("end_turn", [text("Будь ласка.")]),
+    ])
+    r = client.post("/api/chat", data={"text": "привіт", "date": TODAY})
+    assert r.status_code == 200
+    sent = fake.requests[0]["messages"][-1]["content"][-1]["text"]
+    assert sent.startswith("<context>") and sent.endswith("привіт")
+
+    # the UI shows the plain message only, never the context
+    assert r.json()["messages"][0]["text"] == "привіт"
+    assert [m["text"] for m in client.get("/api/chat/messages").json()] == ["привіт", "Привіт!"]
+
+    # stored content == sent content, byte for byte
+    from app.models import ChatMessage
+    from app.db import SessionLocal
+
+    with SessionLocal() as db:
+        row = db.query(ChatMessage).filter_by(role="user").one()
+        assert row.content == [{"type": "text", "text": sent}] and row.display_text == "привіт"
+
+    client.post("/api/chat", data={"text": "дякую", "date": TODAY})
+    assert fake.requests[1]["messages"][0] == {"role": "user", "content": [{"type": "text", "text": sent}]}

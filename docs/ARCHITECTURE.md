@@ -191,7 +191,7 @@ Cyrillic search (matched with `LIKE`, backed by a `pg_trgm` GIN index created by
 - Provider = `user.ai_provider`, model = `user.ai_model` (both chosen by the user, no default). Same system prompt, tools,
   behaviour, `Action`s and `changed` tags for both providers; at most 8 loop iterations.
 - **Anthropic** (`app/ai/client.py`, `loop._turn_anthropic`): manual tool-use loop on the Messages API (no Managed Agents:
-  each user brings their own key and the tools touch our DB). Adaptive thinking (omit `thinking`),
+  each user brings their own key and the tools touch our DB). Adaptive thinking with `block_binding.prefix_mismatch_behavior = "drop_block"` (beta `thinking-binding-controls-2026-08-01`; a thinking block whose conversation prefix changed is dropped instead of a 400, and `input_transformations` is logged),
   `output_config.effort = "low"`, `max_tokens` 16000, strict tools, `cache_control` on system + tools, refusal
   fallbacks, `stop_reason == "refusal"` handled gracefully.
 - **Gemini** (`app/ai/gemini.py`, `loop._turn_gemini`): `google-genai` SDK, `genai.Client(api_key=…)`,
@@ -216,7 +216,7 @@ Cyrillic search (matched with `LIKE`, backed by a `pg_trgm` GIN index created by
   `log_water(date, ml)`, `log_weight(date, kg)`, `log_activity(date, activity_type, duration_minutes, kcal_burned?)`,
   `log_measurements(date, …)`, `get_profile_and_plan()`, `save_memory_fact(fact)`, `delete_memory_fact(id)`.
   Each tool execution appends an `Action` for the UI and a `changed` tag.
-- History: last ~20 stored messages are replayed. Rows of the **same provider** are replayed in native form (full content blocks / `Content` objects, unchanged, so thinking blocks and thought signatures stay valid); rows from the other provider are replayed as plain text turns (role + `display_text`).
+- History: last ~20 stored messages are replayed. Rows of the **same provider** are replayed in native form (full content blocks / `Content` objects, unchanged, so thinking blocks and thought signatures stay valid). Claude binds thinking signatures to the exact prefix, so an Anthropic user row stores its text exactly as sent (per-day `<context>` + message) while `display_text` stays the plain message; only the old-row, photo-placeholder and sliding-window edits rely on `drop_block`; rows from the other provider are replayed as plain text turns (role + `display_text`).
 
 ## Frontend structure (`frontend/src`)
 
