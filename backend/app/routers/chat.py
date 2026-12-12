@@ -15,6 +15,7 @@ from app.services import core
 router = APIRouter(prefix="/api/chat")
 
 MAX_IMAGE = 8 * 1024 * 1024
+MAX_IMAGES = 5
 IMAGE_NAME = re.compile(r"^u(\d+)_[0-9a-f]{32}\.(jpg|png|webp)$")
 
 
@@ -36,7 +37,8 @@ def list_messages(
 @router.post("")
 async def chat(
     text: str = Form(default=""),
-    image: UploadFile | None = File(default=None),
+    image: UploadFile | None = File(default=None),  # legacy single photo
+    images: list[UploadFile] = File(default=[]),
     date: date_t | None = Form(default=None),
     meal: int | None = Form(default=None),
     user: User = Depends(get_current_user),
@@ -47,21 +49,24 @@ async def chat(
         raise HTTPException(422, "text_too_long")
     if meal is not None and meal not in (1, 2, 3, 4):
         raise HTTPException(422, "invalid_meal")
-    img = None
-    if image is not None and image.filename:
-        data = await image.read()
+    uploads = [f for f in [image, *images] if f is not None and f.filename]
+    if len(uploads) > MAX_IMAGES:
+        raise HTTPException(422, "too_many_images")
+    imgs = []
+    for f in uploads:
+        data = await f.read()
         if len(data) > MAX_IMAGE:
             raise HTTPException(413, "image_too_large")
         sniffed = loop.sniff_image(data)
         if not sniffed:
             raise HTTPException(415, "unsupported_image_type")
-        img = (data, sniffed[0], sniffed[1])
-    if not text and not img:
+        imgs.append((data, sniffed[0], sniffed[1]))
+    if not text and not imgs:
         raise HTTPException(422, "empty_message")
     # the model call is blocking; run in a worker thread so the event loop stays free
     from starlette.concurrency import run_in_threadpool
 
-    return await run_in_threadpool(loop.run_chat, db, user, text, img, date or core.user_today(user), meal)
+    return await run_in_threadpool(loop.run_chat, db, user, text, imgs, date or core.user_today(user), meal)
 
 
 @router.delete("/messages", status_code=204)

@@ -219,6 +219,12 @@ def test_chat_gemini_image_safety_and_errors(client, gem):
     sent = fake.requests[0]["contents"][-1].parts
     assert sent[0].inline_data.data == jpeg and sent[0].inline_data.mime_type == "image/jpeg"
 
+    fake = gem([blocked])
+    r = client.post("/api/chat", data={"text": "два", "date": TODAY}, files=[("images", ("a.jpg", jpeg, "image/jpeg")), ("images", ("b.jpg", jpeg, "image/jpeg"))])
+    assert r.status_code == 200 and len(r.json()["messages"][0]["image_urls"]) == 2
+    sent = fake.requests[0]["contents"][-1].parts
+    assert [bool(p.inline_data) for p in sent] == [True, True, False]
+
     quota = gerrors.ClientError(429, {"error": {"code": 429, "message": "quota", "status": "RESOURCE_EXHAUSTED"}})
     gem([quota])
     r = client.post("/api/chat", data={"text": "hi", "date": TODAY})
@@ -227,7 +233,7 @@ def test_chat_gemini_image_safety_and_errors(client, gem):
     gem([bad])
     r = client.post("/api/chat", data={"text": "hi", "date": TODAY})
     assert r.json()["detail"] == "ai_error: invalid API key"
-    assert len(client.get("/api/chat/messages").json()) == 2  # failed turns leave no trace
+    assert len(client.get("/api/chat/messages").json()) == 4  # failed turns leave no trace
 
 
 def test_history_crosses_providers_as_plain_text(client, gem, monkeypatch):

@@ -180,8 +180,8 @@ Cyrillic search (matched with `LIKE`, backed by a `pg_trgm` GIN index created by
 - Scheduler (every 5 min): for users with water reminders on, within [start_hour, end_hour) local time, if `interval_minutes` passed since last reminder and today's water < goal → push `{title: "Calorize", body: "Час випити води 💧 …", url: "/"}` (localized). Dead subscriptions (404/410) are deleted.
 
 ### Antonia AI chat
-- `GET /api/chat/messages?limit=50` → `ChatMessage[]` where `ChatMessage = {id, role, text, image_url|null, actions: Action[], created_at}`
-- `POST /api/chat` multipart: `text` (may be empty if image), `image?` (jpeg/png/webp ≤ 8 MB), `date` (client's local date), `meal?` → `{messages: ChatMessage[] /* the stored user msg + final assistant msg */, changed: string[] /* e.g. ["diary","water","weight","activities","products","memory","profile"] */}`
+- `GET /api/chat/messages?limit=50` → `ChatMessage[]` where `ChatMessage = {id, role, text, image_url|null, image_urls: string[], actions: Action[], created_at}`
+- `POST /api/chat` multipart: `text` (may be empty if image), `images?` (repeatable, up to 5 files, jpeg/png/webp ≤ 8 MB each; all go into the same user message as separate image blocks/parts; 422 `too_many_images`; the legacy single `image?` field still works and counts towards the 5), `date` (client's local date), `meal?` → `{messages: ChatMessage[] /* the stored user msg + final assistant msg */, changed: string[] /* e.g. ["diary","water","weight","activities","products","memory","profile"] */}`
 - `DELETE /api/chat/messages` → 204 (clear history)
 - `GET /api/chat/images/{name}` → stored image (owner only)
 - `Action = {type: "food_added"|"food_updated"|"food_deleted"|"water_added"|"weight_logged"|"activity_added"|"product_created"|"memory_saved"|"profile_updated", label, date?, meal?, count?}` — rendered as green confirmation cards ("Вечеря +1 · Показати в щоденнику").

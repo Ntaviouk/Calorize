@@ -50,16 +50,17 @@ def block_to_dict(b) -> dict:
 
 
 def message_dict(m: ChatMessage) -> dict:
-    image = None
+    images: list[str] = []
     if m.role == "user" and isinstance(m.content, list):
         for b in m.content:
             if isinstance(b, dict) and b.get("type") == "image_ref":
-                image = f"/api/chat/images/{b['name']}"
+                images.append(f"/api/chat/images/{b['name']}")
     return {
         "id": m.id,
         "role": m.role,
         "text": m.display_text or "",
-        "image_url": image,
+        "image_url": images[0] if images else None,
+        "image_urls": images,
         "actions": m.actions or [],
         "created_at": core.iso_z(m.created_at),
     }
@@ -140,12 +141,12 @@ def _gave_up_text(user: User) -> str:
 Turn = tuple[list[tuple[str, object]], str | None, HTTPException | None]  # new_rows, final_text, error
 
 
-def _turn_anthropic(client, model, rows, user, image, text, ctx_text, ctx: Ctx) -> Turn:
+def _turn_anthropic(client, model, rows, user, images, text, ctx_text, ctx: Ctx) -> Turn:
     api_content: list[dict] = []
-    if image:
+    for data, media_type, _ in images:
         api_content.append(
-            {"type": "image", "source": {"type": "base64", "media_type": image[1],
-                                         "data": base64.standard_b64encode(image[0]).decode()}}
+            {"type": "image", "source": {"type": "base64", "media_type": media_type,
+                                         "data": base64.standard_b64encode(data).decode()}}
         )
     api_content.append({"type": "text", "text": f"{ctx_text}\n\n{text or '(photo, no caption)'}"})
     messages = anthropic_history(rows) + [{"role": "user", "content": api_content}]
@@ -212,12 +213,12 @@ def _turn_anthropic(client, model, rows, user, image, text, ctx_text, ctx: Ctx) 
 
 
 # ----------------------------------------------------------------- Gemini turn
-def _turn_gemini(client, model, rows, user, image, text, ctx_text, ctx: Ctx) -> Turn:
+def _turn_gemini(client, model, rows, user, images, text, ctx_text, ctx: Ctx) -> Turn:
     from google.genai import types
 
     parts = []
-    if image:
-        parts.append(types.Part.from_bytes(data=image[0], mime_type=image[1]))
+    for data, media_type, _ in images:
+        parts.append(types.Part.from_bytes(data=data, mime_type=media_type))
     parts.append(types.Part.from_text(text=f"{ctx_text}\n\n{text or '(photo, no caption)'}"))
     contents = gemini_history(rows) + [types.Content(role="user", parts=parts)]
     config = gemini.chat_config(SYSTEM_PROMPT)
@@ -273,20 +274,20 @@ def run_chat(
     db: Session,
     user: User,
     text: str,
-    image: tuple[bytes, str, str] | None,  # (data, media_type, ext)
+    images: list[tuple[bytes, str, str]],  # (data, media_type, ext) each
     day: date,
     meal: int | None,
 ) -> dict:
     provider, model, client = providers.active(user)  # 402 no_api_key / no_model
 
     rows = history_rows(db, user)
-    image_name = None
+    image_names: list[str] = []
     stored_user: list[dict] = []
-    if image:
-        data, media_type, ext = image
-        image_name = f"u{user.id}_{uuid.uuid4().hex}.{ext}"
-        (images_dir() / image_name).write_bytes(data)
-        stored_user.append({"type": "image_ref", "name": image_name, "media_type": media_type})
+    for data, media_type, ext in images:
+        name = f"u{user.id}_{uuid.uuid4().hex}.{ext}"
+        (images_dir() / name).write_bytes(data)
+        image_names.append(name)
+        stored_user.append({"type": "image_ref", "name": name, "media_type": media_type})
     stored_user.append({"type": "text", "text": text})
     user_row = ChatMessage(
         user_id=user.id, role="user", provider=provider, content=stored_user, display_text=text, actions=[]
@@ -297,14 +298,14 @@ def run_chat(
     ctx = Ctx(db, user)
     ctx_text = build_context(db, user, day, meal)
     turn = _turn_anthropic if provider == "anthropic" else _turn_gemini
-    new_rows, final_text, error = turn(client, model, rows, user, image, text, ctx_text, ctx)
+    new_rows, final_text, error = turn(client, model, rows, user, images, text, ctx_text, ctx)
 
     if error and not new_rows:
         # nothing happened: drop the user's message (and photo) so history stays clean
         db.execute(delete(ChatMessage).where(ChatMessage.id == user_row.id))
         db.commit()
-        if image_name:
-            (images_dir() / image_name).unlink(missing_ok=True)
+        for name in image_names:
+            (images_dir() / name).unlink(missing_ok=True)
         raise error
 
     assistant_row = None

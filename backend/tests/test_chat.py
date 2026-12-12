@@ -155,6 +155,42 @@ def test_chat_image_and_refusal(client, antonia):
     assert client.post("/api/chat", data={"text": ""}).status_code == 422
 
 
+def test_chat_multiple_images_are_separate_blocks(client, antonia):
+    fake = antonia([Resp("refusal", []), Resp("refusal", [])])
+    png = b"\x89PNG\r\n\x1a\n" + b"\x00" * 16
+    files = [("images", ("a.jpg", JPEG, "image/jpeg")), ("images", ("b.png", png, "image/png")), ("images", ("c.jpg", JPEG, "image/jpeg"))]
+    r = client.post("/api/chat", data={"text": "обід", "date": TODAY}, files=files)
+    assert r.status_code == 200, r.text
+    user_msg = r.json()["messages"][0]
+    assert len(user_msg["image_urls"]) == 3 and user_msg["image_url"] == user_msg["image_urls"][0]
+    sent = fake.requests[0]["messages"][-1]["content"]
+    assert [b["type"] for b in sent] == ["image", "image", "image", "text"]
+    assert [b["source"]["media_type"] for b in sent[:3]] == ["image/jpeg", "image/png", "image/jpeg"]
+    assert client.get(user_msg["image_urls"][1]).content == png
+    # listed history shows all of them, and replay turns each into a note
+    assert len(client.get("/api/chat/messages").json()[0]["image_urls"]) == 3
+    client.post("/api/chat", data={"text": "ще", "date": TODAY})
+    replay = fake.requests[1]["messages"][0]["content"]
+    assert [b["text"] for b in replay[:3]] == ["[photo sent earlier]"] * 3
+    # the legacy single field can be combined with the list
+    antonia([Resp("refusal", [])])
+    r = client.post("/api/chat", data={"text": "x"}, files=[("image", ("a.jpg", JPEG, "image/jpeg")), ("images", ("b.jpg", JPEG, "image/jpeg"))])
+    assert r.status_code == 200 and len(r.json()["messages"][0]["image_urls"]) == 2
+
+
+def test_chat_rejects_more_than_five_images(client, antonia):
+    antonia([Resp("refusal", [])])
+    files = [("images", (f"{i}.jpg", JPEG, "image/jpeg")) for i in range(6)]
+    r = client.post("/api/chat", data={"text": "x", "date": TODAY}, files=files)
+    assert r.status_code == 422 and r.json()["detail"] == "too_many_images"
+    assert client.get("/api/chat/messages").json() == []
+    ok = [("images", (f"{i}.jpg", JPEG, "image/jpeg")) for i in range(5)]
+    antonia([Resp("refusal", [])])
+    assert client.post("/api/chat", data={"text": "x", "date": TODAY}, files=ok).status_code == 200
+    bad = [("images", ("a.jpg", JPEG, "image/jpeg")), ("images", ("g.gif", b"GIF89a....", "image/gif"))]
+    assert client.post("/api/chat", data={"text": "x"}, files=bad).status_code == 415
+
+
 def test_chat_api_errors_map_to_400(client, antonia):
     req = httpx2.Request("POST", "https://api.anthropic.com/v1/messages")
     resp = httpx2.Response(401, request=req, json={"error": {"type": "authentication_error", "message": "invalid x-api-key"}})
