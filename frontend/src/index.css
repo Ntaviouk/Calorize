@@ -1,18 +1,12 @@
 @import 'tailwindcss';
 @import '@fontsource/manrope/cyrillic-400.css';
+@import '@fontsource/manrope/cyrillic-500.css';
 @import '@fontsource/manrope/cyrillic-600.css';
-@import '@fontsource/manrope/cyrillic-700.css';
-@import '@fontsource/manrope/cyrillic-800.css';
 @import '@fontsource/manrope/latin-400.css';
+@import '@fontsource/manrope/latin-500.css';
 @import '@fontsource/manrope/latin-600.css';
-@import '@fontsource/manrope/latin-700.css';
-@import '@fontsource/manrope/latin-800.css';
 @import '@fontsource/cormorant-garamond/cyrillic-500.css';
-@import '@fontsource/cormorant-garamond/cyrillic-600.css';
-@import '@fontsource/cormorant-garamond/cyrillic-700.css';
 @import '@fontsource/cormorant-garamond/latin-500.css';
-@import '@fontsource/cormorant-garamond/latin-600.css';
-@import '@fontsource/cormorant-garamond/latin-700.css';
 @import '@fontsource/jetbrains-mono/cyrillic-500.css';
 @import '@fontsource/jetbrains-mono/latin-500.css';
 
@@ -34,6 +28,7 @@
   --accent-dd: #1d4636;
   --sel: #c9a96b;
   --on-accent: #f3eedd;
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
   --protein: #8fb3d1;
   --fat: #d1b06e;
   --carb: #c99079;
@@ -41,8 +36,6 @@
   --ok: #6fae8a;
   --water: #7fa9c4;
   --plum: #9a86b4;
-  --glow-a: rgba(60, 130, 95, 0.1);
-  --glow-b: rgba(201, 169, 107, 0.06);
   color-scheme: dark;
 }
 :root[data-theme='light'] {
@@ -68,8 +61,6 @@
   --ok: #2f7a55;
   --water: #3e7396;
   --plum: #6f5a92;
-  --glow-a: rgba(31, 92, 67, 0.07);
-  --glow-b: rgba(154, 122, 60, 0.1);
   --logo-a: #b08d45;
   --logo-b: #7a5f28;
   color-scheme: light;
@@ -101,8 +92,10 @@
   --color-ok: var(--ok);
   --color-water: var(--water);
   --color-plum: var(--plum);
-  --radius-card: 22px;
-  --radius-input: 16px;
+  --radius-card: 16px;
+  --radius-input: 12px;
+  --radius-chip: 10px;
+  --default-transition-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 html,
@@ -157,7 +150,7 @@ textarea:focus {
   outline: none;
 }
 .field-focus {
-  transition: box-shadow 0.15s ease;
+  transition: box-shadow 150ms var(--ease-out);
 }
 .field-focus:focus-within,
 .field-focus-self:focus {
@@ -193,40 +186,45 @@ input[type='number'] {
   scrollbar-width: none;
 }
 
+svg.lucide {
+  stroke-width: 1.5;
+}
+.btn-fab svg.lucide {
+  stroke-width: 2;
+}
+
 /* Serif display type: titles, section headings and the big numbers. */
 .font-display {
+  font-weight: 500;
   font-variant-numeric: lining-nums tabular-nums;
   letter-spacing: -0.005em;
 }
 .eyebrow {
-  font-size: 11px;
-  font-weight: 700;
-  letter-spacing: 0.08em;
+  font-size: 12px;
+  font-weight: 500;
   color: var(--muted);
 }
 
 .page-bg {
-  background:
-    radial-gradient(60% 38% at 8% 0%, var(--glow-a), transparent 70%),
-    radial-gradient(55% 34% at 100% 8%, var(--glow-b), transparent 70%);
+  background: var(--bg);
 }
 
-/* Primary action: deep green with a brass hairline. */
+/* Primary action: deep green with a brass hairline (the line that matters). */
 .btn-primary,
 .btn-fab {
-  background: linear-gradient(160deg, var(--accent-d), var(--accent-dd));
+  background: var(--accent-d);
   color: var(--on-accent);
-  font-weight: 700;
-  border: 1px solid rgba(201, 169, 107, 0.25);
+  font-weight: 600;
+  border: 1px solid color-mix(in srgb, var(--sel) 40%, transparent);
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08);
   transition:
-    transform 0.12s,
-    opacity 0.2s,
-    filter 0.2s;
+    transform 150ms var(--ease-out),
+    opacity 200ms var(--ease-out),
+    filter 150ms var(--ease-out);
 }
 .btn-primary {
-  border-radius: 16px;
-  padding: 0 22px;
+  border-radius: var(--radius-input);
+  padding: 0 24px;
   height: 52px;
 }
 .btn-fab {
@@ -250,13 +248,13 @@ input[type='number'] {
 .btn-ghost {
   background: var(--card2);
   border: 1px solid var(--line);
-  font-weight: 700;
-  border-radius: 16px;
+  font-weight: 600;
+  border-radius: var(--radius-input);
   padding: 0 20px;
   height: 52px;
   transition:
-    transform 0.12s,
-    opacity 0.2s;
+    transform 150ms var(--ease-out),
+    opacity 200ms var(--ease-out);
 }
 .btn-ghost:active {
   transform: scale(0.97);
@@ -266,9 +264,9 @@ input[type='number'] {
 }
 .btn-danger {
   background: var(--workout);
-  color: #fbf4ec;
-  font-weight: 700;
-  border-radius: 16px;
+  color: var(--on-accent);
+  font-weight: 600;
+  border-radius: var(--radius-input);
   height: 52px;
 }
 
@@ -277,9 +275,9 @@ input[type='number'] {
   background: var(--card);
   border: 1px solid var(--line);
   transition:
-    border-color 0.15s,
-    background-color 0.15s,
-    transform 0.12s;
+    border-color 150ms var(--ease-out),
+    background-color 150ms var(--ease-out),
+    transform 150ms var(--ease-out);
 }
 .choice:active {
   transform: scale(0.985);
@@ -339,12 +337,12 @@ input[type='number'] {
     transform: scale(1);
   }
 }
-@keyframes shimmer {
-  0% {
-    background-position: -200% 0;
+@keyframes skeleton-fade {
+  from {
+    opacity: 1;
   }
-  100% {
-    background-position: 200% 0;
+  to {
+    opacity: 0.45;
   }
 }
 @keyframes toast-in {
@@ -358,18 +356,17 @@ input[type='number'] {
   }
 }
 .anim-sheet {
-  animation: sheet-up 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+  animation: sheet-up 300ms var(--ease-out);
 }
 .anim-fade {
-  animation: fade-in 0.2s ease-out;
+  animation: fade-in 200ms var(--ease-out);
 }
 .anim-drawer {
-  animation: slide-in-right 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+  animation: slide-in-right 300ms var(--ease-out);
 }
 .skeleton {
-  background: linear-gradient(90deg, var(--card) 25%, var(--card2) 50%, var(--card) 75%);
-  background-size: 200% 100%;
-  animation: shimmer 1.6s infinite;
+  background: var(--card2);
+  animation: skeleton-fade 2s var(--ease-out) infinite alternate;
   border: 1px solid var(--line);
   border-radius: var(--radius-card);
 }
@@ -393,7 +390,7 @@ input[type='number'] {
 /* Desktop (lg+): bottom sheets become centered dialogs, so fade in instead of sliding up. */
 @media (min-width: 1024px) {
   .anim-sheet {
-    animation: fade-in 0.2s ease-out;
+    animation: fade-in 200ms var(--ease-out);
   }
 }
 

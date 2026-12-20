@@ -26,7 +26,7 @@ function Frame({ step, title, sub, children, footer }: { step: number; title: st
             <ProgressBar pct={(step / 4) * 100} height={5} />
           </div>
         </div>
-        <h1 className="font-display px-1 text-[34px] font-semibold leading-[1.1]">{title}</h1>
+        <h1 className="font-display px-1 text-[34px] font-medium leading-[1.1]">{title}</h1>
         <p className="mb-6 mt-2 px-1 text-[14px] leading-snug text-muted">{sub}</p>
         {children}
       </div>
@@ -35,7 +35,7 @@ function Frame({ step, title, sub, children, footer }: { step: number; title: st
           {footer}
           <button
             data-testid="onb-logout"
-            className="mx-auto mt-1 block px-2 py-1.5 text-xs font-semibold text-muted! transition-colors active:text-fg! lg:hover:text-fg!"
+            className="mx-auto mt-1 block px-2 py-1.5 text-xs font-medium text-muted! transition-colors active:text-fg! lg:hover:text-fg!"
             disabled={logout.isPending}
             onClick={() => logout.mutate(undefined, { onSettled: () => closeOverlaysThen(() => navigate('/login')) })}
           >
@@ -108,7 +108,7 @@ export function OnboardingKey() {
     return (
       <Frame step={1} title={t('ai.chooseTitle')} sub={t('ai.chooseSub')} footer={footerBtn(t('ai.continue'), pickProvider, !provider)}>
         <ProviderCards value={provider} onChange={setProvider} />
-        {err && <p role="alert" className="mt-3 px-1 text-sm font-semibold text-workout">{err}</p>}
+        {err && <p role="alert" className="mt-3 px-1 text-sm font-medium text-workout">{err}</p>}
       </Frame>
     )
   if (sub === 1 && provider)
@@ -127,7 +127,7 @@ export function OnboardingKey() {
     <Frame step={1} title={t('ai.modelTitle')} sub={t('ai.modelSub')} footer={footerBtn(t('ai.continue'), submitModel, !model)}>
       {back(saved?.has_key ? 0 : 1)}
       {provider && <ModelPicker provider={provider} value={model} onSelect={setModel} />}
-      {err && <p role="alert" className="mt-3 px-1 text-sm font-semibold text-workout">{err}</p>}
+      {err && <p role="alert" className="mt-3 px-1 text-sm font-medium text-workout">{err}</p>}
     </Frame>
   )
 }

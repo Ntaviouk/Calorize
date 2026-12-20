@@ -57,13 +57,13 @@ export default function DiaryPage() {
       {diary.isLoading && (
         <div className="space-y-3">
           <Skeleton className="h-[114px]" />
-          <Skeleton className="h-[68.5px]" />
-          <Skeleton className="h-[68.5px]" />
-          <Skeleton className="h-[68.5px]" />
+          <Skeleton className="h-[68px]" />
+          <Skeleton className="h-[68px]" />
+          <Skeleton className="h-[68px]" />
         </div>
       )}
       {diary.isError && (
-        <div className="rounded-3xl bg-card p-6 text-center">
+        <div className="rounded-card bg-card p-6 text-center">
           <p className="mb-4 text-muted">{diary.error instanceof ApiError ? diary.error.detail : t('common.offline')}</p>
           <button className="btn-primary" onClick={() => void diary.refetch()}>
             {t('common.retry')}

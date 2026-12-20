@@ -14,20 +14,20 @@ function Row({ p, onPick, onEdit, onDelete }: { p: Product; onPick: () => void; 
   return (
     <li data-testid="product-row" className="flex items-center gap-2 py-3">
       <button className="min-w-0 flex-1 text-left" onClick={onPick}>
-        <span data-testid="product-row-title" className="block truncate text-[14px] font-semibold">{p.title}</span>
-        <span className="mt-0.5 block truncate text-[11.5px] text-muted">
+        <span data-testid="product-row-title" className="block truncate text-[14px] font-medium">{p.title}</span>
+        <span className="mt-0.5 block truncate text-xs text-muted">
           {p.brand ? p.brand + ' · ' : ''}
           {Math.round(p.per100.calories)} {t('common.kcal')} · Б {fmtNum(p.per100.proteins)} · Ж {fmtNum(p.per100.fats)} · В {fmtNum(p.per100.carbohydrates)} {t('diary.per100')}
         </span>
       </button>
       {onEdit && (
         <button data-testid="product-edit" aria-label={t('common.edit')} className="p-2 text-muted transition-colors active:text-sel" onClick={onEdit}>
-          <Pencil size={14} />
+          <Pencil size={18} />
         </button>
       )}
       {onDelete && (
         <button data-testid="product-delete" aria-label={t('common.delete')} className="p-2 text-muted transition-colors active:text-workout" onClick={onDelete}>
-          <Trash2 size={14} />
+          <Trash2 size={18} />
         </button>
       )}
     </li>
@@ -56,12 +56,12 @@ export default function ProductsPage() {
       <div className="flex items-center justify-between">
         <PageTitle>{t('products.title')}</PageTitle>
         <button data-testid="products-add" aria-label={t('product.create')} className="btn-fab mb-6 !h-11 !w-11 !rounded-input" onClick={() => setForm({ p: null })}>
-          <Plus size={19} />
+          <Plus size={18} />
         </button>
       </div>
-      <label className="field-focus mb-5 flex h-[46px] items-center gap-3 rounded-input border border-line bg-card px-4">
-        <Search size={17} className="text-muted" />
-        <input data-testid="products-search" value={q} onChange={(e) => setQ(e.target.value)} placeholder={t('products.search')} aria-label={t('products.search')} className="min-w-0 flex-1 bg-transparent text-[13.5px] outline-none" />
+      <label className="field-focus mb-5 flex h-12 items-center gap-3 rounded-input border border-line bg-card px-4">
+        <Search size={18} className="text-muted" />
+        <input data-testid="products-search" value={q} onChange={(e) => setQ(e.target.value)} placeholder={t('products.search')} aria-label={t('products.search')} className="min-w-0 flex-1 bg-transparent text-sm outline-none" />
         {search.isFetching && <Spinner size={13} />}
       </label>
       {dq ? (
@@ -77,7 +77,7 @@ export default function ProductsPage() {
           {mine.isLoading && <Skeleton className="h-32" />}
           {mine.data?.length === 0 && (
             <div data-testid="products-empty" className="rounded-card border border-dashed border-line2 px-6 py-10 text-center">
-              <Box size={26} className="mx-auto mb-3 text-sel" strokeWidth={1.5} />
+              <Box size={26} className="mx-auto mb-3 text-muted" strokeWidth={1.5} />
               <p className="text-[14px] leading-snug text-muted">{t('products.emptyMine')}</p>
             </div>
           )}

@@ -67,18 +67,18 @@ export default function PeptidesPage() {
       {list.isLoading && <Skeleton className="h-24" />}
       {list.data?.length === 0 && (
         <div className="rounded-card border border-dashed border-line2 px-6 py-10 text-center">
-          <FlaskConical size={26} className="mx-auto mb-3 text-sel" strokeWidth={1.5} />
+          <FlaskConical size={26} className="mx-auto mb-3 text-muted" strokeWidth={1.5} />
           <p className="text-[14px] leading-snug text-muted">{t('peptides.empty')}</p>
         </div>
       )}
       <ul className="space-y-3">
         {list.data?.map((p) => (
           <li key={p.id} className="flex items-center gap-4 rounded-card border border-line bg-card p-4">
-            <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full border border-sel/30 bg-field text-sel">
+            <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full border border-line bg-field text-muted">
               <FlaskConical size={18} />
             </span>
             <span className="min-w-0 flex-1">
-              <span className="block truncate text-[15px] font-bold">
+              <span className="block truncate text-[15px] font-medium">
                 {p.drug}
                 {p.dose_mg != null && <span className="ml-2 text-accent">{p.dose_mg} {t('common.mg')}</span>}
               </span>
@@ -92,7 +92,7 @@ export default function PeptidesPage() {
                 if (await fb.confirm(t('peptides.deleteConfirm'), { danger: true, okLabel: t('common.delete') })) del.mutate(p.id, { onError: fb.error })
               }}
             >
-              <Trash2 size={14} />
+              <Trash2 size={18} />
             </button>
           </li>
         ))}

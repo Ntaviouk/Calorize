@@ -90,8 +90,8 @@ function GoogleButton() {
         {t('common.or')}
         <span className="h-px flex-1 bg-line" />
       </div>
-      <div ref={box} data-testid="google-signin" className="group relative h-[52px] w-full overflow-hidden rounded-[16px] focus-within:outline focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-sel">
-        <div aria-hidden="true" className="pointer-events-none flex h-full w-full items-center justify-center gap-3 rounded-[16px] border border-line bg-card text-[14px] font-bold text-fg transition-[background-color,transform] group-hover:bg-card2 group-active:scale-[0.99]">
+      <div ref={box} data-testid="google-signin" className="group relative h-13 w-full overflow-hidden rounded-input focus-within:outline focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-sel">
+        <div aria-hidden="true" className="pointer-events-none flex h-full w-full items-center justify-center gap-3 rounded-input border border-line bg-card text-[14px] font-medium text-fg transition-[background-color,transform] group-hover:bg-card2 group-active:scale-[0.99]">
           <GoogleLogo />
           {t('auth.google')}
         </div>
@@ -114,21 +114,23 @@ function AuthFrame({ title, sub, children, footer }: { title: string; sub: strin
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-2.5">
             <Logo size={38} />
-            <span className="font-display text-[26px] font-semibold leading-none">Calorize</span>
+            <span className="font-display text-[26px] font-medium leading-none">Calorize</span>
           </div>
-          <div className="flex rounded-full border border-line bg-card p-1 text-[13px] font-bold" role="group" aria-label="Language">
+          <div className="flex rounded-chip border border-line bg-card p-1 text-[13px] font-medium" role="group" aria-label="Language">
             {(['uk', 'en'] as const).map((l) => (
-              <button key={l} data-testid={`lang-${l}`} aria-pressed={i18n.language === l} onClick={() => setLocale(l)} className={`rounded-full px-3 py-1.5 transition-colors ${i18n.language === l ? 'bg-card2 text-sel shadow-[inset_0_0_0_1px_var(--line-strong)]' : 'text-muted'}`}>
+              <button key={l} data-testid={`lang-${l}`} aria-pressed={i18n.language === l} onClick={() => setLocale(l)} className={`rounded-md px-3 py-1.5 transition-colors ${i18n.language === l ? 'bg-card2 text-fg shadow-[inset_0_0_0_1px_var(--line-strong)]' : 'text-muted'}`}>
                 {l.toUpperCase()}
               </button>
             ))}
           </div>
         </div>
-        <h1 className="font-display mt-14 text-[40px] font-semibold leading-[1.05]">{title}</h1>
+        <div className="my-auto py-10">
+        <h1 className="font-display text-[40px] font-medium leading-[1.05]">{title}</h1>
         <p className="mb-8 mt-3 text-[14px] leading-snug text-muted">{sub}</p>
         {children}
         <p className="mt-8 text-center text-[14px] text-muted">{footer}</p>
-        <p className="mt-4 text-center text-[12px]">
+        </div>
+        <p className="text-center text-[12px]">
           <Link to="/privacy" data-testid="privacy-link" className="text-muted underline-offset-2 active:text-fg lg:hover:text-fg lg:hover:underline">
             {t('privacy.link')}
           </Link>
@@ -163,7 +165,7 @@ export default function LoginPage() {
       footer={
         <>
           {t('auth.noAccount')}{' '}
-          <Link to="/register" data-testid="auth-switch" className="font-bold text-accent">
+          <Link to="/register" data-testid="auth-switch" className="font-medium text-accent">
             {t('auth.register')}
           </Link>
         </>
@@ -177,7 +179,7 @@ export default function LoginPage() {
           <TextInput data-testid="auth-password" type="password" autoComplete="current-password" required value={password} onChange={(e) => setPassword(e.target.value)} />
         </Field>
         {err && (
-          <p className="px-1 text-sm font-semibold text-workout" role="alert">
+          <p className="px-1 text-sm font-medium text-workout" role="alert">
             {err}
           </p>
         )}
@@ -218,7 +220,7 @@ export function RegisterPage() {
       footer={
         <>
           {t('auth.haveAccount')}{' '}
-          <Link to="/login" data-testid="auth-switch" className="font-bold text-accent">
+          <Link to="/login" data-testid="auth-switch" className="font-medium text-accent">
             {t('auth.login')}
           </Link>
         </>
@@ -235,7 +237,7 @@ export function RegisterPage() {
           <TextInput data-testid="auth-password" type="password" autoComplete="new-password" required minLength={8} value={password} onChange={(e) => setPassword(e.target.value)} />
         </Field>
         {err && (
-          <p className="px-1 text-sm font-semibold text-workout" role="alert">
+          <p className="px-1 text-sm font-medium text-workout" role="alert">
             {err}
           </p>
         )}

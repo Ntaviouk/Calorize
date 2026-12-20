@@ -81,7 +81,7 @@ export function ScannerHost({ date }: Props) {
       {scannerOpen && missing && (
         <div className="anim-fade fixed inset-0 z-[90] flex items-end justify-center bg-overlay p-4 lg:items-center">
           <div data-testid="scan-missing" className="anim-sheet mb-4 w-full max-w-[460px] lg:mb-0 rounded-card border border-line2 bg-card p-6">
-            <p className="font-display mb-1 text-[24px] font-semibold leading-tight">{t('scan.notFound', { code: missing })}</p>
+            <p className="font-display mb-1 text-[24px] font-medium leading-tight">{t('scan.notFound', { code: missing })}</p>
             {hint?.title && <p className="mb-5 text-muted">{[hint.title, hint.brand].filter(Boolean).join(' · ')}</p>}
             {!hint?.title && <div className="mb-4" />}
             {fromPhoto.isPending ? (
@@ -245,20 +245,20 @@ function Scanner({ onCode, onPhoto, onClose, busy, status }: { onCode: (c: strin
         )}
       </div>
       <div className="absolute left-1/2 top-1/2 h-[220px] w-[min(86vw,420px)] -translate-x-1/2 -translate-y-1/2">
-        <div className="absolute inset-0 rounded-[22px] border border-white/40" />
+        <div className="absolute inset-0 rounded-card border border-white/40" />
         {[
-          'left-0 top-0 rounded-tl-[22px] border-l-[3px] border-t-[3px]',
-          'right-0 top-0 rounded-tr-[22px] border-r-[3px] border-t-[3px]',
-          'bottom-0 left-0 rounded-bl-[22px] border-b-[3px] border-l-[3px]',
-          'bottom-0 right-0 rounded-br-[22px] border-b-[3px] border-r-[3px]',
+          'left-0 top-0 rounded-tl-card border-l-[3px] border-t-[3px]',
+          'right-0 top-0 rounded-tr-card border-r-[3px] border-t-[3px]',
+          'bottom-0 left-0 rounded-bl-card border-b-[3px] border-l-[3px]',
+          'bottom-0 right-0 rounded-br-card border-b-[3px] border-r-[3px]',
         ].map((c) => (
           <span key={c} className={`absolute h-[30px] w-[30px] border-sel ${c}`} />
         ))}
         <span className="absolute left-3 right-3 h-[2px] rounded-full bg-sel/80" style={{ animation: 'scan 2.4s ease-in-out infinite' }} />
         {busy && (
-          <div data-testid="scanner-busy" className="absolute inset-0 flex flex-col items-center justify-center gap-3 rounded-[22px] bg-black/55" role="status" aria-live="polite">
+          <div data-testid="scanner-busy" className="absolute inset-0 flex flex-col items-center justify-center gap-3 rounded-card bg-black/55" role="status" aria-live="polite">
             <Spinner size={30} />
-            {status && <p className="px-4 text-center text-[16px] font-semibold">{status}</p>}
+            {status && <p className="px-4 text-center text-[16px] font-medium">{status}</p>}
           </div>
         )}
       </div>

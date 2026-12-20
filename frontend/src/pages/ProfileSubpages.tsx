@@ -29,14 +29,14 @@ export function MemoryPage() {
         {mem.data?.map((f) => (
           <li key={f.id} data-testid="memory-item" className="flex items-start gap-4 rounded-card border border-line bg-card p-4">
             <span className="mt-0.5 flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-plum/15 text-plum">
-              <Lightbulb size={16} />
+              <Lightbulb size={18} />
             </span>
             <span className="min-w-0 flex-1">
               <span className="block text-[14px] leading-snug">{f.fact}</span>
-              <span className="mt-1 block text-[11px] text-muted">{fmtDate(f.created_at, i18n.language)}</span>
+              <span className="mt-1 block text-xs text-muted">{fmtDate(f.created_at, i18n.language)}</span>
             </span>
             <button aria-label={t('common.delete')} className="p-2 text-muted" onClick={() => del.mutate(f.id, { onError: fb.error })}>
-              <Trash2 size={14} />
+              <Trash2 size={18} />
             </button>
           </li>
         ))}
@@ -117,8 +117,8 @@ export function NotificationsPage() {
             <Bell size={18} />
           </span>
           <div className="flex-1">
-            <p className="text-[14.5px] font-bold">{t('notif.water')}</p>
-            <p className="text-[11.5px] text-muted">{t('notif.waterSub')}</p>
+            <p className="text-[15px] font-medium">{t('notif.water')}</p>
+            <p className="text-xs text-muted">{t('notif.waterSub')}</p>
           </div>
           <Toggle
             label={t('notif.water')}
@@ -175,7 +175,7 @@ export function NotificationsPage() {
             </button>
           ) : (
             <>
-              <p className="px-1 text-sm font-semibold text-ok">{t('notif.subscribed')}</p>
+              <p className="px-1 text-sm font-medium text-ok">{t('notif.subscribed')}</p>
               <button className="btn-ghost w-full" onClick={() => api.post('/notifications/test').then(() => fb.ok(t('notif.testSent')), fb.error)}>
                 {t('notif.test')}
               </button>
@@ -205,29 +205,29 @@ function ProviderCard({ provider }: { provider: AiProvider }) {
   const info = m?.providers[provider]
   const isActive = m?.ai_provider === provider
   return (
-    <Card data-testid={`provider-card-${provider}`} className={`mb-4 p-5 ${isActive ? '!border-sel' : ''}`}>
+    <Card data-testid={`provider-card-${provider}`} className={`mb-4 p-5 ${isActive ? '!border-accent' : ''}`}>
       <div className="flex items-center gap-2">
-        <p className="flex-1 font-bold">{providerName(t, provider)}</p>
-        {isActive && <span className="rounded-full border border-accent/40 px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-[0.06em] text-accent">{t('ai.active')}</span>}
+        <p className="flex-1 font-medium">{providerName(t, provider)}</p>
+        {isActive && <span className="text-xs font-medium text-accent">{t('ai.active')}</span>}
       </div>
       <p className="mt-1 font-mono text-[13px] text-muted">{info?.has_key ? info.hint : t('ai.keyNone')}</p>
       <div className="mt-3 flex flex-wrap gap-x-5 gap-y-2">
         {info?.has_key && !isActive && (
           <button
             data-testid={`provider-use-${provider}`}
-            className="font-bold text-accent"
+            className="font-medium text-accent"
             disabled={patch.isPending}
             onClick={() => patch.mutate({ ai_provider: provider }, { onSuccess: () => fb.ok(t('ai.switched')), onError: fb.error })}
           >
             {t('ai.use')}
           </button>
         )}
-        <button data-testid={`provider-key-toggle-${provider}`} className="font-bold text-accent" onClick={() => { setOpen((v) => !v); setErr('') }}>
+        <button data-testid={`provider-key-toggle-${provider}`} className="font-semibold text-accent" onClick={() => { setOpen((v) => !v); setErr('') }}>
           {info?.has_key ? t('key.replace') : t('key.addKey')}
         </button>
         {info?.has_key && (
           <button
-            className="font-semibold text-workout"
+            className="font-medium text-workout"
             onClick={async () => {
               if (await fb.confirm(t('key.removeConfirm'), { danger: true, okLabel: t('common.delete') })) delKey.mutate(provider, { onError: fb.error })
             }}
@@ -271,11 +271,11 @@ export function ApiKeyPage() {
     <div>
       <PageTitle>{t('ai.title')}</PageTitle>
       <Card className="mb-5 p-5">
-        <p className="eyebrow">{t('ai.activeProvider').toUpperCase()}</p>
-        <p data-testid="ai-active-provider" className="mt-1 text-[16px] font-bold">{active ? providerName(t, active) : t('ai.notChosen')}</p>
-        <p className="eyebrow mt-4">{t('ai.activeModel').toUpperCase()}</p>
-        <p data-testid="ai-active-model" className="mt-1 font-mono text-[13.5px]">{active && m?.ai_model ? m.ai_model : t('ai.notChosen')}</p>
-        {active && !m?.ai_model && <p className="mt-3 text-[12px] font-semibold text-workout">{t('ai.needModel')}</p>}
+        <p className="eyebrow">{t('ai.activeProvider')}</p>
+        <p data-testid="ai-active-provider" className="mt-1 text-[16px] font-medium">{active ? providerName(t, active) : t('ai.notChosen')}</p>
+        <p className="eyebrow mt-4">{t('ai.activeModel')}</p>
+        <p data-testid="ai-active-model" className="mt-1 font-mono text-sm">{active && m?.ai_model ? m.ai_model : t('ai.notChosen')}</p>
+        {active && !m?.ai_model && <p className="mt-3 text-[12px] font-medium text-workout">{t('ai.needModel')}</p>}
       </Card>
       <SectionHead title={t('ai.providers')} />
       {AI_PROVIDERS.map((p) => (
@@ -339,8 +339,8 @@ export function DataActions() {
   }
   return (
     <>
-      <Row testId="profile-export" icon={busy === 'export' ? <Spinner /> : <Download size={21} />} tint="var(--accent)" label={t('profile.export')} onClick={doExport} />
-      <Row testId="profile-import" icon={busy === 'import' ? <Spinner /> : <Upload size={21} />} tint="var(--water)" label={t('profile.import')} onClick={() => file.current?.click()} />
+      <Row testId="profile-export" icon={busy === 'export' ? <Spinner /> : <Download size={18} />} label={t('profile.export')} onClick={doExport} />
+      <Row testId="profile-import" icon={busy === 'import' ? <Spinner /> : <Upload size={18} />} label={t('profile.import')} onClick={() => file.current?.click()} />
       <input
         data-testid="profile-import-input"
         ref={file}
@@ -355,16 +355,16 @@ export function DataActions() {
       />
       <Row
         testId="profile-logout"
-        icon={<LogOut size={21} />}
-        tint="var(--muted)"
+        icon={<LogOut size={18} />}
+       
         label={t('profile.logout')}
         onClick={() => logout.mutate(undefined, { onSettled: () => navigate('/login') })}
       />
       <Row
         testId="profile-delete"
         danger
-        icon={<Trash2 size={21} />}
-        tint="var(--workout)"
+        icon={<Trash2 size={18} />}
+       
         label={t('profile.deleteAccount')}
         onClick={async () => {
           if (!(await fb.confirm(t('profile.deleteConfirm1'), { danger: true, okLabel: t('common.delete') }))) return

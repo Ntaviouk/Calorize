@@ -31,20 +31,20 @@ export default function ProfilePage() {
       <PageTitle>{t('profile.title')}</PageTitle>
       <div className="overflow-hidden rounded-card border border-line bg-card">
         <div className="flex items-center gap-5 p-5">
-          <div className="font-display flex h-[60px] w-[60px] shrink-0 items-center justify-center rounded-[20px] border border-sel/30 text-[26px] font-semibold text-sel" style={{ background: 'linear-gradient(160deg, var(--accent-d), var(--accent-dd))', color: '#e3cb93' }} aria-hidden>
+          <div className="font-display flex h-15 w-15 shrink-0 items-center justify-center rounded-full text-[26px] font-medium" style={{ background: 'var(--accent-d)', color: 'var(--on-accent)' }} aria-hidden>
             {initials}
           </div>
           <div className="min-w-0 flex-1">
-            <p data-testid="profile-name" className="truncate text-[17px] font-bold">{m?.name}</p>
+            <p data-testid="profile-name" className="truncate text-[17px] font-medium">{m?.name}</p>
             <p data-testid="profile-email" className="truncate text-[13px] text-muted">{m?.email}</p>
           </div>
           <button data-testid="profile-info-toggle" aria-expanded={open} aria-label={t('profile.info')} onClick={() => setOpen(!open)} className="flex h-12 w-12 shrink-0 items-center justify-center rounded-input border border-line bg-card2 transition-transform active:scale-95">
-            <ChevronDown size={19} className={`transition-transform ${open ? 'rotate-180' : ''}`} />
+            <ChevronDown size={18} className={`transition-transform ${open ? 'rotate-180' : ''}`} />
           </button>
         </div>
         {open && m && (
           <div className="anim-fade border-t border-line bg-card px-6 pb-7 pt-5">
-            <h3 className="font-display text-[24px] font-semibold leading-tight">{t('profile.info')}</h3>
+            <h3 className="font-display text-[24px] font-medium leading-tight">{t('profile.info')}</h3>
             <p className="mb-6 mt-2 text-[13px] leading-snug text-muted">{t('profile.infoSub')}</p>
             <div className="space-y-5">
               <Field label={t('profile.name')}>
@@ -68,23 +68,23 @@ export default function ProfilePage() {
       </div>
 
       <Group title={t('profile.personal')}>
-        <Row testId="profile-goals" icon={<User size={21} />} tint="var(--accent)" label={t('profile.goals')} onClick={() => navigate('/profile/goals')} />
-        <Row testId="profile-memory" icon={<Lightbulb size={21} />} tint="var(--plum)" label={t('profile.memory')} onClick={() => navigate('/profile/memory')} />
-        <Row testId="profile-notifications" icon={<Bell size={21} />} tint="var(--workout)" label={t('profile.notifications')} onClick={() => navigate('/profile/notifications')} />
+        <Row testId="profile-goals" icon={<User size={18} />} label={t('profile.goals')} onClick={() => navigate('/profile/goals')} />
+        <Row testId="profile-memory" icon={<Lightbulb size={18} />} label={t('profile.memory')} onClick={() => navigate('/profile/memory')} />
+        <Row testId="profile-notifications" icon={<Bell size={18} />} label={t('profile.notifications')} onClick={() => navigate('/profile/notifications')} />
         <Row
           testId="profile-apikey"
-          icon={<Key size={21} />}
-          tint="var(--ok)"
+          icon={<Key size={18} />}
+         
           label={t('profile.apiKey')}
-          right={<span className="max-w-[84px] truncate font-mono text-[11px] text-muted">{m?.has_api_key ? m.api_key_hint : ''}</span>}
+          right={<span className="max-w-[84px] truncate font-mono text-xs text-muted">{m?.has_api_key ? m.api_key_hint : ''}</span>}
           onClick={() => navigate('/profile/api-key')}
         />
         <Row
           testId="profile-language"
-          icon={<Globe size={21} />}
-          tint="var(--water)"
+          icon={<Globe size={18} />}
+         
           label={t('profile.language')}
-          right={<span className="rounded-full border border-line bg-card2 px-3.5 py-1.5 text-[13px] font-bold text-muted">{i18n.language.toUpperCase()}</span>}
+          right={<span className="text-[13px] font-medium text-muted">{i18n.language.toUpperCase()}</span>}
           onClick={() => changeLocale(i18n.language === 'uk' ? 'en' : 'uk')}
         />
       </Group>

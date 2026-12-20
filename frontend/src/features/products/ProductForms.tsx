@@ -51,7 +51,7 @@ export function ProductSheet({ product, date, meal, onClose, onAdded }: { produc
           ['В', n.carbohydrates, 'text-carb'],
         ].map(([l, v, c], i) => (
           <div key={l as string} className="rounded-input border border-line bg-field py-3">
-            <div data-testid={`sheet-tile-${i}`} className={`font-display text-[26px] font-semibold leading-none ${c}`}>{Math.round(v as number)}</div>
+            <div data-testid={`sheet-tile-${i}`} className={`font-display text-[26px] font-medium leading-none ${c}`}>{Math.round(v as number)}</div>
             <div className="mt-1.5 text-[12px] text-muted">{l}</div>
           </div>
         ))}
@@ -67,7 +67,7 @@ export function ProductSheet({ product, date, meal, onClose, onAdded }: { produc
           const Icon = MEAL_ICONS[k]
           return (
             <button key={k} data-testid={`sheet-meal-${k}`} role="radio" aria-checked={m === k} onClick={() => setM(k)} className={`flex flex-col items-center gap-1.5 rounded-input border py-3 text-xs font-semibold transition-colors ${m === k ? 'border-sel bg-card2 text-fg' : 'border-line bg-field text-muted'}`}>
-              <Icon size={16} className={m === k ? 'text-sel' : ''} />
+              <Icon size={18} className={m === k ? 'text-fg' : ''} />
               {t(MEAL_KEYS[k])}
             </button>
           )
@@ -179,7 +179,7 @@ export function ProductFormModal({ open, onClose, initial, barcode, prefill, onS
           <TextInput data-testid="pf-portion" inputMode="decimal" value={f.default_portion_g} onChange={(e) => set('default_portion_g', e.target.value)} />
         </Field>
         <div className="flex items-center justify-between px-1">
-          <span className="font-semibold">{t('product.isDrink')}</span>
+          <span className="font-medium">{t('product.isDrink')}</span>
           <Toggle checked={drink} onChange={setDrink} label={t('product.isDrink')} />
         </div>
         <button data-testid="pf-save" className="btn-primary flex w-full items-center justify-center gap-2" disabled={busy} onClick={submit}>

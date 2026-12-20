@@ -12,7 +12,7 @@ import { useDragToClose } from '../../lib/dragToClose'
 
 export function AntoniaAvatar({ size = 40 }: { size?: number }) {
   return (
-    <div className="font-display flex shrink-0 items-center justify-center rounded-full border border-sel/30 font-semibold text-sel" style={{ width: size, height: size, fontSize: size * 0.46, background: 'linear-gradient(160deg, var(--accent-d), var(--accent-dd))', color: '#e3cb93' }} aria-hidden>
+    <div className="font-display flex shrink-0 items-center justify-center rounded-full font-medium" style={{ width: size, height: size, fontSize: size * 0.46, background: 'var(--accent-d)', color: 'var(--on-accent)' }} aria-hidden>
       AN
     </div>
   )
@@ -30,15 +30,15 @@ function ActionCard({ a, onNavigate }: { a: ChatAction; onNavigate: () => void }
         <Check size={18} strokeWidth={2.6} />
       </span>
       <span className="min-w-0 flex-1 text-left">
-        <span className="block truncate text-[13.5px] font-bold">
+        <span className="block truncate text-sm font-medium">
           {title}
         </span>
         {canShow && <span className="block text-[12px] text-muted">{t('chat.showInDiary')}</span>}
       </span>
-      {canShow && <ChevronRight size={16} className="text-muted" />}
+      {canShow && <ChevronRight size={18} className="text-muted" />}
     </>
   )
-  const cls = 'flex w-full items-center gap-3.5 rounded-card border border-ok/30 bg-accent-dd/40 px-4 py-3 transition-colors active:bg-accent-dd/60'
+  const cls = 'flex w-full items-center gap-4 rounded-card border border-ok/30 bg-accent-dd/40 px-4 py-3 transition-colors active:bg-accent-dd/60'
   if (!canShow) return <div data-testid="chat-action" data-action-type={a.type} className={cls}>{body}</div>
   return (
     <button
@@ -62,7 +62,7 @@ const Bubble = memo(function Bubble({ m, onNavigate }: { m: ChatMessage; onNavig
   if (m.role === 'user') {
     return (
       <div className="flex justify-end">
-        <div data-testid="chat-user-msg" className="max-w-[82%] rounded-card rounded-br-md border border-line bg-card2 p-2">
+        <div data-testid="chat-user-msg" className="max-w-[82%] rounded-card rounded-br-[4px] border border-line bg-card2 p-2">
           {m.image_urls.length > 0 && (
             <div data-testid="chat-user-images" className={m.image_urls.length > 1 ? 'mb-1 grid grid-cols-2 gap-1' : 'mb-1'}>
               {m.image_urls.map((u, i) => (
@@ -79,7 +79,7 @@ const Bubble = memo(function Bubble({ m, onNavigate }: { m: ChatMessage; onNavig
     <div className="flex items-end gap-3">
       <AntoniaAvatar size={29} />
       <div data-testid="chat-assistant-msg" className="min-w-0 max-w-[85%] space-y-3">
-        {m.text && <div className="whitespace-pre-wrap rounded-card rounded-bl-md border border-line bg-field px-5 py-4 text-[14px] leading-relaxed">{m.text}</div>}
+        {m.text && <div className="whitespace-pre-wrap rounded-card rounded-bl-[4px] border border-line bg-field px-5 py-4 text-[14px] leading-relaxed">{m.text}</div>}
         {m.actions?.map((a, i) => (
           <ActionCard key={i} a={a} onNavigate={onNavigate} />
         ))}
@@ -92,7 +92,7 @@ function Typing() {
   return (
     <div data-testid="chat-typing" className="flex items-end gap-3" aria-live="polite">
       <AntoniaAvatar size={29} />
-      <div className="flex gap-1.5 rounded-card rounded-bl-md border border-line bg-field px-5 py-5">
+      <div className="flex gap-1.5 rounded-card rounded-bl-[4px] border border-line bg-field px-5 py-5">
         {[0, 1, 2].map((i) => (
           <span key={i} className="h-2.5 w-2.5 rounded-full bg-muted" style={{ animation: `dot 1.2s ${i * 0.2}s infinite` }} />
         ))}
@@ -132,7 +132,7 @@ export function ChatList({ onNavigate, scrollRef }: { onNavigate: () => void; sc
       {msgs.length === 0 && !pending && (
         <div className="flex items-end gap-3">
           <AntoniaAvatar size={29} />
-          <div className="rounded-card rounded-bl-md border border-line bg-field px-5 py-4 text-[14px] leading-relaxed">{t('chat.empty')}</div>
+          <div className="rounded-card rounded-bl-[4px] border border-line bg-field px-5 py-4 text-[14px] leading-relaxed">{t('chat.empty')}</div>
         </div>
       )}
       {msgs.map((m) => (
@@ -179,14 +179,14 @@ function AntoniaSheetView({ onClose }: { onClose: () => void }) {
   return (
     <div data-testid="antonia-sheet" className="fixed inset-0 z-[50] flex items-end justify-center lg:pb-3 lg:pl-64" role="dialog" aria-modal="true" aria-label="Antonia AI">
       <div ref={overlayRef} className="anim-fade absolute inset-0 bg-overlay" onClick={onClose} />
-      <div ref={sheetRef} className="anim-sheet relative flex w-full max-w-[365px] flex-col rounded-t-[28px] border border-b-0 border-line bg-card lg:h-[min(780px,calc(100dvh-24px))]! lg:max-w-[816px] lg:rounded-[28px] lg:border-b" style={{ height: 'calc(100dvh - env(safe-area-inset-top) - 64px)' }}>
+      <div ref={sheetRef} className="anim-sheet relative flex w-full max-w-[365px] flex-col rounded-t-[20px] border border-b-0 border-line bg-card lg:h-[min(780px,calc(100dvh-24px))]! lg:max-w-[816px] lg:rounded-input lg:border-b" style={{ height: 'calc(100dvh - env(safe-area-inset-top) - 64px)' }}>
         <div data-testid="antonia-handle" className="shrink-0 touch-none select-none" {...handleProps}>
           <div className="flex justify-center py-3">
             <div className="h-1 w-10 rounded-full bg-fg/20" />
           </div>
           <div className="flex items-center gap-2 px-5 pb-3">
             <AntoniaAvatar size={42} />
-            <h2 className="font-display flex-1 text-[24px] font-semibold leading-tight">{t('chat.title')}</h2>
+            <h2 className="font-display flex-1 text-[24px] font-medium leading-tight">{t('chat.title')}</h2>
             <ClearButton />
             <button data-testid="antonia-expand" aria-label={t('chat.expand')} onClick={() => closeOverlaysThen(() => navigate('/chat'))} className="flex h-10 w-10 items-center justify-center rounded-full text-muted transition-colors active:text-fg">
               <Maximize2 size={18} />

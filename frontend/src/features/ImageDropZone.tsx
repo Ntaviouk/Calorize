@@ -55,9 +55,9 @@ export function ImageDropZone({ enabled }: { enabled: boolean }) {
   if (!over || !enabled) return null
   return (
     <div data-testid="drop-zone" className="anim-fade pointer-events-none fixed inset-0 z-[60] flex items-center justify-center bg-overlay p-4" aria-hidden>
-      <div className="flex h-full max-h-[420px] w-full max-w-[640px] flex-col items-center justify-center gap-3 rounded-card border-2 border-dashed border-sel bg-card/90 text-sel">
+      <div className="flex h-full max-h-[420px] w-full max-w-[640px] flex-col items-center justify-center gap-3 rounded-card border-2 border-dashed border-accent bg-card/90 text-accent">
         <ImagePlus size={40} strokeWidth={1.6} />
-        <p className="font-display text-[24px] font-semibold">{t('composer.dropHere')}</p>
+        <p className="font-display text-[24px] font-medium">{t('composer.dropHere')}</p>
       </div>
     </div>
   )

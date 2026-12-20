@@ -66,9 +66,9 @@ export function GoalTiles({ autosave }: { autosave: (p: Partial<Profile>, d?: nu
               setLocal(key)
               autosave({ goal: key, is_maintaining: key === 'maintain', is_recomposing: key === 'muscle' }, 0)
             }}
-            className="choice flex h-[96px] flex-col items-center justify-center gap-3 rounded-card px-1 text-center text-[13px] font-bold leading-tight"
+            className="choice flex h-[96px] flex-col items-center justify-center gap-3 rounded-card px-1 text-center text-[13px] font-medium leading-tight"
           >
-            <Icon size={22} className={on ? 'text-sel' : 'text-muted'} />
+            <Icon size={18} className={on ? 'text-fg' : 'text-muted'} />
             {t(label)}
           </button>
         )
@@ -97,7 +97,7 @@ export function WeightSteppers({ autosave }: { autosave: (p: Partial<Profile>, d
         <Stepper testId="target-weight" label={t('goals.target')} value={tgtKg != null ? u.w(tgtKg) : null} unit={u.wLabel} step={0.5} min={20} max={400} onChange={(v) => setTgt(u.toKg(v))} onCommit={(v) => autosave({ target_kg: u.toKg(v) })} />
       </Card>
       {diff != null && (
-        <p className="mt-4 px-1 text-[13px] font-semibold text-sel">{diff > 0 ? t('goals.diffLess', { n: fmtNum(u.w(Math.abs(diff))) }) : diff < 0 ? t('goals.diffMore', { n: fmtNum(u.w(Math.abs(diff))) }) : t('goals.diffSame')}</p>
+        <p className="mt-4 px-1 text-[13px] font-medium text-fg">{diff > 0 ? t('goals.diffLess', { n: fmtNum(u.w(Math.abs(diff))) }) : diff < 0 ? t('goals.diffMore', { n: fmtNum(u.w(Math.abs(diff))) }) : t('goals.diffSame')}</p>
       )}
     </>
   )
@@ -144,10 +144,10 @@ export function PaceCards({ autosave }: { autosave: (p: Partial<Profile>, d?: nu
               className="choice w-full rounded-card p-5 text-left"
             >
               <div className="flex items-start gap-4">
-                <Icon size={19} className={`mt-0.5 shrink-0 ${on ? 'text-sel' : 'text-muted'}`} />
-                <span className="flex-1 text-[16px] font-bold">{t(m.title)}</span>
+                <Icon size={18} className={`mt-0.5 shrink-0 ${on ? 'text-fg' : 'text-muted'}`} />
+                <span className="flex-1 text-[16px] font-medium">{t(m.title)}</span>
                 <span className="text-right">
-                  <span className="block text-[15px] font-bold tabular-nums">
+                  <span className="block text-[15px] font-medium tabular-nums">
                     {sign}
                     {fmtNum(o.kg_per_month)} {t('goals.perMonth')}
                   </span>
@@ -245,7 +245,7 @@ export function BasicsCard({ autosave }: { autosave: (p: Partial<Profile>, d?: n
 function ToggleChev({ open, onClick }: { open: boolean; onClick: () => void }) {
   return (
     <button aria-expanded={open} aria-label="toggle" onClick={onClick} className="flex h-10 w-10 items-center justify-center rounded-input border border-line bg-card2 text-muted transition-transform active:scale-95">
-      <ChevronUp size={16} className={`transition-transform ${open ? '' : 'rotate-180'}`} />
+      <ChevronUp size={18} className={`transition-transform ${open ? '' : 'rotate-180'}`} />
     </button>
   )
 }
@@ -310,9 +310,9 @@ export function ActivityCards({ autosave }: { autosave: (p: Partial<Profile>, d?
               setLocal(v)
               autosave({ activity_coefficient: v }, 0)
             }} className="choice flex w-full items-center gap-4 rounded-card px-5 py-4 text-left">
-              <Icon size={21} className={`shrink-0 ${on ? 'text-sel' : 'text-muted'}`} />
+              <Icon size={18} className={`shrink-0 ${on ? 'text-fg' : 'text-muted'}`} />
               <span>
-                <span className="block text-[16px] font-bold">{t(`goals.${k}`)}</span>
+                <span className="block text-[16px] font-medium">{t(`goals.${k}`)}</span>
                 <span className="block text-[13px] leading-snug text-muted">{t(`goals.${k}d`)}</span>
               </span>
             </button>
@@ -337,7 +337,7 @@ export function WaterGoal({ autosave }: { autosave: (p: Partial<Profile>, d?: nu
           <button key={ml} aria-pressed={goal === ml} onClick={() => {
             setTxt(null)
             autosave({ water_goal_ml: ml }, 0)
-          }} className={`choice h-[52px] rounded-input text-[15px] font-bold tabular-nums ${goal === ml ? '' : 'text-muted'}`}>
+          }} className={`choice h-13 rounded-input text-[15px] font-medium tabular-nums ${goal === ml ? '' : 'text-muted'}`}>
             {(ml / 1000).toFixed(1).replace('.', ',')} {t('common.l')}
           </button>
         ))}
@@ -359,7 +359,7 @@ function NumberCard({ label, mark, children, what, action }: { label: string; ma
   const { t } = useTranslation()
   return (
     <Card className="relative mb-4 overflow-hidden p-6">
-      <span aria-hidden className="pointer-events-none font-display absolute right-4 top-2 select-none text-[56px] font-bold leading-none tracking-tight text-fg/[0.06]">
+      <span aria-hidden className="pointer-events-none font-display absolute right-4 top-2 select-none text-[56px] font-medium leading-none tracking-tight text-fg/[0.06]">
         {mark}
       </span>
       <p className="eyebrow relative mb-3">{label}</p>
@@ -387,7 +387,7 @@ export function NumbersCards({ onAddMeasures }: { onAddMeasures: () => void }) {
       <SectionHead icon={<FlaskConical size={18} />} title={t('goals.numbers')} sub={t('goals.numbersSub')} />
       {plan.bmi != null && (
         <NumberCard label={t('goals.bmiLabel')} mark="BMI" what={t('goals.bmiWhat')}>
-          {t('goals.bmiText')} <b className="font-bold">{fmtNum(plan.bmi)}</b>. <span className={`font-bold ${bmiColor}`}>{t(bmiKey)}.</span>
+          {t('goals.bmiText')} <b className="font-medium">{fmtNum(plan.bmi)}</b>. <span className={`font-medium ${bmiColor}`}>{t(bmiKey)}.</span>
         </NumberCard>
       )}
       <NumberCard
@@ -396,7 +396,7 @@ export function NumbersCards({ onAddMeasures }: { onAddMeasures: () => void }) {
         what={t('goals.bfWhat')}
         action={
           plan.body_fat_pct == null && (
-            <button className="flex h-[44px] items-center gap-3 rounded-full border border-line2 bg-card2 px-6 text-[14px] font-bold transition-transform active:scale-95" onClick={onAddMeasures}>
+            <button className="flex h-11 items-center gap-3 rounded-full border border-line2 bg-card2 px-6 text-[14px] font-semibold transition-transform active:scale-95" onClick={onAddMeasures}>
               {t('goals.addMeasures')} ↓
             </button>
           )
@@ -404,7 +404,7 @@ export function NumbersCards({ onAddMeasures }: { onAddMeasures: () => void }) {
       >
         {plan.body_fat_pct != null ? (
           <>
-            {t('goals.bfText')} <b className="font-bold">{fmtNum(plan.body_fat_pct)}%</b>.
+            {t('goals.bfText')} <b className="font-medium">{fmtNum(plan.body_fat_pct)}%</b>.
           </>
         ) : (
           t('goals.bfMissing', { fields: miss || '—' })
@@ -412,12 +412,12 @@ export function NumbersCards({ onAddMeasures }: { onAddMeasures: () => void }) {
       </NumberCard>
       {plan.bmr != null && (
         <NumberCard label={t('goals.bmrLabel')} mark="BMR" what={t('goals.bmrWhat')}>
-          {t('goals.bmrText')} <b className="font-bold">{u.e(plan.bmr)}</b> {u.kj ? t('common.kj') + '.' : t('goals.bmrUnit')}
+          {t('goals.bmrText')} <b className="font-medium">{u.e(plan.bmr)}</b> {u.kj ? t('common.kj') + '.' : t('goals.bmrUnit')}
         </NumberCard>
       )}
       {plan.tdee != null && (
         <NumberCard label={t('goals.tdeeLabel')} mark="TDEE" what={t('goals.tdeeWhat')}>
-          {t('goals.tdeeText')} <b className="font-bold">{u.e(plan.tdee)}</b> {u.eLabel}.
+          {t('goals.tdeeText')} <b className="font-medium">{u.e(plan.tdee)}</b> {u.eLabel}.
         </NumberCard>
       )}
     </>
@@ -443,18 +443,18 @@ export function PlanCard({ autosave, compact }: { autosave: (p: Partial<Profile>
   return (
     <section>
       <p className="eyebrow mb-5 flex items-center gap-2.5 px-1">
-        <Sparkles size={16} className="text-sel" /> {t('goals.plan')}
+        <Sparkles size={18} className="text-muted" /> {t('goals.plan')}
       </p>
       <p className="font-display px-1 text-[22px] leading-snug text-muted">{line}</p>
       <div className="mt-2 flex items-end gap-3 px-1">
         {edit ? (
-          <input autoFocus inputMode="numeric" aria-label={t('goals.customKcal')} value={val} onChange={(e) => setVal(e.target.value)} className="font-display w-[167px] bg-transparent text-[60px] font-semibold leading-none outline-none" />
+          <input autoFocus inputMode="numeric" aria-label={t('goals.customKcal')} value={val} onChange={(e) => setVal(e.target.value)} className="font-display w-[167px] bg-transparent text-[60px] font-medium leading-none outline-none" />
         ) : (
-          <span data-testid="plan-kcal" className="font-display text-[72px] font-semibold leading-[1]">{kcal != null ? u.e(kcal) : '—'}</span>
+          <span data-testid="plan-kcal" className="font-display text-[72px] font-medium leading-[1]">{kcal != null ? u.e(kcal) : '—'}</span>
         )}
-        <span className="mb-3 flex items-center gap-2 text-[15px] font-semibold text-muted">
+        <span className="mb-3 flex items-center gap-2 text-[15px] font-medium text-muted">
           <button aria-label={t('goals.customKcal')} className="transition-colors active:text-sel" onClick={() => { setVal(String(kcal ?? '')); setEdit(true) }}>
-            <Pencil size={17} />
+            <Pencil size={18} />
           </button>
           {u.eLabel}/{i18n.language === 'uk' ? 'добу' : 'day'}
         </span>
@@ -476,10 +476,10 @@ export function PlanCard({ autosave, compact }: { autosave: (p: Partial<Profile>
       <div className="mt-6 grid grid-cols-3 gap-3">
         {macros.map((m) => (
           <div key={m.l} className="flex flex-col items-center rounded-card border border-line bg-card py-5">
-            <span className={`text-[11px] font-bold uppercase tracking-[0.08em] ${m.c}`}>{m.l}</span>
-            <span data-testid={`plan-${m.k}`} className={`font-display mt-2 text-[36px] font-semibold leading-none ${m.c}`}>
+            <span className="text-xs font-medium text-muted">{m.l}</span>
+            <span data-testid={`plan-${m.k}`} className={`font-display mt-2 text-[36px] font-medium leading-none`}>
               {m.v ?? '—'}
-              <span className="ml-1 font-sans text-[14px] font-semibold">{t('common.g')}</span>
+              <span className="ml-1 font-sans text-[14px] font-medium">{t('common.g')}</span>
             </span>
           </div>
         ))}

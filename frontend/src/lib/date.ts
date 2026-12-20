@@ -40,5 +40,5 @@ export function fmtTime(iso: string): string {
   return `${pad(d.getHours())}:${pad(d.getMinutes())}`
 }
 export function weekdayShort(s: string, locale: string): string {
-  return new Intl.DateTimeFormat(locale === 'uk' ? 'uk-UA' : 'en-US', { weekday: 'short' }).format(parseISO(s)).replace('.', '').toUpperCase()
+  return new Intl.DateTimeFormat(locale === 'uk' ? 'uk-UA' : 'en-US', { weekday: 'short' }).format(parseISO(s)).replace('.', '').replace(/^./, (c) => c.toUpperCase())
 }

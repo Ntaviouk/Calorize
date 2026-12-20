@@ -44,7 +44,7 @@ export function ProviderCards({ value, onChange }: { value: AiProvider | null; o
             onClick={() => onChange(p)}
             className="choice w-full rounded-card p-5 text-left"
           >
-            <p className="text-[16px] font-bold">{t(p === 'anthropic' ? 'ai.anthropicName' : 'ai.geminiName')}</p>
+            <p className="text-[16px] font-medium">{t(p === 'anthropic' ? 'ai.anthropicName' : 'ai.geminiName')}</p>
             <p className="mt-1 text-[13px] text-muted">{t(p === 'anthropic' ? 'ai.anthropicDesc' : 'ai.geminiDesc')}</p>
           </button>
         )
@@ -75,12 +75,12 @@ export function KeyFields({
         <ol className="space-y-3 text-[13px] text-muted">
           {steps.map((k, i) => (
             <li key={k} className="flex gap-3">
-              <span className="font-display flex h-7 w-7 shrink-0 items-center justify-center rounded-full border border-sel/40 text-[15px] font-semibold text-sel">{i + 1}</span>
+              <span className="font-display flex h-7 w-7 shrink-0 items-center justify-center rounded-full border border-line2 text-[15px] font-medium text-muted">{i + 1}</span>
               <span className="pt-0.5">{t(k)}</span>
             </li>
           ))}
         </ol>
-        <a href={KEY_URL[provider]} target="_blank" rel="noreferrer" className="mt-4 inline-flex items-center gap-2 font-bold text-accent">
+        <a href={KEY_URL[provider]} target="_blank" rel="noreferrer" className="mt-4 inline-flex items-center gap-2 font-medium text-accent">
           {t(`ai.${provider}Open`)} <ExternalLink size={13} />
         </a>
         {provider === 'gemini' && <p className="mt-4 rounded-input border border-line bg-card2 p-3 text-[12px] text-muted">{t('ai.geminiFree')}</p>}
@@ -98,7 +98,7 @@ export function KeyFields({
         />
       </Field>
       {error && (
-        <p role="alert" className="mt-3 px-1 text-sm font-semibold text-workout">
+        <p role="alert" className="mt-3 px-1 text-sm font-medium text-workout">
           {error}
         </p>
       )}
@@ -115,10 +115,10 @@ export function ModelPicker({ provider, value, onSelect, disabled }: { provider:
   if (q.isError)
     return (
       <div className="px-1">
-        <p role="alert" className="text-sm font-semibold text-workout">
+        <p role="alert" className="text-sm font-medium text-workout">
           {q.error instanceof ApiError && q.error.detail.startsWith('ai_error') ? aiErrorText(t, q.error) : t('ai.modelsError')}
         </p>
-        <button className="mt-3 font-bold text-accent" onClick={() => q.refetch()}>
+        <button className="mt-3 font-semibold text-accent" onClick={() => q.refetch()}>
           {t('ai.retry')}
         </button>
       </div>
@@ -139,11 +139,11 @@ export function ModelPicker({ provider, value, onSelect, disabled }: { provider:
             className="choice w-full rounded-card p-4 text-left"
           >
             <div className="flex items-start gap-2">
-              <p className="flex-1 text-[15px] font-bold leading-tight">{m.label}</p>
-              {m.recommended && <span data-testid="model-recommended" className="shrink-0 rounded-full border border-accent/40 px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-[0.06em] text-accent">{t('ai.recommended')}</span>}
+              <p className="flex-1 text-[15px] font-medium leading-tight">{m.label}</p>
+              {m.recommended && <span data-testid="model-recommended" className="shrink-0 text-xs font-medium text-accent">{t('ai.recommended')}</span>}
             </div>
-            {m.description && <p className="mt-1.5 line-clamp-3 text-[12.5px] leading-snug text-muted">{m.description}</p>}
-            <p className="mt-2 text-[11.5px] font-semibold text-fg/80">{m.price_hint}</p>
+            {m.description && <p className="mt-1.5 line-clamp-3 text-xs leading-snug text-muted">{m.description}</p>}
+            <p className="mt-2 text-xs font-medium text-fg/80">{m.price_hint}</p>
           </button>
         )
       })}
