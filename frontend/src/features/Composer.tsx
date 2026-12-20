@@ -88,7 +88,7 @@ export function Composer({ date }: { date?: string }) {
   return (
     <div className="pointer-events-none fixed inset-x-0 bottom-0 z-[54] flex justify-center lg:left-64">
       <form
-        className="pointer-events-auto flex w-full max-w-[480px] flex-col gap-2.5 px-3.5 pt-6 lg:max-w-[880px] lg:px-10"
+        className="pointer-events-auto flex w-full max-w-[480px] flex-col gap-2.5 px-4 pt-6 lg:max-w-[1120px] lg:px-10"
         style={{ paddingBottom: 'calc(env(safe-area-inset-bottom) + 14px)', background: 'linear-gradient(to top, var(--bg) 55%, transparent)' }}
         onSubmit={(e) => {
           e.preventDefault()
@@ -99,20 +99,20 @@ export function Composer({ date }: { date?: string }) {
           <div data-testid="composer-attachments" className="flex gap-3 overflow-x-auto px-2 pb-1 pt-2">
             {attachments.map((a) => (
               <div key={a.url} data-testid="composer-attachment" className="relative h-14 w-14 shrink-0">
-                <img src={a.url} alt={t('composer.attachment')} className="h-14 w-14 rounded-2xl border border-line2 bg-field object-cover" />
+                <img src={a.url} alt={t('composer.attachment')} className="h-14 w-14 rounded-input border border-line2 bg-field object-cover" />
                 <button type="button" data-testid="composer-attachment-remove" aria-label={t('composer.removeAttachment')} onClick={() => removeAttachment(a.url)} className="absolute -right-2 -top-2 flex h-6 w-6 items-center justify-center rounded-full border border-line2 bg-card text-fg">
-                  <X size={14} strokeWidth={2.6} />
+                  <X size={18} strokeWidth={2.6} />
                 </button>
               </div>
             ))}
           </div>
         )}
-        <div className="flex items-center gap-3">
-          <button type="button" data-testid="composer-camera" aria-label={t('composer.camera')} onClick={openScanner} className="flex h-[52px] w-[52px] shrink-0 items-center justify-center rounded-full border border-line2 bg-card text-fg/90 transition-transform active:scale-95">
-            <Camera size={21} />
+        <div className="flex items-center gap-3 lg:mx-auto lg:w-full lg:max-w-[720px]">
+          <button type="button" data-testid="composer-camera" aria-label={t('composer.camera')} onClick={openScanner} className="flex h-13 w-13 shrink-0 items-center justify-center rounded-full border border-line2 bg-card text-fg/90 transition-transform active:scale-95">
+            <Camera size={18} />
           </button>
-          <div className="flex h-[52px] min-w-0 flex-1 items-center gap-3 rounded-full border border-line2 bg-card pl-4 pr-2 transition-[border-color,box-shadow] focus-within:border-sel/70 focus-within:shadow-[0_0_0_3px_color-mix(in_srgb,var(--sel)_14%,transparent)]">
-            <Utensils size={19} className="shrink-0 text-sel" aria-hidden />
+          <div className="flex h-13 min-w-0 flex-1 items-center gap-3 rounded-full border border-line2 bg-card pl-4 pr-2 transition-[border-color,box-shadow] focus-within:border-sel/70 focus-within:shadow-[0_0_0_3px_color-mix(in_srgb,var(--sel)_14%,transparent)]">
+            <Utensils size={18} className="shrink-0 text-muted" aria-hidden />
             <input
               ref={inputRef}
               value={listening && !text ? t('composer.listening') : text}
@@ -131,17 +131,17 @@ export function Composer({ date }: { date?: string }) {
             />
             {showExpand && (
               <button type="button" data-testid="composer-expand" aria-label={t('composer.expand')} onClick={() => closeOverlaysThen(() => navigate('/chat'))} className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-muted transition-colors active:bg-card2 active:text-fg">
-                <Maximize2 size={17} />
+                <Maximize2 size={18} />
               </button>
             )}
           </div>
           {canSend ? (
             <button type="submit" data-testid="composer-send" aria-label={t('composer.send')} disabled={sending} className="btn-fab">
-              <ArrowUp size={22} strokeWidth={2.4} />
+              <ArrowUp size={18} strokeWidth={2.4} />
             </button>
           ) : (
-            <button type="button" data-testid="composer-mic" aria-label={t('composer.mic')} aria-pressed={listening} onClick={toggleMic} className={`btn-fab ${listening ? 'animate-pulse ring-4 ring-sel/30' : ''}`}>
-              <Mic size={22} />
+            <button type="button" data-testid="composer-mic" aria-label={t('composer.mic')} aria-pressed={listening} onClick={toggleMic} className={`btn-fab ${listening ? 'animate-pulse ring-4 ring-accent/30' : ''}`}>
+              <Mic size={18} />
             </button>
           )}
         </div>

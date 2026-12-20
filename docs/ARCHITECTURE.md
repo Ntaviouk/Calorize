@@ -254,19 +254,25 @@ Tailwind colors in `@theme inline`, so components never hard-code a colour):
 | `--line` (hairline) / `--line-strong` | ivory at 8% / 16% | forest at 10% / 20% |
 | `--fg` / `--muted` | `#ece6d6` ivory / `#8c978f` | `#14211c` / `#5c655f` |
 | `--accent` (text, icons, rings) | `#5c9a7b` sage-emerald | `#1f5c43` |
-| `--accent-d` / `--accent-dd` (primary button gradient) | `#2f6b52` / `#1d4636` | `#1f5c43` / `#163f30` |
+| `--accent-d` / `--accent-dd` (primary button fill / pressed tone) | `#2f6b52` / `#1d4636` | `#1f5c43` / `#163f30` |
 | `--sel` (focus, selected, highlights) | `#c9a96b` brass | `#85682e` |
 | `--protein` / `--fat` / `--carb` | `#8fb3d1` / `#d1b06e` / `#c99079` | `#3f6f96` / `#8a6a22` / `#a35a43` |
 | `--workout` / `--ok` | `#b5545c` oxblood / `#6fae8a` | `#9b3640` / `#2f7a55` |
 | `--water` / `--plum` | `#7fa9c4` / `#9a86b4` | `#3e7396` / `#6f5a92` |
 
 Light-theme values are darkened where the dark palette would fall below 4.5:1 for text (muted, brass, macro colours).
-Primary buttons (`.btn-primary`, `.btn-fab`) are a deep-green gradient with ivory text, a 1 px inset top highlight and a
-hairline brass border; selectable option cards use `.choice` (hairline, brass edge when selected). Cards use 22 px radius
-(`rounded-card`), controls 16 px (`rounded-input`), hairline `--line` borders instead of shadows. Typography:
-Manrope (Cyrillic + Latin) for body and controls, Cormorant Garamond 500/600/700 (`font-display`) for page titles, section
-headings and the big kcal/macro numbers (lining, tabular numerals), JetBrains Mono for formulas; small uppercase labels use
-`.eyebrow` (0.08em tracking). Logo: brass sprig inside a ring (`public/favicon.svg`, `components/Logo.tsx`, PNG icons via
+Primary buttons (`.btn-primary`, `.btn-fab`) are a solid `--accent-d` fill with ivory text, a 1 px inset top highlight and a
+hairline brass border. Brass (`--sel`) is the one signature accent ("the line that matters"): selected day underline, active
+navigation marker, chart goal line, primary-button hairline and focus rings; selectable option cards use `.choice`.
+Page backgrounds are flat `--bg` (no gradients or washes). Colour for macros lives only on progress bars. Radii: cards 16 px
+(`rounded-card`), inputs and buttons 12 px (`rounded-input`), small chips and tabs 10 px (`rounded-chip`), sheets 20 px; pills
+(`rounded-full`) only for the FAB, avatar, toggles, progress tracks and round icon buttons. Hairline `--line` borders instead
+of shadows. Motion: one easing `--ease-out` (`cubic-bezier(0.22, 1, 0.36, 1)`), 150/200/300 ms; progress fills animate with
+`scaleX`; skeletons fade statically. Icons are 18 px with a 1.5 stroke (lucide). Typography:
+Manrope (Cyrillic + Latin) weights 400 body, 500 labels and row titles, 600 buttons and the one emphasised number; Cormorant
+Garamond 500 (`font-display`) for page titles, section headings and the big kcal numbers (lining, tabular numerals),
+JetBrains Mono for formulas; nothing is below 12 px and labels are sentence case (`.eyebrow` is 12 px, weight 500, muted).
+Logo: brass sprig inside a ring (`public/favicon.svg`, `components/Logo.tsx`, PNG icons via
 `scripts/make-icons.mjs`); app/theme colour `#0c1d18`.
 
 ## Desktop layout
